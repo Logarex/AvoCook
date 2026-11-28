@@ -38,7 +38,7 @@ En Compra, abre el selector de modo. Conserva una lista local, crea o únete a u
 
 ## Tus datos y conexiones
 
-Las recetas funcionan localmente sin crear una cuenta. Conecta Nextcloud Cookbook para sincronizarlas con tu servidor. El menú, las existencias y las notas privadas se guardan por separado para cada cuenta. Se quedan en el dispositivo salvo que actives la sincronización de Mi cocina con tu servidor Nextcloud o la de inventarios con Pantry. Exporta solo las recetas o crea una copia completa con las fotos disponibles y los datos privados de tu cocina.
+Las recetas funcionan localmente sin crear una cuenta. Conecta Nextcloud Cookbook para sincronizarlas con tu servidor. De forma predeterminada, la lista de recetas se actualiza desde Nextcloud cada minuto mientras la app está abierta; en Ajustes → Avanzado → Almacenamiento y mantenimiento puedes alargar ese intervalo o desactivar la actualización automática y usar el botón de actualizar o deslizar para actualizar. El menú, las existencias y las notas privadas se guardan por separado para cada cuenta. Se quedan en el dispositivo salvo que actives la sincronización de Mi cocina con tu servidor Nextcloud o la de inventarios con Pantry. Exporta solo las recetas o crea una copia completa con las fotos disponibles y los datos privados de tu cocina.
 
 La comunidad y las listas compartidas usan Firebase, con una sesión anónima al iniciar. Los enlaces web, la búsqueda de productos y el asistente opcional usan sus respectivos servicios. La voz utiliza un motor local compatible, sin recurrir a la nube.
 

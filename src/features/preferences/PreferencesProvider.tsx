@@ -20,8 +20,13 @@ import {
   LLM_PROVIDERS,
   type LlmProviderId
 } from "../import/photoRecipeImport";
+import {
+  DEFAULT_RECIPE_AUTO_REFRESH,
+  isRecipeAutoRefresh,
+  type RecipeAutoRefresh
+} from "../recipes/autoRefresh";
 
-export type { AppLanguage };
+export type { AppLanguage, RecipeAutoRefresh };
 
 export type LlmSettings = {
   providerId: LlmProviderId;
@@ -34,6 +39,7 @@ type PreferencesContextValue = {
   hydrated: boolean;
   keepScreenAwake: boolean;
   keepRecipesLocal: boolean;
+  recipeAutoRefresh: RecipeAutoRefresh;
   enableBackupReminders: boolean;
   enableShoppingNotifications: boolean;
   language: AppLanguage;
@@ -44,6 +50,7 @@ type PreferencesContextValue = {
   nextcloudImageFolder: string;
   setKeepScreenAwake: (enabled: boolean) => Promise<void>;
   setKeepRecipesLocal: (enabled: boolean) => Promise<void>;
+  setRecipeAutoRefresh: (value: RecipeAutoRefresh) => Promise<void>;
   setEnableBackupReminders: (enabled: boolean) => Promise<void>;
   setEnableShoppingNotifications: (enabled: boolean) => Promise<void>;
   setShowDefaultCategories: (enabled: boolean | null) => Promise<void>;
@@ -56,6 +63,7 @@ type PreferencesContextValue = {
 
 const KEEP_AWAKE_KEY = "preferences.keepScreenAwake";
 const KEEP_RECIPES_LOCAL_KEY = "preferences.keepRecipesLocal";
+const RECIPE_AUTO_REFRESH_KEY = "preferences.recipeAutoRefresh";
 const ENABLE_BACKUP_REMINDERS_KEY = "preferences.enableBackupReminders";
 const ENABLE_SHOPPING_NOTIFICATIONS_KEY = "preferences.enableShoppingNotifications";
 const SHOW_DEFAULT_CATEGORIES_KEY = "preferences.showDefaultCategories";
@@ -90,6 +98,8 @@ export function PreferencesProvider({
   const [hydrated, setHydrated] = useState(false);
   const [keepScreenAwake, setKeepScreenAwakeState] = useState(true);
   const [keepRecipesLocal, setKeepRecipesLocalState] = useState(true);
+  const [recipeAutoRefresh, setRecipeAutoRefreshState] =
+    useState<RecipeAutoRefresh>(DEFAULT_RECIPE_AUTO_REFRESH);
   const [enableBackupReminders, setEnableBackupRemindersState] = useState(true);
   const [enableShoppingNotifications, setEnableShoppingNotificationsState] = useState(true);
   const [showDefaultCategories, setShowDefaultCategoriesState] = useState<boolean | null>(null);
@@ -107,6 +117,7 @@ export function PreferencesProvider({
     void Promise.all([
       reinstallStorage.getItem(KEEP_AWAKE_KEY),
       reinstallStorage.getItem(KEEP_RECIPES_LOCAL_KEY),
+      reinstallStorage.getItem(RECIPE_AUTO_REFRESH_KEY),
       reinstallStorage.getItem(ENABLE_BACKUP_REMINDERS_KEY),
       reinstallStorage.getItem(ENABLE_SHOPPING_NOTIFICATIONS_KEY),
       reinstallStorage.getItem(SHOW_DEFAULT_CATEGORIES_KEY),
@@ -123,6 +134,7 @@ export function PreferencesProvider({
       ([
         storedKeepAwake,
         storedKeepRecipesLocal,
+        storedRecipeAutoRefresh,
         storedEnableBackupReminders,
         storedEnableShoppingNotifications,
         storedShowDefaultCategories,
@@ -144,6 +156,9 @@ export function PreferencesProvider({
           storedKeepRecipesLocal === "false"
         ) {
           setKeepRecipesLocalState(storedKeepRecipesLocal === "true");
+        }
+        if (isRecipeAutoRefresh(storedRecipeAutoRefresh)) {
+          setRecipeAutoRefreshState(storedRecipeAutoRefresh);
         }
         if (
           storedEnableBackupReminders === "true" ||
@@ -202,6 +217,11 @@ export function PreferencesProvider({
   const setKeepRecipesLocal = useCallback(async (enabled: boolean) => {
     setKeepRecipesLocalState(enabled);
     await reinstallStorage.setItem(KEEP_RECIPES_LOCAL_KEY, String(enabled));
+  }, []);
+
+  const setRecipeAutoRefresh = useCallback(async (next: RecipeAutoRefresh) => {
+    setRecipeAutoRefreshState(next);
+    await reinstallStorage.setItem(RECIPE_AUTO_REFRESH_KEY, next);
   }, []);
 
   const setEnableBackupReminders = useCallback(async (enabled: boolean) => {
@@ -268,6 +288,7 @@ export function PreferencesProvider({
       hydrated,
       keepScreenAwake,
       keepRecipesLocal,
+      recipeAutoRefresh,
       enableBackupReminders,
       enableShoppingNotifications,
       showDefaultCategories,
@@ -278,6 +299,7 @@ export function PreferencesProvider({
       nextcloudImageFolder,
       setKeepScreenAwake,
       setKeepRecipesLocal,
+      setRecipeAutoRefresh,
       setEnableBackupReminders,
       setEnableShoppingNotifications,
       setShowDefaultCategories,
@@ -291,6 +313,7 @@ export function PreferencesProvider({
       hydrated,
       keepScreenAwake,
       keepRecipesLocal,
+      recipeAutoRefresh,
       enableBackupReminders,
       enableShoppingNotifications,
       showDefaultCategories,
@@ -301,6 +324,7 @@ export function PreferencesProvider({
       nextcloudImageFolder,
       setKeepScreenAwake,
       setKeepRecipesLocal,
+      setRecipeAutoRefresh,
       setEnableBackupReminders,
       setEnableShoppingNotifications,
       setShowDefaultCategories,
