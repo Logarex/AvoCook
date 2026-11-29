@@ -1,6 +1,6 @@
 # Guía de cocina
 
-Las cinco pestañas son Recetas, Mi cocina, Plan, Comunidad y Compra. Las pantallas grandes pueden usar navegación lateral y vistas en columnas, teniendo en cuenta el tamaño del texto. Los iPhone compatibles usan controles Liquid Glass nativos.
+Las cuatro pestañas son Recetas, Comidas, Reservas y Compras. La Comunidad está arriba en Recetas y la bodega en Reservas; ambas pueden tener su propia pestaña en Ajustes › Apariencia, donde también eliges el color de la app. Las pantallas grandes pueden usar navegación lateral y vistas en columnas, teniendo en cuenta el tamaño del texto. Los iPhone compatibles usan controles Liquid Glass nativos.
 
 ## Markdown
 
@@ -8,11 +8,11 @@ En los textos de las recetas puedes usar `**negrita**`, `*cursiva*` y enlaces co
 
 ## Controla tus alimentos
 
-Abre Mi cocina y añade alimentos a la nevera, despensa o congelador. Indica nombre, cantidad y fecha del envase. Un código de barras puede completar datos del producto. Activa los avisos de caducidad si quieres; puedes deshacer una marca de alimento consumido. Para compartir el inventario con tu hogar, abre las opciones en la parte superior de la lista y elige Nextcloud Pantry: cada lugar se asocia a un inventario de Pantry y los cambios van en ambos sentidos. Los productos utilizados quedan en Pantry a cero, en «Agotados en Pantry», para añadirlos a la lista de la compra.
+Abre Reservas y añade alimentos a la nevera, despensa o congelador. Indica nombre, cantidad y fecha del envase. Un código de barras puede completar datos del producto. Activa los avisos de caducidad si quieres; puedes deshacer una marca de alimento consumido. Para compartir el inventario con tu hogar, abre las opciones en la parte superior de la lista y elige Nextcloud Pantry: cada lugar se asocia a un inventario de Pantry y los cambios van en ambos sentidos. Los productos utilizados quedan en Pantry a cero, en «Agotados en Pantry», para añadirlos a la lista de la compra.
 
 ## Planifica hoy y la semana
 
-Abre Plan para ver Hoy o elegir una semana. Añade una receta, comida sencilla, sobras o salida. Elige día, almuerzo o cena y raciones. Toca una comida para editarla o mantenla pulsada para arrastrarla a un día visible. Marca las comidas realizadas para guardarlas en el historial.
+Abre Comidas para ver Hoy o elegir una semana. Añade una receta, comida sencilla, sobras o salida. Elige día, almuerzo o cena y raciones. Toca una comida para editarla o mantenla pulsada para arrastrarla a un día visible. Marca las comidas realizadas para guardarlas en el historial.
 
 Desde el plan, revisa los ingredientes propuestos y elige cuáles comprar. Compara cantidades con tus alimentos reales. Sobras y salidas no añaden compras. En modo local, actualizar la semana conserva las entradas manuales y otras semanas.
 
@@ -35,6 +35,14 @@ Abre la herramienta de recetario, escribe un título y elige hasta 50 recetas. C
 ## La compra, a solas o en compañía
 
 En Compra, abre el selector de modo. Conserva una lista local, crea o únete a una lista AvoCook o elige una lista del hogar de Nextcloud Pantry. Los artículos se trasladan al cambiar. Activa avisos del grupo AvoCook para seguir los cambios de otros participantes. Recordatorios de Apple es opcional en iOS.
+
+## Tu bodega
+
+Abre Reservas y elige Bodega. Añade un vino escaneando su etiqueta, su código de barras o una pegatina QR de AvoCook, desde una factura en foto o PDF, desde una hoja de cálculo guardada en CSV, o a mano. Las etiquetas y facturas se leen en tu teléfono; revisa los campos marcados «revísalo» antes de guardar. AvoCook reconoce la denominación, completa la región, las uvas y la ventana de guarda con su catálogo integrado, y ordena tus botellas por estado: guardar, listo, en su mejor momento, beber pronto. Cada dato se puede corregir. Abre una botella, añade una nota de cata, imprime pegatinas QR o exporta la bodega como hoja de cálculo. Los recordatorios te dicen qué botellas beber este año y cuándo llegan los vinos a su mejor momento.
+
+## Maridajes
+
+Bajo cada comida prevista, AvoCook propone una botella de tu bodega con el motivo. Tócala para ver otras opciones. Estos maridajes se calculan en tu teléfono, sin IA. Con una clave de IA también puedes hacerle tus propias preguntas al sumiller; eliges lo que puede leer y ves el texto exacto antes de enviarlo. Para conseguir una clave gratuita, sigue [Añadir una IA gratuita](AI_GUIDE.md).
 
 ## Tus datos y conexiones
 

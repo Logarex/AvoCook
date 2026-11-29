@@ -1,6 +1,6 @@
 # Guida alla cucina
 
-Le cinque schede sono Ricette, La mia cucina, Pianifica, Comunità e Spesa. Gli schermi grandi possono usare navigazione laterale e viste a colonne, tenendo conto della dimensione del testo. Gli iPhone compatibili usano controlli Liquid Glass nativi.
+Le quattro schede sono Ricette, Pasti, Scorte e Spesa. La Community è in cima a Ricette e la cantina in Scorte; entrambe possono avere una scheda propria in Impostazioni › Aspetto, dove scegli anche il colore dell'app. Gli schermi grandi possono usare navigazione laterale e viste a colonne, tenendo conto della dimensione del testo. Gli iPhone compatibili usano controlli Liquid Glass nativi.
 
 ## Markdown
 
@@ -8,11 +8,11 @@ Nei testi delle ricette puoi usare `**grassetto**`, `*corsivo*` e link come `[ht
 
 ## Tieni d’occhio le scorte
 
-Apri La mia cucina e aggiungi alimenti a frigo, dispensa o congelatore. Inserisci nome, quantità e data sulla confezione. Un codice a barre può completare i dati disponibili. Attiva i promemoria se vuoi; puoi annullare un alimento segnato come consumato. Per condividere l’inventario con la famiglia, apri le opzioni in cima all’elenco e scegli Nextcloud Pantry: ogni posto viene associato a un inventario di Pantry e le modifiche passano in entrambe le direzioni. I prodotti utilizzati restano in Pantry a zero, in «Finiti in Pantry», per aggiungerli alla lista della spesa.
+Apri Scorte e aggiungi alimenti a frigo, dispensa o congelatore. Inserisci nome, quantità e data sulla confezione. Un codice a barre può completare i dati disponibili. Attiva i promemoria se vuoi; puoi annullare un alimento segnato come consumato. Per condividere l’inventario con la famiglia, apri le opzioni in cima all’elenco e scegli Nextcloud Pantry: ogni posto viene associato a un inventario di Pantry e le modifiche passano in entrambe le direzioni. I prodotti utilizzati restano in Pantry a zero, in «Finiti in Pantry», per aggiungerli alla lista della spesa.
 
 ## Pianifica oggi e la settimana
 
-Apri Pianifica per vedere Oggi o scegliere una settimana. Aggiungi ricetta, pasto semplice, avanzi o uscita. Scegli giorno, pranzo o cena e porzioni. Tocca un pasto per modificarlo o tienilo premuto per trascinarlo su un giorno visibile. Segna i pasti consumati per conservarli nella cronologia.
+Apri Pasti per vedere Oggi o scegliere una settimana. Aggiungi ricetta, pasto semplice, avanzi o uscita. Scegli giorno, pranzo o cena e porzioni. Tocca un pasto per modificarlo o tienilo premuto per trascinarlo su un giorno visibile. Segna i pasti consumati per conservarli nella cronologia.
 
 Dal piano, controlla gli ingredienti proposti e scegli cosa comprare. Confronta le quantità con le scorte effettive. Avanzi e uscite non aggiungono acquisti. In locale, aggiornare la settimana conserva le aggiunte manuali e le altre settimane.
 
@@ -35,6 +35,14 @@ Apri lo strumento del ricettario, inserisci un titolo e scegli fino a 50 ricette
 ## La spesa, da soli o insieme
 
 In Spesa, apri il selettore della modalità. Mantieni una lista locale, crea o raggiungi una lista AvoCook o scegli una lista domestica Nextcloud Pantry. Gli articoli vengono trasferiti al cambio. Attiva le notifiche AvoCook per seguire i cambiamenti degli altri partecipanti. Promemoria Apple è facoltativo su iOS.
+
+## La tua cantina
+
+Apri Scorte e scegli Cantina. Aggiungi un vino scansionando l'etichetta, il codice a barre o un adesivo QR di AvoCook, da una fattura in foto o PDF, da un foglio di calcolo salvato in CSV, oppure a mano. Etichette e fatture vengono lette sul telefono; controlla i campi segnalati «controlla» prima di salvare. AvoCook riconosce la denominazione, compila regione, vitigni e finestra di invecchiamento dal suo catalogo integrato e ordina le bottiglie per fase: da conservare, pronto, all'apice, da bere presto. Ogni dato si può correggere. Apri una bottiglia, aggiungi una nota di degustazione, stampa adesivi QR o esporta la cantina come foglio di calcolo. I promemoria ti dicono quali bottiglie bere quest'anno e quando i vini raggiungono l'apice.
+
+## Abbinamenti cibo e vino
+
+Sotto ogni pasto previsto, AvoCook propone una bottiglia della tua cantina con il motivo. Toccala per vedere le altre possibilità. Questi abbinamenti sono calcolati sul telefono, senza IA. Con una chiave IA puoi anche fare domande tue al sommelier; scegli cosa può leggere e vedi il testo esatto prima dell'invio. Per una chiave gratuita, segui [Aggiungere un'IA gratuita](AI_GUIDE.md).
 
 ## Dati e connessioni
 

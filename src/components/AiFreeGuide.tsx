@@ -18,11 +18,11 @@ export const FREE_AI_PROVIDERS: { id: LlmProviderId; name: string; keyUrl: strin
 export const AI_GUIDE_URL = "https://github.com/Logarex/AvoCook/blob/main/docs/AI_GUIDE.md";
 
 /** Step-by-step help to add a free AI key, with what each choice means for privacy. */
-export function AiFreeGuide({ onChooseProvider }: { onChooseProvider: (id: LlmProviderId) => void }) {
+export function AiFreeGuide({ onChooseProvider, expanded = false }: { onChooseProvider: (id: LlmProviderId) => void; expanded?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   return (
-    <DisclosureSection title={t("aiGuide.title")}>
+    <DisclosureSection title={t("aiGuide.title")} initiallyExpanded={expanded}>
       <View style={styles.wrap}>
         <AppText muted>{t("aiGuide.intro")}</AppText>
         {[1, 2, 3, 4].map((step) => (

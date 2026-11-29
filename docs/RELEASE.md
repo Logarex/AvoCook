@@ -30,6 +30,8 @@ Since 5.1, also check: putting checked groceries away and the stock review after
 
 Pantry inventory sync (Pantry 0.39 or later): on devices, check turning the sync on with existing products, two devices on two accounts of the same household, a product marked as used (it must stay in "Used up in Pantry"), restocking it, a read-only inventory, airplane mode and stopping the sync.
 
+Since 6.0, also check: the four default tabs, palettes in both themes, choosing and hiding tabs (swipes follow the bar), Community from Recipes; the cellar with a label photo (straight and askew), a wine barcode, an invoice photo and PDF, a CSV from Excel and from another cellar app, QR stickers printed and scanned back; opening a bottle on two devices with My kitchen sync; the pairing under a planned meal; the sommelier with Gemini, Mistral and Groq free keys, with and without meals, notes and prices; cellar reminders.
+
 ## Native targets and App Store Connect
 
 5.1 adds the `AvoCookWidgets` WidgetKit extension (`targets/widgets`, bundle `org.epimac.avocook.widgets`, same App Group as the app) through `@bacons/apple-targets`, and App Intents compiled into the app by `tools/plugins/withAppIntents.js`. Run `npx expo prebuild --clean` after native changes. EAS must create a provisioning profile for the new extension the first time; let EAS manage credentials or create the identifier with the App Group in the Apple Developer portal.

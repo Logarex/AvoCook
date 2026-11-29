@@ -1,6 +1,6 @@
 # Confidentialité et données
 
-Mise à jour : 1er novembre 2026. AvoCook ne contient ni publicité ni outil d’analyse. Certaines fonctions utilisent les services réseau décrits ci-dessous.
+Mise à jour : 29 novembre 2026. AvoCook ne contient ni publicité ni outil d’analyse. Certaines fonctions utilisent les services réseau décrits ci-dessous.
 
 ## Ma cuisine, voix et rappels locaux
 
@@ -43,6 +43,12 @@ L’analyse et la génération par IA, facultatives, transmettent la photo séle
 La traduction automatique des recettes communautaires transmet leur texte à Google Translate, puis à MyMemory en cas d’échec. Elle n’utilise pas votre clé API d’IA. Les recettes déjà chargées et les traductions réussies sont conservées sur l’appareil pour une lecture hors ligne. Ces fournisseurs traitent les requêtes selon leurs propres conditions et politiques de confidentialité.
 
 L’assistant frigo facultatif transmet une photo uniquement avec l’action Analyser, puis les ingrédients confirmés et les contraintes visibles uniquement avec l’action Générer. La photo n’est pas jointe à la recette ni enregistrée dans les données de Ma cuisine. Enregistrer le brouillon modifiable est une action distincte, suivant vos réglages habituels de stockage et de synchronisation. Votre fournisseur peut facturer ces requêtes.
+
+## Cave à vin et sommelier
+
+Vos vins, livre de cave, dégustations, prix et fenêtres de garde sont enregistrés dans Ma cuisine sur l’appareil, inclus dans les sauvegardes de Ma cuisine et dans la synchronisation facultative de Ma cuisine avec votre Nextcloud. Les photos d’étiquettes et de factures sont lues sur l’appareil et ne sont pas conservées. La recherche par code-barres n’envoie que le code-barres à Open Food Facts. Les rappels de la cave sont des notifications locales.
+
+Le sommelier facultatif envoie un court résumé des vins encore dans votre cave, le plat concerné et votre question au fournisseur d’IA configuré dans les Réglages, avec votre clé. Les repas prévus, les notes et les prix ne sont envoyés que si vous l’autorisez, et vous pouvez lire le texte exact avant l’envoi. Avec les offres gratuites, les fournisseurs peuvent utiliser les requêtes pour améliorer leurs modèles.
 
 ## Rappels Apple, mises à jour et diagnostic
 

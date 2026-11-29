@@ -1,6 +1,6 @@
 # Guide de la cuisine
 
-Les cinq onglets sont Recettes, Ma cuisine, Planning, Communauté et Courses. Les grands écrans peuvent afficher une navigation latérale et des vues en colonnes ; la taille du texte est prise en compte. Les iPhone compatibles utilisent les commandes natives Liquid Glass.
+Les quatre onglets sont Recettes, Repas, Réserves et Courses. La Communauté est en haut de Recettes et la cave dans Réserves ; les deux peuvent avoir leur propre onglet dans Réglages › Apparence, où vous choisissez aussi la couleur de l’app. Les grands écrans peuvent afficher une navigation latérale et des vues en colonnes ; la taille du texte est prise en compte. Les iPhone compatibles utilisent les commandes natives Liquid Glass.
 
 ## Markdown
 
@@ -8,11 +8,11 @@ Dans les textes des recettes, utilisez `**gras**`, `*italique*` et des liens com
 
 ## Gardez un œil sur vos réserves
 
-Ouvrez Ma cuisine et ajoutez un aliment au frigo, au placard ou au congélateur. Indiquez son nom, sa quantité et la date du paquet. Le code-barres peut remplir les informations produit disponibles. Activez les rappels de péremption si vous le souhaitez ; vous pouvez annuler une consommation enregistrée. Pour partager l’inventaire avec votre foyer, ouvrez les options en haut de la liste et choisissez Nextcloud Pantry : chaque rangement est associé à un inventaire Pantry et les changements passent dans les deux sens. Les produits utilisés restent dans Pantry à zéro, dans « Épuisés dans Pantry », pour les ajouter à la liste de courses.
+Ouvrez Réserves et ajoutez un aliment au frigo, au placard ou au congélateur. Indiquez son nom, sa quantité et la date du paquet. Le code-barres peut remplir les informations produit disponibles. Activez les rappels de péremption si vous le souhaitez ; vous pouvez annuler une consommation enregistrée. Pour partager l’inventaire avec votre foyer, ouvrez les options en haut de la liste et choisissez Nextcloud Pantry : chaque rangement est associé à un inventaire Pantry et les changements passent dans les deux sens. Les produits utilisés restent dans Pantry à zéro, dans « Épuisés dans Pantry », pour les ajouter à la liste de courses.
 
 ## Préparez vos repas du jour et de la semaine
 
-Ouvrez Planning pour voir Aujourd’hui ou choisir une semaine. Ajoutez une recette, un repas simple, des restes ou une sortie. Choisissez le jour, le déjeuner ou le dîner et les portions. Touchez un repas pour le modifier, ou maintenez-le pour le déplacer vers un jour visible. Marquez les repas mangés pour les retrouver dans l’historique.
+Ouvrez Repas pour voir Aujourd’hui ou choisir une semaine. Ajoutez une recette, un repas simple, des restes ou une sortie. Choisissez le jour, le déjeuner ou le dîner et les portions. Touchez un repas pour le modifier, ou maintenez-le pour le déplacer vers un jour visible. Marquez les repas mangés pour les retrouver dans l’historique.
 
 Depuis le planning, relisez les ingrédients proposés et choisissez ceux à acheter. Vérifiez les quantités avec vos réserves réelles. Les restes et sorties n’ajoutent rien aux courses. En mode local, la mise à jour des courses de la semaine conserve les ajouts manuels et les autres semaines.
 
@@ -35,6 +35,14 @@ Ouvrez l’outil de livre de recettes, saisissez un titre et choisissez jusqu’
 ## Les courses, seul ou à plusieurs
 
 Dans Courses, ouvrez le choix du mode. Gardez une liste locale, créez ou rejoignez une liste partagée AvoCook, ou choisissez une liste de foyer Nextcloud Pantry. Les articles sont repris lors du changement. Pour le partage AvoCook, activez les notifications afin de suivre les ajouts et retraits des autres participants. Rappels Apple reste facultatif sur iOS.
+
+## Votre cave à vin
+
+Ouvrez Réserves et choisissez Cave. Ajoutez un vin en scannant son étiquette, son code-barres ou une étiquette QR AvoCook, depuis une facture en photo ou en PDF, depuis un tableur enregistré en CSV, ou à la main. Étiquettes et factures sont lues sur votre téléphone ; vérifiez les champs marqués « à vérifier » avant d’enregistrer. AvoCook reconnaît l’appellation, remplit la région, les cépages et la fenêtre de garde depuis son catalogue intégré, et classe vos bouteilles par stade : à attendre, prêt, à l’apogée, à boire vite. Chaque chiffre peut être corrigé. Ouvrez une bouteille, ajoutez une note de dégustation, imprimez des étiquettes QR ou exportez la cave en tableur. Des rappels vous disent quelles bouteilles boire cette année et quand les vins atteignent leur apogée.
+
+## Accords mets et vins
+
+Sous chaque repas prévu, AvoCook propose une bouteille de votre cave avec la raison. Touchez-la pour voir les autres possibilités. Ces accords sont calculés sur votre téléphone, sans IA. Avec une clé d’IA, vous pouvez aussi poser vos propres questions au sommelier ; vous choisissez ce qu’il peut lire et voyez le texte exact avant l’envoi. Pour obtenir une clé gratuite, suivez [Ajouter une IA gratuite](AI_GUIDE.md).
 
 ## Vos données et vos connexions
 

@@ -1,6 +1,6 @@
 # Privacy e dati
 
-Aggiornamento: 1 novembre 2026. AvoCook non contiene pubblicità né strumenti di analisi. Alcune funzioni usano i servizi di rete descritti qui sotto.
+Aggiornamento: 29 novembre 2026. AvoCook non contiene pubblicità né strumenti di analisi. Alcune funzioni usano i servizi di rete descritti qui sotto.
 
 ## La mia cucina, voce e promemoria locali
 
@@ -43,6 +43,12 @@ L’importazione e la generazione con IA sono facoltative e inviano la foto sele
 La traduzione automatica delle ricette della community invia il testo a Google Translate e, in caso di errore, a MyMemory. Non usa la tua chiave API IA. Le ricette caricate e le traduzioni riuscite vengono salvate per la lettura offline. I fornitori elaborano le richieste secondo le proprie condizioni e informative sulla privacy.
 
 L’assistente frigo facoltativo invia una foto solo scegliendo Analizza, poi gli ingredienti confermati e le preferenze visibili solo scegliendo Genera. La foto non viene allegata alla ricetta né salvata nei dati di La mia cucina. Salvare la bozza modificabile è un’azione separata che segue le normali impostazioni di archiviazione e sincronizzazione. Il tuo fornitore può addebitare queste richieste.
+
+## Cantina e sommelier
+
+I tuoi vini, il registro di cantina, le degustazioni, i prezzi e le finestre di invecchiamento sono salvati in La mia cucina sul dispositivo, inclusi nei backup di La mia cucina e nella sincronizzazione facoltativa di La mia cucina con il tuo Nextcloud. Le foto di etichette e fatture vengono lette sul dispositivo e non sono conservate. La ricerca per codice a barre invia solo il codice a Open Food Facts. I promemoria della cantina sono notifiche locali.
+
+Il sommelier facoltativo invia un breve riassunto dei vini ancora in cantina, il piatto di cui chiedi e la tua domanda al fornitore di IA configurato nelle Impostazioni, con la tua chiave. Pasti previsti, note e prezzi vengono inviati solo se lo consenti, e puoi leggere il testo esatto prima dell'invio. Con i piani gratuiti i fornitori possono usare le richieste per migliorare i loro modelli.
 
 ## Promemoria Apple, aggiornamenti e diagnostica
 

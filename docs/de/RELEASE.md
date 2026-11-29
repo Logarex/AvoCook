@@ -22,6 +22,8 @@ npx expo export --platform ios --platform android --output-dir dist/app
 
 Lokale Rezepte offline, Webimporte, Nextcloud Cookbook samt Bildern, alle drei Einkaufsmodi, Apple Erinnerungen, Push an gesperrte Empfänger, Strichcodes, Ablauf-Erinnerungen, Sprachberechtigungen, Timer-Wiederherstellung, PDF-Fotos und Sicherungen testen. Kleine Bildschirme, Tablets, große Schrift und beide Designs prüfen.
 
+Seit 6.0 zusätzlich prüfen: die vier Standard-Tabs, die Paletten in beiden Designs, Tabs wählen und ausblenden (Wischgesten folgen der Leiste), die Community aus Rezepte; den Weinkeller mit einem Etikettfoto (gerade und schräg), einem Wein-Strichcode, einer Rechnung als Foto und PDF, einer CSV aus Excel und aus einer anderen Keller-App, gedruckten und wieder gescannten QR-Aufklebern; das Öffnen einer Flasche auf zwei Geräten mit der Synchronisierung von Meine Küche; die Empfehlung unter einer geplanten Mahlzeit; den Sommelier mit kostenlosen Schlüsseln von Gemini, Mistral und Groq, mit und ohne Mahlzeiten, Notizen und Preise; die Keller-Erinnerungen.
+
 ## Erstellen und einreichen
 
 Nach Änderungen nativer Abhängigkeiten oder Berechtigungen neu bauen. Store-Texte werden getrennt von Binärdateien vorbereitet. Die Store-Anleitung für Metadaten befolgen und Ziel sowie Version vor dem Senden prüfen.

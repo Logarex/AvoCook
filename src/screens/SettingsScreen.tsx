@@ -1113,7 +1113,7 @@ export function SettingsScreen({ navigation, route }: Props) {
           <GlassPanel style={styles.section}>
             <View style={{ marginTop: 16, gap: spacing.md }}>
               <AppText muted>{t("ui.assistantBody")}</AppText>
-              <AiFreeGuide onChooseProvider={handleSelectProvider} />
+              <AiFreeGuide onChooseProvider={handleSelectProvider} expanded={!currentLlm.apiKey.trim()} />
 
               <ChoiceField
                 label={t("settings.llmProvider")}

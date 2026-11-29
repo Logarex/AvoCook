@@ -22,6 +22,8 @@ npx expo export --platform ios --platform android --output-dir dist/app
 
 Prova ricette locali offline, importazione web, Nextcloud Cookbook e immagini, le tre modalità di spesa, Promemoria Apple, notifiche con destinatario bloccato, codici a barre, scadenze, permessi vocali, ripristino timer, foto PDF e ripristino backup. Controlla schermi piccoli, tablet, testo grande ed entrambi i temi.
 
+Dalla 6.0 controlla anche: le quattro schede predefinite, le palette in entrambi i temi, scelta e nascondimento delle schede (gli scorrimenti seguono la barra), la Community da Ricette; la cantina con una foto di etichetta (dritta e storta), un codice a barre di vino, una fattura in foto e PDF, un CSV da Excel e da un'altra app di cantina, adesivi QR stampati e riscansionati; l'apertura di una bottiglia su due dispositivi con la sincronizzazione di La mia cucina; l'abbinamento sotto un pasto previsto; il sommelier con chiavi gratuite Gemini, Mistral e Groq, con e senza pasti, note e prezzi; i promemoria della cantina.
+
 ## Compilare e inviare
 
 Ricompila dopo cambiamenti a dipendenze native o autorizzazioni. I testi degli store si preparano separatamente dai binari. Segui la guida degli store per i metadati e controlla destinazione e versione prima dell’invio.

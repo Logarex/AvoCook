@@ -1,6 +1,6 @@
 # Privatliv og data
 
-Opdateret: 1. november 2026. AvoCook indeholder ikke reklamer eller analyseværktøjer. Nogle funktioner bruger de netværkstjenester, der er beskrevet her.
+Opdateret: 29. november 2026. AvoCook indeholder ikke reklamer eller analyseværktøjer. Nogle funktioner bruger de netværkstjenester, der er beskrevet her.
 
 ## Mit køkken, stemme og lokale påmindelser
 
@@ -43,6 +43,12 @@ Valgfri AI-import og opskriftsgenerering sender det valgte billede eller den ind
 Automatisk oversættelse af fællesskabsopskrifter sender teksten til Google Translate og ved fejl til MyMemory. Din AI-API-nøgle bruges ikke. Hentede opskrifter og vellykkede oversættelser gemmes til læsning offline. Udbyderne behandler anmodninger efter deres egne vilkår og privatlivspolitikker.
 
 Den valgfrie køleskabsassistent sender kun et foto, når du vælger Analysér, og kun de bekræftede ingredienser og synlige ønsker, når du vælger Generér. Fotoet vedhæftes ikke opskriften og gemmes ikke i dataene for Mit køkken. At gemme det redigerbare opskriftsudkast er en separat handling og følger dine normale lager- og synkroniseringsindstillinger. Din udbyder kan opkræve betaling for disse anmodninger.
+
+## Vinkælder og sommelier
+
+Dine vine, kælderbog, smagninger, priser og lagringsvinduer gemmes i Mit køkken på enheden og indgår i sikkerhedskopierne af Mit køkken og i den valgfri synkronisering af Mit køkken med din Nextcloud. Billeder af etiketter og fakturaer læses på enheden og gemmes ikke. Stregkodeopslag sender kun stregkoden til Open Food Facts. Påmindelser fra kælderen er lokale notifikationer.
+
+Den valgfri sommelier sender et kort resumé af vinene, der stadig er i kælderen, den ret, du spørger om, og dit spørgsmål til den AI-udbyder, der er valgt i Indstillinger, med din nøgle. Planlagte måltider, noter og priser sendes kun, hvis du tillader det, og du kan læse den præcise tekst, før den sendes. På gratis planer må udbyderne bruge forespørgsler til at forbedre deres modeller.
 
 ## Apple Påmindelser, opdateringer og diagnostik
 

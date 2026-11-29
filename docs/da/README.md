@@ -25,12 +25,15 @@ AvoCook er en gratis open source-app til iOS og Android. Jeg udvikler den ved si
 - Lokale eller delte indkøbslister, pushbeskeder, Nextcloud Pantry og Apple Påmindelser på iOS.
 - Illustrerede PDF-kogebøger, deling af opskrifter og komplette køkkensikkerhedskopier.
 - Opskrifter fra fællesskabet at opdage, oversætte og dele; valgfri assistent med egen API-nøgle.
+- Vinkælder med årgange, lagringsvinduer, værdi, kælderbog og påmindelser; tilføj flasker fra en etiket, stregkode, faktura eller et regneark, og udskriv QR-mærkater. Mad og vin offline til hvert planlagt måltid og en valgfri sommelier med din egen AI-nøgle.
+- Fem farvepaletter og de faner, du vælger.
 
 Lokale opskrifter fungerer offline uden konto. Nextcloud Cookbook er valgfrit; madplan, forråd og private noter bliver på enheden, medmindre du slår synkronisering af Mit køkken til med din egen Nextcloud.
 
 ## Vejledninger
 
 - [Køkkenvejledning](GUIDE.md)
+- [Tilføj en gratis AI](AI_GUIDE.md) · [Data om vinkælderen](../CELLAR.md)
 - [Dine data og forbindelser](PRIVACY.md)
 - [Teknisk dokumentation](../LOCAL_KITCHEN.md) · [Nextcloud Pantry](../NEXTCLOUD_PANTRY.md) · [Seasonal catalog](../SEASONAL_CATALOG.md)
 
