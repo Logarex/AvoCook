@@ -64,6 +64,7 @@ import {
   LLM_PROVIDERS,
   type LlmProviderId,
 } from "../features/import/photoRecipeImport";
+import { RECIPE_AUTO_REFRESH_OPTIONS } from "../features/recipes/autoRefresh";
 import { useOnboarding } from "../features/onboarding/useOnboarding";
 import {
   usePreferences,
@@ -106,6 +107,7 @@ export function SettingsScreen({ navigation, route }: Props) {
   const {
     keepRecipesLocal,
     keepScreenAwake,
+    recipeAutoRefresh,
     enableBackupReminders,
     enableShoppingNotifications,
     language,
@@ -116,6 +118,7 @@ export function SettingsScreen({ navigation, route }: Props) {
     setShowDefaultCategories,
     setKeepRecipesLocal,
     setKeepScreenAwake,
+    setRecipeAutoRefresh,
     setEnableBackupReminders,
     setEnableShoppingNotifications,
     setLanguage,
@@ -1285,6 +1288,39 @@ export function SettingsScreen({ navigation, route }: Props) {
                 value={keepRecipesLocal || isLocalMode}
               />
             </View>
+
+            {!isLocalMode && credentials ? (
+              <>
+                <View
+                  style={[styles.divider, { backgroundColor: colors.border }]}
+                />
+                <ChoiceField
+                  label={t("settings.autoRefresh")}
+                  value={recipeAutoRefresh}
+                  onChange={(value) => void setRecipeAutoRefresh(value)}
+                  options={RECIPE_AUTO_REFRESH_OPTIONS.map((option) => ({
+                    value: option,
+                    label:
+                      option === "off"
+                        ? t("settings.autoRefreshOff")
+                        : t("settings.autoRefreshMinutes", {
+                            count: Number(option),
+                          }),
+                  }))}
+                />
+                <AppText
+                  muted
+                  variant="caption"
+                  style={{ marginTop: 4, marginBottom: 4 }}
+                >
+                  {t(
+                    recipeAutoRefresh === "off"
+                      ? "settings.autoRefreshOffHint"
+                      : "settings.autoRefreshHint",
+                  )}
+                </AppText>
+              </>
+            ) : null}
 
             <View
               style={[styles.divider, { backgroundColor: colors.border }]}

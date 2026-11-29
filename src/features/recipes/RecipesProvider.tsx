@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useLongActionToast } from "../../components/LongActionToast";
 import { useAuth } from "../auth/AuthProvider";
 import { usePreferences } from "../preferences/PreferencesProvider";
+import { recipeAutoRefreshIntervalMs } from "./autoRefresh";
 import {
   deleteCustomCategory,
   loadCustomCategories,
@@ -66,6 +67,8 @@ type RecipesContextValue = {
   toggleFavoriteCategory: (category: string) => Promise<string[]>;
 };
 
+const FIRST_SYNC_KEY = "recipes.firstSyncCompleted";
+
 const RecipesContext = createContext<RecipesContextValue | undefined>(
   undefined
 );
@@ -87,7 +90,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
   } = useMemo(() => createRecipeRepository(accountKey), [accountKey]);
   const { t } = useTranslation();
   const { credentials, getClient, isLocalMode } = useAuth();
-  const { keepRecipesLocal, showDefaultCategories, nextcloudImageFolder, hydrated: preferencesHydrated } = usePreferences();
+  const { keepRecipesLocal, recipeAutoRefresh, showDefaultCategories, nextcloudImageFolder, hydrated: preferencesHydrated } = usePreferences();
   const { watchLongAction } = useLongActionToast();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
@@ -175,7 +178,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
     let stopLongActionNotice = () => {};
     setSyncing(true);
     try {
-      const firstSyncCompleted = await AsyncStorage.getItem("recipes.firstSyncCompleted")
+      const firstSyncCompleted = await AsyncStorage.getItem(FIRST_SYNC_KEY)
         .catch(() => null);
       const isFirstSync = firstSyncCompleted !== "true";
       if (isFirstSync) {
@@ -186,7 +189,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       setRecipes(synced);
 
       if (isFirstSync) {
-        await AsyncStorage.setItem("recipes.firstSyncCompleted", "true")
+        await AsyncStorage.setItem(FIRST_SYNC_KEY, "true")
           .catch((error: unknown) => console.warn("local", "Could not save first sync status", error));
       }
       
@@ -215,18 +218,27 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
 
   useEffect(() => {
     if (!credentials || !preferencesHydrated) return;
+    const intervalMs = recipeAutoRefreshIntervalMs(recipeAutoRefresh);
+    if (intervalMs === null) {
+      // Manual mode: only the first sync after sign-in runs by itself so the list is not empty.
+      let cancelled = false;
+      void AsyncStorage.getItem(FIRST_SYNC_KEY)
+        .then((done) => { if (!cancelled && done !== "true") void sync(); })
+        .catch(() => undefined);
+      return () => { cancelled = true; };
+    }
     void sync();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void sync();
     });
     const interval = setInterval(() => {
       if (AppState.currentState === "active") void sync();
-    }, 60_000);
+    }, intervalMs);
     return () => {
       subscription.remove();
       clearInterval(interval);
     };
-  }, [credentials, preferencesHydrated, sync]);
+  }, [credentials, preferencesHydrated, recipeAutoRefresh, sync]);
 
   useEffect(() => {
     if (accountKey && credentials && !keepRecipesLocal && !isLocalMode) {

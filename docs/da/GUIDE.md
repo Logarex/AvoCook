@@ -38,7 +38,7 @@ Den valgfrie assistent bruger din valgte udbyder og API-nøgle. Indtast ingredie
 
 ## Dine data og forbindelser
 
-Opskrifter fungerer lokalt uden at oprette en konto. Forbind Nextcloud Cookbook for at synkronisere dem med din server. Madplan, lager og private noter gemmes separat for hver konto. De bliver på enheden, medmindre du slår køkkensynkronisering med din Nextcloud-server eller lagersynkronisering med Pantry til. Eksporter kun opskrifter, eller lav en komplet sikkerhedskopi med tilgængelige fotos og private køkkendata.
+Opskrifter fungerer lokalt uden at oprette en konto. Forbind Nextcloud Cookbook for at synkronisere dem med din server. Som standard opdateres opskriftslisten fra Nextcloud hvert minut, mens appen er åben; under Indstillinger → Avanceret → Lagring og vedligeholdelse kan du forlænge intervallet eller slå automatisk opdatering fra og i stedet bruge opdateringsknappen eller trække ned for at opdatere. Madplan, lager og private noter gemmes separat for hver konto. De bliver på enheden, medmindre du slår køkkensynkronisering med din Nextcloud-server eller lagersynkronisering med Pantry til. Eksporter kun opskrifter, eller lav en komplet sikkerhedskopi med tilgængelige fotos og private køkkendata.
 
 Fællesskab og delte lister bruger Firebase med en anonym session ved opstart. Webimport, varesøgning og den valgfrie assistent bruger deres respektive tjenester. Talegenkendelse bruger en understøttet lokal motor uden cloud-reserve.
 

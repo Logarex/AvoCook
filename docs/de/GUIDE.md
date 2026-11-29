@@ -38,7 +38,7 @@ Im Einkauf die Modusauswahl öffnen. Eine lokale Liste behalten, eine geteilte A
 
 ## Daten und Verbindungen
 
-Rezepte funktionieren lokal ohne Konto. Nextcloud Cookbook verbindet die Rezeptsammlung mit dem eigenen Server. Planung, Vorräte und private Notizen werden nach Konto getrennt gespeichert. Sie bleiben auf dem Gerät, sofern du nicht die Küchensynchronisierung mit deinem Nextcloud-Server oder die Inventarsynchronisierung mit Pantry aktivierst. Nur Rezepte exportieren oder eine vollständige Küchensicherung mit verfügbaren Fotos und privaten Daten erstellen.
+Rezepte funktionieren lokal ohne Konto. Nextcloud Cookbook verbindet die Rezeptsammlung mit dem eigenen Server. Standardmäßig wird die Rezeptliste jede Minute von Nextcloud aktualisiert, solange die App geöffnet ist; unter Einstellungen → Erweitert → Speicher und Wartung lässt sich dieser Abstand verlängern oder die automatische Aktualisierung ausschalten, um stattdessen die Aktualisieren-Taste oder Ziehen zum Aktualisieren zu verwenden. Planung, Vorräte und private Notizen werden nach Konto getrennt gespeichert. Sie bleiben auf dem Gerät, sofern du nicht die Küchensynchronisierung mit deinem Nextcloud-Server oder die Inventarsynchronisierung mit Pantry aktivierst. Nur Rezepte exportieren oder eine vollständige Küchensicherung mit verfügbaren Fotos und privaten Daten erstellen.
 
 Community und geteilte Listen nutzen Firebase, einschließlich einer anonymen Sitzung beim Start. Webimporte, Produktsuche und der optionale Assistent kontaktieren ihre jeweiligen Dienste. Die Spracherkennung verwendet eine unterstützte lokale Engine ohne Cloud-Ersatz.
 

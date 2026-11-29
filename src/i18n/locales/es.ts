@@ -1355,6 +1355,13 @@ export default {
       reinstallNotice: "En iOS, los ajustes, las credenciales y tu sesión de la comunidad pueden restaurarse al reinstalar en el mismo dispositivo. Haz una copia de tus recetas locales antes de desinstalar la aplicación.",
       secureStore:
         "Las credenciales permanecen en el almacenamiento seguro del teléfono.",
+      autoRefresh: "Actualización automática",
+      autoRefreshOff: "Desactivada (solo actualización manual)",
+      autoRefreshMinutes: "Cada {{count}} minutos",
+      autoRefreshMinutes_one: "Cada minuto",
+      autoRefreshMinutes_other: "Cada {{count}} minutos",
+      autoRefreshHint: "Las recetas se actualizan desde Nextcloud con este intervalo mientras la app está abierta y cada vez que vuelve al primer plano.",
+      autoRefreshOffHint: "Las recetas solo se actualizan cuando tocas el botón de actualizar o deslizas hacia abajo la lista de recetas.",
       localNotice:
         "Tus recetas se guardan exclusivamente en este dispositivo y no se envían a ningún servidor.",
       reindex: "Reindexar Cookbook",

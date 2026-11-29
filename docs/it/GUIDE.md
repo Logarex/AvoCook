@@ -38,7 +38,7 @@ In Spesa, apri il selettore della modalità. Mantieni una lista locale, crea o r
 
 ## Dati e connessioni
 
-Le ricette funzionano in locale senza creare un account. Collega Nextcloud Cookbook per sincronizzarle con il tuo server. Piano dei pasti, scorte e note private sono separati per account. Restano sul dispositivo, a meno che tu non attivi la sincronizzazione della cucina con il tuo server Nextcloud o degli inventari con Pantry. Esporta solo le ricette o crea un backup completo con foto disponibili e dati privati della cucina.
+Le ricette funzionano in locale senza creare un account. Collega Nextcloud Cookbook per sincronizzarle con il tuo server. Per impostazione predefinita l’elenco delle ricette viene aggiornato da Nextcloud ogni minuto mentre l’app è aperta; in Impostazioni → Avanzate → Archiviazione e manutenzione puoi allungare l’intervallo o disattivare l’aggiornamento automatico e usare il pulsante di aggiornamento o trascinare per aggiornare. Piano dei pasti, scorte e note private sono separati per account. Restano sul dispositivo, a meno che tu non attivi la sincronizzazione della cucina con il tuo server Nextcloud o degli inventari con Pantry. Esporta solo le ricette o crea un backup completo con foto disponibili e dati privati della cucina.
 
 Comunità e liste condivise usano Firebase, con una sessione anonima all’avvio. Importazione web, ricerca prodotti e assistente facoltativo contattano i rispettivi servizi. La voce usa un motore locale compatibile, senza passare al cloud.
 

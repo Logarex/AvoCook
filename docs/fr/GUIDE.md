@@ -38,7 +38,7 @@ Dans Courses, ouvrez le choix du mode. Gardez une liste locale, créez ou rejoig
 
 ## Vos données et vos connexions
 
-Les recettes fonctionnent en local sans créer de compte. Connectez Nextcloud Cookbook pour synchroniser les recettes avec votre serveur. Le planning, les réserves et les notes privées sont séparés par compte. Ils restent sur l’appareil, sauf si vous activez la synchronisation de Ma cuisine avec votre serveur Nextcloud ou celle des inventaires avec Pantry. Exportez seulement les recettes ou créez une sauvegarde complète avec les photos disponibles et les données privées de votre cuisine.
+Les recettes fonctionnent en local sans créer de compte. Connectez Nextcloud Cookbook pour synchroniser les recettes avec votre serveur. Par défaut, la liste des recettes est actualisée depuis Nextcloud toutes les minutes lorsque l’app est ouverte ; dans Réglages → Avancé → Stockage et maintenance, vous pouvez allonger cet intervalle ou désactiver l’actualisation automatique et utiliser le bouton d’actualisation ou le tirer-pour-actualiser. Le planning, les réserves et les notes privées sont séparés par compte. Ils restent sur l’appareil, sauf si vous activez la synchronisation de Ma cuisine avec votre serveur Nextcloud ou celle des inventaires avec Pantry. Exportez seulement les recettes ou créez une sauvegarde complète avec les photos disponibles et les données privées de votre cuisine.
 
 La communauté et les listes partagées utilisent Firebase, avec une session anonyme au démarrage. Les imports web, la recherche de produits et l’assistant facultatif contactent leurs services respectifs. La reconnaissance vocale utilise un moteur local compatible, sans relais dans le cloud.
 

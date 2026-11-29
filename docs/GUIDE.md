@@ -38,7 +38,7 @@ In Shopping, open the mode selector. Keep a local list, create or join an AvoCoo
 
 ## Your data and connections
 
-Recipes work locally without creating an account. Connect Nextcloud Cookbook if you want to sync recipes with your own server. Meal plans, stock and private notes are kept separately for each account. They stay on the device unless you turn on My kitchen sync with your Nextcloud server or inventory sync with Pantry. Export recipes alone or make a complete kitchen backup with available photos and private data.
+Recipes work locally without creating an account. Connect Nextcloud Cookbook if you want to sync recipes with your own server. By default the recipe list refreshes from Nextcloud every minute while the app is open; in Settings → Advanced → Storage and maintenance you can lengthen that interval or turn automatic refresh off and use the refresh button or pull-to-refresh instead. Meal plans, stock and private notes are kept separately for each account. They stay on the device unless you turn on My kitchen sync with your Nextcloud server or inventory sync with Pantry. Export recipes alone or make a complete kitchen backup with available photos and private data.
 
 Community and shared lists use Firebase, including an anonymous session at startup. Web imports, product lookup and the optional assistant contact their respective services. Voice recognition uses a compatible on-device engine, without a cloud fallback.
 
