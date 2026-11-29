@@ -17,6 +17,8 @@ type BottomSearchState = {
   entry: BottomSearchEntry | null;
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** Opens the field as soon as the next screen offers a search (used to jump to Recipes' search). */
+  openWhenReady: () => void;
   register: (owner: symbol, entry: BottomSearchEntry | null) => void;
 };
 
@@ -25,23 +27,39 @@ const BottomSearchContext = createContext<BottomSearchState>({
   entry: null,
   open: false,
   setOpen: () => {},
+  openWhenReady: () => {},
   register: () => {},
 });
 
 export function BottomSearchProvider({ available, children }: { available: boolean; children: React.ReactNode }) {
   const [owned, setOwned] = useState<{ owner: symbol; entry: BottomSearchEntry } | null>(null);
   const [open, setOpen] = useState(false);
+  const pending = useRef(false);
+  const ownerRef = useRef<symbol | null>(null);
   const register = useCallback((owner: symbol, entry: BottomSearchEntry | null) => {
-    setOwned((current) => {
-      if (entry) return { owner, entry };
-      return current?.owner === owner ? null : current;
-    });
+    if (entry) {
+      // Another screen took over: its search starts closed, unless it was asked for.
+      if (ownerRef.current !== owner) {
+        ownerRef.current = owner;
+        setOpen(pending.current);
+        pending.current = false;
+      }
+      setOwned({ owner, entry });
+      return;
+    }
+    if (ownerRef.current !== owner) return;
+    ownerRef.current = null;
+    if (!pending.current) setOpen(false);
+    setOwned(null);
+  }, []);
+  const openWhenReady = useCallback(() => {
+    pending.current = true;
   }, []);
   const entry = owned?.entry ?? null;
-  useEffect(() => {
-    if (!entry) setOpen(false);
-  }, [entry]);
-  const value = useMemo(() => ({ available, entry, open: open && Boolean(entry), setOpen, register }), [available, entry, open, register]);
+  const value = useMemo(
+    () => ({ available, entry, open: open && Boolean(entry), setOpen, openWhenReady, register }),
+    [available, entry, open, openWhenReady, register],
+  );
   return <BottomSearchContext.Provider value={value}>{children}</BottomSearchContext.Provider>;
 }
 

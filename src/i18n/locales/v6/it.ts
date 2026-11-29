@@ -1,6 +1,7 @@
 /** Testi aggiunti nella 6.0 (schede, colori, cantina, sommelier, guida all'IA gratuita). */
 export default {
   home: {
+    searchRecipes: "Cerca ricette",
     servings_one: "{{count}} porzione",
     servings: "{{count}} porzioni",
     servings_other: "{{count}} porzioni",

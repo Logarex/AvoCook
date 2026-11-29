@@ -126,11 +126,13 @@ export function isLegacyDefaultModel(providerId: string, model: string): boolean
  */
 export function rankModels(providerId: string, models: ModelInfo[], limit = 3): string[] {
   const ranked = rankAll(providerId, models, limit);
-  if (providerId !== "gemini" || limit < 2 || ranked.some((id) => /lite/i.test(id))) return ranked;
-  // When Google is busy every big Flash model tends to stall together: keep the
-  // last try for a "lite" model, which is lighter and far less in demand.
+  if (providerId !== "gemini" || limit < 2) return ranked;
+  // When Google is busy the big Flash models stall together for half a minute,
+  // while "lite" ones still answer in a second: lite is the first fallback.
   const [lite] = rankAll(providerId, models.filter((model) => /lite/i.test(model.id)), 1);
-  return lite ? [...ranked.slice(0, limit - 1), lite] : ranked;
+  if (!lite) return ranked;
+  const others = ranked.filter((id) => id !== lite);
+  return [others[0] ?? lite, ...(others.length ? [lite] : []), ...others.slice(1)].slice(0, limit);
 }
 
 function rankAll(providerId: string, models: ModelInfo[], limit: number): string[] {

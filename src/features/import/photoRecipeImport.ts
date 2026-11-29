@@ -289,9 +289,12 @@ export async function recommendedModel(settings: LlmRequestSettings, refresh = f
 
 type LlmRequest = { prompt: string; imageBase64: string | null; signal?: AbortSignal; timeoutMs?: number };
 
-/** One attempt may wait this long; the last one a little longer. Total stays near a minute and a half. */
-export const LLM_ATTEMPT_TIMEOUT_MS = 30_000;
-export const LLM_LAST_ATTEMPT_TIMEOUT_MS = 45_000;
+/**
+ * One attempt may wait this long before another model is tried; the last one a
+ * little longer. A healthy model answers in a few seconds, so a stall costs 20 s at most.
+ */
+export const LLM_ATTEMPT_TIMEOUT_MS = 20_000;
+export const LLM_LAST_ATTEMPT_TIMEOUT_MS = 35_000;
 
 function callProvider(settings: LlmRequestSettings, model: string, request: LlmRequest): Promise<string> {
   const baseUrl = providerBaseUrl(settings.providerId, settings.baseUrl);

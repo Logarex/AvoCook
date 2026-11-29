@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, spacing } from "../theme/colors";
@@ -59,22 +59,35 @@ export function BottomNavigation({
   const nativeUI = useNativeGlassControls();
   const { tabs: visible } = useMainTabs();
   const search = useBottomSearchState();
+  // A new list makes the system bar rebuild its tabs (a visible flicker): only send one when it changes.
+  const tabKey = visible.join(",");
+  const nativeItems = useMemo(
+    () => visible.map((id) => ({ id, title: t(allTabs[id].labelKey), symbol: allTabs[id].symbol })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tabKey, t],
+  );
   const keyboard = useKeyboardHeight();
   const tabs = visible.map((id) => ({ id, ...allTabs[id] }));
   // Community lives in Recipes and the cellar in Stores when they have no tab of their own.
   const current = visibleTabFor(currentRoute, visible);
 
-  const showSearch = Platform.OS === "ios" && Boolean(search.entry);
+  // Always there on iOS, so the bar keeps the same width from one tab to the next.
+  const showSearch = Platform.OS === "ios" && search.available;
   const searchButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={search.open ? t("common.close") : search.entry?.placeholder ?? t("common.search")}
+      accessibilityLabel={search.open ? t("common.close") : search.entry?.placeholder ?? t("home.searchRecipes")}
       accessibilityState={{ expanded: search.open }}
       onPress={() => {
         if (search.open) {
           Keyboard.dismiss();
           search.setOpen(false);
-        } else search.setOpen(true);
+        } else if (search.entry) search.setOpen(true);
+        else {
+          // Nothing to search here (meals, shopping): search the recipes.
+          search.openWhenReady();
+          onNavigate("recipes");
+        }
       }}
       style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
     >
@@ -103,11 +116,7 @@ export function BottomNavigation({
           selected={current}
           tintColor={colors.primaryStrong}
           unselectedTintColor={colors.textMuted}
-          items={tabs.map((tab) => ({
-            id: tab.id,
-            title: t(tab.labelKey),
-            symbol: tab.symbol,
-          }))}
+          items={nativeItems}
           onSelect={({ nativeEvent: { id } }) => {
             if (id !== current && tabs.some((tab) => tab.id === id))
               onNavigate(id as BottomNavigationTab);

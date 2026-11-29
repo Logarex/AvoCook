@@ -1,6 +1,7 @@
 /** Textes ajoutés en 6.0 (onglets, couleurs, cave, sommelier, guide IA gratuite). */
 export default {
   home: {
+    searchRecipes: "Rechercher une recette",
     servings_one: "{{count}} pers.",
     servings: "{{count}} pers.",
     servings_other: "{{count}} pers.",

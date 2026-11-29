@@ -1,6 +1,7 @@
 /** In 6.0 hinzugefügte Texte (Tabs, Farben, Weinkeller, Sommelier, Anleitung für kostenlose KI). */
 export default {
   home: {
+    searchRecipes: "Rezepte suchen",
     servings_one: "{{count}} Pers.",
     servings: "{{count}} Pers.",
     servings_other: "{{count}} Pers.",

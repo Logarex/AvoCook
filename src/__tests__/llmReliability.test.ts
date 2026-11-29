@@ -151,12 +151,13 @@ describe("explaining failures", () => {
       "gemini-3-flash-lite",
       "gemini-3-pro",
     ]);
+    expect(rankModels("gemini", ids("models/gemini-3-flash-lite"))).toEqual(["gemini-3-flash-lite"]);
     expect(rankModels("groq", [])).toEqual([]);
   });
 
-  it("keeps the last Gemini try for a lite model, as busy Flash models stall together", () => {
+  it("tries a lite Gemini model right after the first one, as busy Flash models stall together", () => {
     const models = ids("models/gemini-flash-latest", "models/gemini-3.8-flash", "models/gemini-3.7-flash", "models/gemini-3.8-flash-lite");
-    expect(rankModels("gemini", models)).toEqual(["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.8-flash-lite"]);
+    expect(rankModels("gemini", models)).toEqual(["gemini-flash-latest", "gemini-3.8-flash-lite", "gemini-3.8-flash"]);
     expect(rankModels("gemini", ids("models/gemini-flash-latest", "models/gemini-3.8-flash"))).toEqual(["gemini-flash-latest", "gemini-3.8-flash"]);
   });
 });

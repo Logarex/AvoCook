@@ -1,6 +1,7 @@
 /** Strings added in 6.0 (tabs, colours, cellar, sommelier, free AI guide). */
 export default {
   home: {
+    searchRecipes: "Search recipes",
     servings_one: "{{count}} serving",
     servings: "{{count}} servings",
     servings_other: "{{count}} servings",

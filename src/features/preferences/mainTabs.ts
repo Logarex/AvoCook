@@ -6,12 +6,13 @@ export type MainTab = (typeof MAIN_TABS)[number];
 
 /** Recipes, meals, stores (pantry and cellar) and shopping: community and cellar stay one tap away. */
 export const DEFAULT_MAIN_TABS: MainTab[] = ["recipes", "planning", "kitchen", "shoppingList"];
-export const MAX_MAIN_TABS = 5;
+/** Four tabs leave room for the round search button beside the bar without squeezing the labels. */
+export const MAX_MAIN_TABS = 4;
 
 const isMainTab = (value: unknown): value is MainTab =>
   typeof value === "string" && (MAIN_TABS as readonly string[]).includes(value);
 
-/** Keeps Recipes first, drops unknown or repeated tabs and never shows more than five. */
+/** Keeps Recipes first, drops unknown or repeated tabs and never shows more than four. */
 export function normalizeMainTabs(value: unknown): MainTab[] {
   if (!Array.isArray(value)) return [...DEFAULT_MAIN_TABS];
   const tabs = [...new Set(value.filter(isMainTab))].filter((tab) => tab !== "recipes");

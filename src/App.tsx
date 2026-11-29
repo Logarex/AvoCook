@@ -128,8 +128,9 @@ function RootNavigator() {
   const { tourDone, showUpdateScreen, onboardingHydrated } = useOnboarding();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [currentRoute, setCurrentRoute] = useState<string>();
+  const lastTab = useLastMainTab();
 
-  if (!hydrated || !onboardingHydrated) {
+  if (!hydrated || !onboardingHydrated || !lastTab.hydrated) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.background }]}>
         <AppLogo style={styles.loadingLogo} />
@@ -146,11 +147,14 @@ function RootNavigator() {
       ? "Tour"
       : showUpdateScreen
         ? "Update"
-        : "Recipes";
+        : lastTab.route ?? "Recipes";
   const route = currentRoute ?? initialRoute;
   const currentTab: BottomNavigationTab | undefined = MAIN_TAB_ROUTES[route];
-  const syncCurrentRoute = () =>
-    setCurrentRoute(navigationRef.getCurrentRoute()?.name);
+  const syncCurrentRoute = () => {
+    const name = navigationRef.getCurrentRoute()?.name;
+    setCurrentRoute(name);
+    if (name && MAIN_TAB_ROUTES[name]) lastTab.remember(name as LastTabRoute);
+  };
 
   return (
     <>
@@ -218,6 +222,26 @@ function RootNavigator() {
       </NavigationContainer>
     </>
   );
+}
+
+const LAST_TAB_KEY = "navigation.lastTab";
+type LastTabRoute = "Recipes" | "Planning" | "Kitchen" | "ShoppingList" | "Community" | "Cellar";
+
+/**
+ * The tab open when the app was last used. iOS closes apps left in the
+ * background; reopening on that tab instead of Recipes feels like nothing happened.
+ */
+function useLastMainTab() {
+  const [state, setState] = useState<{ hydrated: boolean; route: LastTabRoute | null }>({ hydrated: false, route: null });
+  useEffect(() => {
+    void AsyncStorage.getItem(LAST_TAB_KEY)
+      .then((value) => setState({ hydrated: true, route: value && MAIN_TAB_ROUTES[value] ? (value as LastTabRoute) : null }))
+      .catch(() => setState({ hydrated: true, route: null }));
+  }, []);
+  const remember = React.useCallback((route: LastTabRoute) => {
+    void AsyncStorage.setItem(LAST_TAB_KEY, route).catch(() => undefined);
+  }, []);
+  return { ...state, remember };
 }
 
 function KitchenNotificationHandler() {

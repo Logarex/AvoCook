@@ -189,9 +189,9 @@ describe("fridge assistant transport and generation", () => {
     );
     const request = requestLlmContent("food", settings);
     const failure = expect(request).rejects.toBeInstanceOf(LlmTimeoutError);
-    // 30 s for the chosen model, then 45 s for the recommended one.
-    await vi.advanceTimersByTimeAsync(30_001);
-    await vi.advanceTimersByTimeAsync(45_001);
+    // 20 s for the chosen model, then 35 s for the recommended one.
+    await vi.advanceTimersByTimeAsync(20_001);
+    await vi.advanceTimersByTimeAsync(35_001);
     await failure;
     const chats = fetcher.mock.calls.filter(([url]) => !String(url).endsWith("/models"));
     expect(chats).toHaveLength(2);

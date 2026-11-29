@@ -1,6 +1,7 @@
 /** Tekster tilføjet i 6.0 (faner, farver, vinkælder, sommelier, guide til gratis AI). */
 export default {
   home: {
+    searchRecipes: "Søg i opskrifter",
     servings_one: "{{count}} person",
     servings: "{{count}} pers.",
     servings_other: "{{count}} pers.",

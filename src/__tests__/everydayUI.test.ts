@@ -26,7 +26,7 @@ vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ l
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string, options?: { slot?: string }) => options?.slot ? `${key} · ${options.slot}` : key, i18n: { language: "fr" } }),
 }));
-vi.mock("lucide-react-native", () => ({ Archive: "Archive", ArrowRight: "ArrowRight", Check: "Check", Pencil: "Pencil", Plus: "Plus", ChevronDown: "ChevronDown" }));
+vi.mock("lucide-react-native", () => ({ Archive: "Archive", ArrowRight: "ArrowRight", Check: "Check", Pencil: "Pencil", Plus: "Plus", ChevronDown: "ChevronDown", Undo2: "Undo2", Utensils: "Utensils" }));
 vi.mock("../components/IconButton", () => ({ IconButton: "Button" }));
 vi.mock("../theme/ThemeProvider", () => ({ useAppTheme: () => ({ colors: { textMuted: "gray" } }) }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));

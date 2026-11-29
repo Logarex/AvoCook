@@ -18,6 +18,8 @@ type PageSwipeGestureProps = {
 
 const SWIPE_DISTANCE = 72;
 const SWIPE_VELOCITY = 700;
+/** Width of the strip along each side where a tab swipe can start. */
+export const EDGE_WIDTH = 28;
 
 export function PageSwipeGesture({
   children,
@@ -33,29 +35,23 @@ export function PageSwipeGesture({
   };
   const onSwipeLeft = swipeLeft ?? neighbour(1);
   const onSwipeRight = swipeRight ?? neighbour(-1);
-  const gesture = React.useMemo(
-    () =>
+  const gesture = React.useMemo(() => {
+    const swipe = (side: "left" | "right") =>
       Gesture.Pan()
-        .activeOffsetX([-28, 28])
+        // Only a swipe that starts at the screen edge changes tab: lists that
+        // scroll sideways (chips, wines, community) keep their own swipes.
+        .hitSlop(side === "left" ? { left: 0, width: EDGE_WIDTH } : { right: 0, width: EDGE_WIDTH })
+        .activeOffsetX([-20, 20])
         .failOffsetY([-18, 18])
         .onEnd((event) => {
           const isFastSwipe = Math.abs(event.velocityX) > SWIPE_VELOCITY;
           const isLongSwipe = Math.abs(event.translationX) > SWIPE_DISTANCE;
-
-          if (!isFastSwipe && !isLongSwipe) {
-            return;
-          }
-
-          if (event.translationX < 0 && onSwipeLeft) {
-            runOnJS(onSwipeLeft)();
-          }
-
-          if (event.translationX > 0 && onSwipeRight) {
-            runOnJS(onSwipeRight)();
-          }
-        }),
-    [onSwipeLeft, onSwipeRight]
-  );
+          if (!isFastSwipe && !isLongSwipe) return;
+          if (side === "right" && event.translationX < 0 && onSwipeLeft) runOnJS(onSwipeLeft)();
+          if (side === "left" && event.translationX > 0 && onSwipeRight) runOnJS(onSwipeRight)();
+        });
+    return Gesture.Race(swipe("left"), swipe("right"));
+  }, [onSwipeLeft, onSwipeRight]);
 
   return (
     <GestureDetector gesture={gesture}>

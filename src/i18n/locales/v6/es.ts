@@ -1,6 +1,7 @@
 /** Textos añadidos en 6.0 (pestañas, colores, bodega, sumiller, guía de IA gratuita). */
 export default {
   home: {
+    searchRecipes: "Buscar recetas",
     servings_one: "{{count}} ración",
     servings: "{{count}} raciones",
     servings_other: "{{count}} raciones",

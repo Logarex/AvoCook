@@ -1,4 +1,4 @@
-import { Check, Pencil, Plus, Undo2 } from "lucide-react-native";
+import { Check, Pencil, Plus, Undo2, Utensils } from "lucide-react-native";
 import { IconButton } from "../components/IconButton";
 import { DisclosureSection } from "../components/DisclosureSection";
 import { spacing } from "../theme/colors";
@@ -189,15 +189,21 @@ export function KitchenDailyScreen({
               ),
             })}
           </AppText>
-          <View style={styles.row}>
+          <View style={styles.pairRow}>
             <PrimaryButton
-              compact
+              fillAvailableSpace
+              numberOfLines={2}
+              icon={Utensils}
               label={t("kitchen.findUse")}
               onPress={() => onIdeas(item.name)}
+              style={styles.pairButton}
             />
             <PrimaryButton
-              compact
+              fillAvailableSpace
+              numberOfLines={2}
+              icon={Check}
               variant="secondary"
+              style={styles.pairButton}
               disabled={busy}
               label={t("kitchen.usedUp")}
               onPress={() => {
@@ -255,6 +261,8 @@ export function KitchenDailyScreen({
   );
 }
 const styles = StyleSheet.create({
+  pairRow: { flexDirection: "row", gap: 10 },
+  pairButton: { flex: 1, minWidth: 0 },
   mealActions: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   mealMain: { flex: 1, minWidth: 0 },
   dayHeading: { gap: 4 },

@@ -326,8 +326,10 @@ describe("reminders and stickers", () => {
 });
 
 describe("tab choice", () => {
-  it("keeps Recipes first, drops unknown tabs and caps at five", () => {
-    expect(normalizeMainTabs(["cellar", "recipes", "x", "cellar", "planning", "kitchen", "shoppingList", "community"])).toEqual(["recipes", "cellar", "planning", "kitchen", "shoppingList"]);
+  it("keeps Recipes first, drops unknown tabs and caps at four", () => {
+    expect(normalizeMainTabs(["cellar", "recipes", "x", "cellar", "planning", "kitchen", "shoppingList", "community"])).toEqual(["recipes", "cellar", "planning", "kitchen"]);
+    // A bar saved with five tabs before 6.0 loses its last one, which stays one tap away.
+    expect(normalizeMainTabs(["recipes", "planning", "kitchen", "shoppingList", "cellar"])).toEqual(["recipes", "planning", "kitchen", "shoppingList"]);
     expect(parseStoredMainTabs("not json")).toEqual(["recipes", "planning", "kitchen", "shoppingList"]);
     expect(parseStoredMainTabs(null)).toEqual(["recipes", "planning", "kitchen", "shoppingList"]);
   });
@@ -336,7 +338,7 @@ describe("tab choice", () => {
     const withCellar = toggleMainTab(["recipes", "planning", "shoppingList"], "cellar");
     expect(withCellar).toEqual(["recipes", "planning", "shoppingList", "cellar"]);
     expect(toggleMainTab(withCellar, "recipes")).toBe(withCellar);
-    const full = ["recipes", "planning", "kitchen", "shoppingList", "cellar"] as const;
+    const full = ["recipes", "planning", "kitchen", "shoppingList"] as const;
     expect(toggleMainTab([...full], "community")).toEqual(full);
     expect(adjacentMainTab([...full], "kitchen", 1)).toBe("shoppingList");
     expect(adjacentMainTab([...full], "recipes", -1)).toBeUndefined();

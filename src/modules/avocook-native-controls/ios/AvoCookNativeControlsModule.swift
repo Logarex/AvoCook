@@ -64,6 +64,9 @@ final class NativeTabBarView: ExpoView, UITabBarControllerDelegate {
   }
 
   func setItems(_ items: [TabItemRecord]) {
+    // Rebuilding the tabs makes the bar flicker: skip a list identical to the current one.
+    let same = items.count == self.items.count && zip(items, self.items).allSatisfy { $0.id == $1.id && $0.title == $1.title && $0.symbol == $1.symbol }
+    if same && !self.items.isEmpty { return }
     self.items = items
     controller.setViewControllers(items.enumerated().map { index, item in
       let image = UIImage(systemName: item.symbol)
