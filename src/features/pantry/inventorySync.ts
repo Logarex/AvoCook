@@ -56,6 +56,16 @@ export function expiryFromPantry(timestamp: number | null | undefined): string {
   return new Date(Math.round(timestamp / DAY) * DAY * 1000).toISOString().slice(0, 10);
 }
 
+/**
+ * A counted product is used up when its quantity starts with zero ("0", "0 g").
+ * Pantry only reports "out" for items with a target, which AvoCook never sets,
+ * and an empty quantity means "not counted", not "none left".
+ */
+export function isZeroQuantity(quantity: string | null | undefined) {
+  const match = /\d+(?:[.,]\d+)?/.exec(quantity ?? "");
+  return match !== null && Number(match[0].replace(",", ".")) === 0;
+}
+
 export function isLevelItem(item: Pick<PantryInventoryItem, "stockMode">) {
   return item.stockMode === "level";
 }
@@ -69,7 +79,7 @@ export function remoteSnapshot(item: PantryInventoryItem): InventorySnapshot {
     expires: expiryFromPantry(item.expiresAt),
     barcode: (item.barcode ?? "").trim(),
     level: level ? (item.stockLevel === "low" ? "low" : "full") : "",
-    out: level ? item.stockLevel === "out" : item.stockStatus === "out",
+    out: level ? item.stockLevel === "out" : item.stockStatus === "out" || isZeroQuantity(item.quantity),
   };
 }
 
@@ -236,8 +246,11 @@ export async function syncInventory(
     }
     const { pantry: _stale, ...unlinked } = item;
     const key = foodKey(item.name);
-    const match = candidates.find((candidate) => !claimed.has(candidate.id) && candidate.listId === listId &&
-      (item.barcode && candidate.barcode ? item.barcode === candidate.barcode : foodKey(candidate.name) === key));
+    const sameFood = (candidate: PantryInventoryItem) => !claimed.has(candidate.id) &&
+      (item.barcode && candidate.barcode ? item.barcode === candidate.barcode : foodKey(candidate.name) === key);
+    // Same place first; a used-up product kept in another place is restocked and moved rather than duplicated.
+    const match = candidates.find((candidate) => candidate.listId === listId && sameFood(candidate)) ??
+      candidates.find((candidate) => remoteSnapshot(candidate).out && sameFood(candidate));
     if (match) {
       claimed.add(match.id);
       const remoteState = remoteSnapshot(match);
@@ -249,7 +262,7 @@ export async function syncInventory(
         barcode: mine.barcode || remoteState.barcode,
         level: remoteState.level ? (remoteState.out ? "full" : remoteState.level) : "",
       };
-      const patch = editable(listId) ? inventoryPatch(merged, remoteState) : null;
+      const patch = editable(listId) && editable(match.listId) ? inventoryPatch(merged, remoteState) : null;
       const result = patch ? (await attempt(() => api.updateInventoryItem(houseId, match.listId, match.id, patch))) ?? match : match;
       final.set(result.id, result);
       if (!remoteSnapshot(result).out) stock.push(toLocal(config, result, unlinked, createId));

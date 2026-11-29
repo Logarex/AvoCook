@@ -33,7 +33,7 @@ describe("Pantry OCS client", () => {
     await expect(new PantryClient(credentials).houses()).rejects.toMatchObject({ code: "invalid" });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-  it.each([[401, "auth"], [403, "forbidden"], [404, "unavailable"], [500, "server"]])("handles HTTP %s without exposing server content", async (status, code) => {
+  it.each([[400, "invalid"], [401, "auth"], [403, "forbidden"], [404, "unavailable"], [500, "server"]])("handles HTTP %s without exposing server content", async (status, code) => {
     fetchMock.mockResolvedValueOnce(new Response("private server details", { status: Number(status) }));
     await expect(new PantryClient(credentials).houses()).rejects.toMatchObject({ code, message: `Pantry: ${code}` });
   });

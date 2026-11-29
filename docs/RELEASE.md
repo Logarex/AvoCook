@@ -28,6 +28,8 @@ Also check the free on-device import: a cookbook page photo (straight and askew,
 
 Since 5.1, also check: putting checked groceries away and the stock review after cooking; My kitchen sync between two devices on the same Nextcloud account (including an edit made offline on each); an automatic backup version and its restoration; on iPhone, a cooking timer as a Live Activity on the Lock Screen and in the Dynamic Island (start, pause, reset, finish), the Today widget after planning a meal, the four Siri / Shortcuts actions from a cold start, and opening a recipe from Spotlight; community report while offline, blocking and unblocking an author, and Delete my community data.
 
+Pantry inventory sync (Pantry 0.39 or later): on devices, check turning the sync on with existing products, two devices on two accounts of the same household, a product marked as used (it must stay in "Used up in Pantry"), restocking it, a read-only inventory, airplane mode and stopping the sync.
+
 ## Native targets and App Store Connect
 
 5.1 adds the `AvoCookWidgets` WidgetKit extension (`targets/widgets`, bundle `org.epimac.avocook.widgets`, same App Group as the app) through `@bacons/apple-targets`, and App Intents compiled into the app by `tools/plugins/withAppIntents.js`. Run `npx expo prebuild --clean` after native changes. EAS must create a provisioning profile for the new extension the first time; let EAS manage credentials or create the identifier with the App Group in the Apple Developer portal.

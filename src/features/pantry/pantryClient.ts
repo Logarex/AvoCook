@@ -98,7 +98,8 @@ function requireShape<T>(value: unknown, guard: (value: unknown) => value is T):
   return value;
 }
 function statusError(status: number): PantryError {
-  return new PantryError(status === 401 || status === 997 ? "auth" :
+  return new PantryError(status === 400 ? "invalid" :
+    status === 401 || status === 997 ? "auth" :
     status === 403 || status === 104 ? "forbidden" :
       status === 404 || status === 998 ? "unavailable" : "server");
 }

@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ArrowRight, BrainCircuit, ScanText, Wrench } from "lucide-react-native";
+import { ArrowRight, BrainCircuit, RefreshCw, Refrigerator, ScanText, Wrench } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,6 +17,8 @@ import { APP_VERSION } from "../version";
 const featureIcons = {
   freeScan: ScanText,
   aiModels: BrainCircuit,
+  pantryInventory: Refrigerator,
+  recipeRefresh: RefreshCw,
   fixes: Wrench,
 };
 

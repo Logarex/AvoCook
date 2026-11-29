@@ -25,8 +25,14 @@ const config = (canEdit = true): InventoryConfig => ({
 
 function status(item: PantryInventoryItem): PantryInventoryItem {
   if (item.stockMode === "level") return { ...item, stockStatus: item.stockLevel === "out" ? "out" : item.stockLevel === "low" ? "low" : "ok" };
-  const quantity = (item.quantity ?? "").trim();
-  return { ...item, stockStatus: !quantity ? "uncounted" : Number.parseFloat(quantity) === 0 ? "out" : "ok" };
+  // Pantry's StockRules::evaluateCount: without a target, a counted item is always "uncounted", even at zero.
+  const first = (text?: string | null) => { const match = /\d+(?:\.\d+)?/.exec(text ?? ""); return match ? Number(match[0]) : null; };
+  const onHand = (item.quantity ?? "").trim() === "" ? 0 : first(item.quantity);
+  const target = first((item as { target?: string | null }).target);
+  if (onHand === null || target === null) return { ...item, stockStatus: "uncounted" };
+  const reorder = first((item as { reorderPoint?: string | null }).reorderPoint);
+  const low = reorder !== null ? onHand <= reorder : onHand < target;
+  return { ...item, stockStatus: !low ? "ok" : onHand === 0 ? "out" : "low" };
 }
 
 class FakePantry {
@@ -139,14 +145,26 @@ describe("Pantry inventory sync", () => {
     const id = server.seed({ name: "Œufs", listId: FRIDGE, quantity: "6" });
     const first = await round(server, [], null);
     const used = await round(server, [], first.base);
-    expect(server.items.get(id)).toMatchObject({ quantity: "0", stockStatus: "out" });
+    expect(server.items.get(id)).toMatchObject({ quantity: "0" });
     expect(used.stock).toEqual([]);
     expect(used.out).toEqual([{ itemId: id, listId: FRIDGE, name: "Œufs", quantity: "", location: "fridge", level: false }]);
     const back = { ...restockedItem(used.out[0], createId), quantity: "12" };
     const restocked = await round(server, [back], used.base);
-    expect(server.items.get(id)).toMatchObject({ quantity: "12", stockStatus: "ok" });
+    expect(server.items.get(id)).toMatchObject({ quantity: "12" });
     expect(restocked.out).toEqual([]);
     expect(restocked.stock[0]).toMatchObject({ id: back.id, name: "Œufs", quantity: "12" });
+  });
+
+  it("treats zero as used up with or without a Pantry target, but an empty quantity as still at home", async () => {
+    const server = new FakePantry();
+    server.seed({ name: "Pâtes", listId: CUPBOARD, quantity: "0", target: "2" } as never);
+    server.seed({ name: "Farine", listId: CUPBOARD, quantity: "0 g" });
+    server.seed({ name: "Sucre", listId: CUPBOARD, quantity: "0,5 kg" });
+    server.seed({ name: "Sel", listId: CUPBOARD, quantity: null });
+    const result = await round(server, [], null);
+    expect([...server.items.values()].map((item) => item.stockStatus)).toEqual(["out", "uncounted", "uncounted", "uncounted"]);
+    expect(result.out.map((item) => item.name)).toEqual(["Farine", "Pâtes"]);
+    expect(result.stock.map((item) => item.name)).toEqual(["Sucre", "Sel"]);
   });
 
   it("follows products used up, removed or restocked by another household member", async () => {
@@ -172,9 +190,22 @@ describe("Pantry inventory sync", () => {
     const first = await round(server, [], null);
     expect(first.out).toHaveLength(1);
     const result = await round(server, [stock({ name: "lait", quantity: "1 l" })], first.base);
-    expect(server.items.get(id)).toMatchObject({ quantity: "1 l", stockStatus: "ok" });
+    expect(server.items.get(id)).toMatchObject({ quantity: "1 l" });
     expect(server.calls.filter((call) => call.startsWith("add"))).toEqual([]);
     expect(result.stock[0].pantry?.itemId).toBe(id);
+  });
+
+  it("restocks and moves a used-up product put away in another place instead of duplicating it", async () => {
+    const server = new FakePantry();
+    const id = server.seed({ name: "Lait", listId: FRIDGE, quantity: "0" });
+    const fresh = server.seed({ name: "Riz", listId: FRIDGE, quantity: "1" });
+    const first = await round(server, [], null);
+    const result = await round(server, [...first.stock, stock({ name: "Lait", quantity: "1 l", location: "cupboard" }), stock({ name: "Riz", location: "cupboard" })], first.base);
+    expect(server.items.get(id)).toMatchObject({ listId: CUPBOARD, quantity: "1 l" });
+    // A product still in stock elsewhere is a different batch: it is not merged across places.
+    expect(server.items.get(fresh)?.listId).toBe(FRIDGE);
+    expect(server.calls.filter((call) => call.startsWith("add"))).toEqual(["add Riz"]);
+    expect(result.out).toEqual([]);
   });
 
   it("moves products between inventories and keeps the place when two places share one", async () => {
@@ -235,7 +266,7 @@ describe("Pantry inventory sync", () => {
     ["Lait", "Œufs", "Beurre"].forEach((name) => server.seed({ name, listId: FRIDGE, quantity: "1" }));
     const first = await round(server, [], null);
     const restored = await round(server, [stock({ name: "Lait", quantity: "1" })], first.base);
-    expect([...server.items.values()].every((item) => item.stockStatus === "ok")).toBe(true);
+    expect([...server.items.values()].every((item) => item.quantity === "1")).toBe(true);
     expect(restored.stock.map((item) => item.name).sort()).toEqual(["Beurre", "Lait", "Œufs"]);
     expect(server.calls.filter((call) => call.startsWith("add"))).toEqual([]);
   });
