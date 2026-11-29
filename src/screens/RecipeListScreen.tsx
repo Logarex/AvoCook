@@ -51,11 +51,13 @@ import { EmptyState } from "../components/EmptyState";
 import { GlassPanel } from "../components/GlassPanel";
 import { IconButton } from "../components/IconButton";
 import { useLongActionToast } from "../components/LongActionToast";
+import { CommunityWeekStrip } from "../components/CommunityWeekStrip";
+import { useBottomSearch } from "../features/search/BottomSearch";
 import { RecipesCommunitySwitch } from "../components/RecipesCommunitySwitch";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { RecipeCard } from "../components/RecipeCard";
-import { getRecipeCardHeight } from "../components/recipeCardLayout";
+import { getRecipeCardHeight, getRecipeTileHeight } from "../components/recipeCardLayout";
 import { Screen } from "../components/Screen";
 import { SearchField } from "../components/SearchField";
 import { useAuth } from "../features/auth/AuthProvider";
@@ -87,7 +89,12 @@ export function RecipeListScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { fontScale, width } = useWindowDimensions();
   const navigationContentInset = useNavigationContentInset(fontScale);
-  const { columns } = useAdaptiveLayout();
+  const { columns: adaptiveColumns } = useAdaptiveLayout();
+  // The grid of the mockups; very large text keeps the roomier one-column rows.
+  const tiles = fontScale <= 1.35;
+  const columns = tiles ? adaptiveColumns * 2 : adaptiveColumns;
+  const [stripHeight, setStripHeight] = useState(0);
+  const rowHeight = tiles ? getRecipeTileHeight(fontScale) : getRecipeCardHeight(fontScale);
   const { colors } = useAppTheme();
   const { watchLongAction } = useLongActionToast();
   const { credentials, getClient, isLocalMode } = useAuth();
@@ -114,6 +121,8 @@ export function RecipeListScreen({ navigation }: Props) {
   const [pullRefreshing, setPullRefreshing] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
+  const showStrip = tiles && !query.trim() && category === null;
+  const searchAtBottom = useBottomSearch({ placeholder: t("common.search"), value: query, onChangeText: setQuery });
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [showCategoryCreator, setShowCategoryCreator] = useState(false);
   const [showAddMenu, setShowAddMenu] = useState(false);
@@ -460,6 +469,7 @@ export function RecipeListScreen({ navigation }: Props) {
           }
           imageClient={imageClient}
           recipe={item}
+          tile={tiles}
           onLongPress={() => handleRecipeLongPress(item)}
           onPress={() =>
             item.id && navigation.navigate("RecipeDetail", { id: item.id })
@@ -467,7 +477,7 @@ export function RecipeListScreen({ navigation }: Props) {
         />
       </View>
     ),
-    [imageClient, handleRecipeLongPress, navigation, columns],
+    [imageClient, handleRecipeLongPress, navigation, columns, tiles],
   );
 
   return (
@@ -514,6 +524,21 @@ export function RecipeListScreen({ navigation }: Props) {
                 style={styles.headerIcon}
               />
             ) : null}
+            {searchAtBottom ? (
+              <IconButton
+                icon={ListFilter}
+                label={categoryPickerLabel}
+                onPress={() => setShowCategoryPicker(true)}
+                style={styles.headerIcon}
+              />
+            ) : null}
+            {searchAtBottom && filteredRecipes.length > 30 ? (
+              <ActionMenu
+                icon={ArrowDownAZ}
+                label={t("ui.jumpTo")}
+                actions={alphabet.map((letter) => ({ id: letter, label: letter, onPress: () => scrollToLetter(letter) }))}
+              />
+            ) : null}
             <IconButton
               icon={Plus}
               label={t("common.add")}
@@ -532,7 +557,7 @@ export function RecipeListScreen({ navigation }: Props) {
 
         <RecipesCommunitySwitch value="mine" />
         {(!!kitchen.data.excludedWords || !!kitchen.data.dietaryPreference) && <PrimaryButton label={t("kitchen.profileActive")} variant="ghost" onPress={() => navigation.navigate("Kitchen", { section: "profiles" })} />}
-        <View style={styles.searchRow}>
+        {searchAtBottom ? null : <View style={styles.searchRow}>
           <SearchField
             onChangeText={setQuery}
             placeholder={t("common.search")}
@@ -559,7 +584,7 @@ export function RecipeListScreen({ navigation }: Props) {
               />
             ) : null}
           </View>
-        </View>
+        </View>}
 
         <CategoryEditorModal
           editingCategory={editingCategory}
@@ -715,7 +740,7 @@ export function RecipeListScreen({ navigation }: Props) {
             <FlatList
               key={`recipes-${columns}`}
               numColumns={columns}
-              columnWrapperStyle={columns > 1 ? { gap: spacing.xs } : undefined}
+              columnWrapperStyle={columns > 1 ? { gap: tiles ? spacing.sm : spacing.xs } : undefined}
               refreshControl={
                 !isLocalMode ? (
                   <RefreshControl
@@ -742,6 +767,7 @@ export function RecipeListScreen({ navigation }: Props) {
                   paddingBottom: navigationContentInset,
                 },
                 { paddingRight: spacing.md },
+                tiles && { gap: spacing.sm, paddingTop: spacing.xs },
               ]}
               data={filteredRecipes}
               keyExtractor={(item) => item.id ?? item.name}
@@ -750,10 +776,18 @@ export function RecipeListScreen({ navigation }: Props) {
               windowSize={5}
               removeClippedSubviews={true}
               getItemLayout={(data, index) => ({
-                length: getRecipeCardHeight(fontScale) + spacing.xs,
-                offset: (getRecipeCardHeight(fontScale) + spacing.xs) * index,
+                length: rowHeight + (tiles ? spacing.sm : spacing.xs),
+                offset: (showStrip ? stripHeight : 0) + (rowHeight + (tiles ? spacing.sm : spacing.xs)) * index,
                 index,
               })}
+              ListHeaderComponent={
+                showStrip ? (
+                  // The list pads its right side only: undo the strip's own left inset.
+                  <View style={{ marginLeft: -spacing.md, marginRight: -spacing.md }} onLayout={(event) => setStripHeight(event.nativeEvent.layout.height)}>
+                    <CommunityWeekStrip />
+                  </View>
+                ) : null
+              }
               ListEmptyComponent={
                 <EmptyState
                   title={t(

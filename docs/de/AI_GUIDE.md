@@ -9,7 +9,7 @@ AvoCook hat kein eigenes KI-Konto: Du nutzt **deinen** Schlüssel beim Anbieter 
 1. Öffne **Einstellungen › Rezeptassistent** und klappe **Kostenlose KI in 2 Minuten hinzufügen** auf.
 2. Wähle einen Anbieter und tippe auf **Schlüssel erstellen**. Melde dich auf der Seite des Anbieters an.
 3. Erstelle einen API-Schlüssel und kopiere ihn.
-4. Zurück in AvoCook tippst du auf **Diesen Anbieter nutzen** und fügst den Schlüssel unter **API-Schlüssel** ein. Lass **Modell** auf Automatisch.
+4. Zurück in AvoCook tippst du auf die Karte des Anbieters (ein Häkchen erscheint) und fügst den Schlüssel unter **API-Schlüssel** ein. Lass **Modell** auf Automatisch.
 5. Probiere es aus: Öffne **Vorräte › Weinkeller › Sommelier** und frage „Welche Flasche soll ich heute Abend öffnen?“.
 
 Der Schlüssel liegt im sicheren Speicher des Telefons (Schlüsselbund oder Keystore). Er wird nie synchronisiert, gesichert oder an AvoCook gesendet.

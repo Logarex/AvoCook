@@ -53,6 +53,7 @@ import {
   translateCommunityRecipePreviews,
 } from "../features/community/communityTranslation";
 import { markdownToPlainText } from "../features/markdown/markdown";
+import { useBottomSearch } from "../features/search/BottomSearch";
 import { usePreferences } from "../features/preferences/PreferencesProvider";
 import type { RootStackParamList } from "../navigation/types";
 import { radius, spacing } from "../theme/colors";
@@ -90,6 +91,7 @@ export function CommunityScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchAtBottom = useBottomSearch({ placeholder: t("common.search"), value: searchQuery, onChangeText: setSearchQuery });
   const [selectedLanguage, setSelectedLanguage] = useState<
     RecipeLanguage | "all"
   >("all");
@@ -456,14 +458,16 @@ export function CommunityScreen({ navigation }: Props) {
         </View>
 
         <RecipesCommunitySwitch value="community" />
-        <View style={styles.searchRow}>
-          <SearchField
-            placeholder={t("common.search")}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            style={styles.searchField}
-          />
-        </View>
+        {searchAtBottom ? null : (
+          <View style={styles.searchRow}>
+            <SearchField
+              placeholder={t("common.search")}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              style={styles.searchField}
+            />
+          </View>
+        )}
 
         {loadFailed ? (
           <Pressable

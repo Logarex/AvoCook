@@ -255,8 +255,18 @@ export function clearRecommendedModelCache() {
  * The newest suitable models the provider offers, best first, read from its own
  * list and remembered for a few hours; the preset fallback when the list cannot be read.
  */
+const candidatesKey = (settings: LlmRequestSettings) =>
+  `${settings.providerId}|${providerBaseUrl(settings.providerId, settings.baseUrl)}|${settings.apiKey.trim().slice(-8)}`;
+
+/** A fallback model that answered goes first next time, so a busy model is not waited for again. */
+function rememberWorkingModel(settings: LlmRequestSettings, model: string) {
+  const cached = recommendedModels.get(candidatesKey(settings));
+  if (!cached || cached.models[0] === model) return;
+  cached.models = [model, ...cached.models.filter((id) => id !== model)];
+}
+
 export async function candidateModels(settings: LlmRequestSettings, refresh = false): Promise<string[]> {
-  const key = `${settings.providerId}|${providerBaseUrl(settings.providerId, settings.baseUrl)}|${settings.apiKey.trim().slice(-8)}`;
+  const key = candidatesKey(settings);
   const cached = recommendedModels.get(key);
   if (!refresh && cached && Date.now() - cached.at < RECOMMENDED_MODEL_TTL_MS) return cached.models;
   let models: string[] = [];
@@ -277,14 +287,18 @@ export async function recommendedModel(settings: LlmRequestSettings, refresh = f
   return (await candidateModels(settings, refresh))[0] ?? null;
 }
 
-type LlmRequest = { prompt: string; imageBase64: string | null; signal?: AbortSignal };
+type LlmRequest = { prompt: string; imageBase64: string | null; signal?: AbortSignal; timeoutMs?: number };
+
+/** One attempt may wait this long; the last one a little longer. Total stays near a minute and a half. */
+export const LLM_ATTEMPT_TIMEOUT_MS = 30_000;
+export const LLM_LAST_ATTEMPT_TIMEOUT_MS = 45_000;
 
 function callProvider(settings: LlmRequestSettings, model: string, request: LlmRequest): Promise<string> {
   const baseUrl = providerBaseUrl(settings.providerId, settings.baseUrl);
   const apiKey = settings.apiKey.trim();
   return providerPreset(settings.providerId)?.apiFormat === "anthropic"
     ? callAnthropicApi(request.imageBase64, apiKey, baseUrl, model, request.prompt, request.signal)
-    : callOpenAiCompatibleApi(request.imageBase64, apiKey, baseUrl, model, request.prompt, request.signal);
+    : callOpenAiCompatibleApi(request.imageBase64, apiKey, baseUrl, model, request.prompt, request.signal, settings.providerId, request.timeoutMs);
 }
 
 function modelNotFound(error: LlmApiError, model: string, providerId: LlmProviderId) {
@@ -320,10 +334,17 @@ async function runWithModel(settings: LlmRequestSettings, request: LlmRequest): 
     if (request.signal?.aborted) throw llmAbortError();
     console.info("network", `Requesting ${settings.providerId} (${model}${chosen === model ? "" : ", automatic"})`);
     try {
-      return { text: await callProvider(settings, model, request), model };
+      const last = index === order.length - 1 && expanded;
+      const timeoutMs = last ? LLM_LAST_ATTEMPT_TIMEOUT_MS : LLM_ATTEMPT_TIMEOUT_MS;
+      const text = await callProvider(settings, model, { ...request, timeoutMs });
+      if (index > 0 && model !== chosen) rememberWorkingModel(settings, model);
+      return { text, model };
     } catch (error) {
       lastError = error;
-      if ((error as { name?: string } | null)?.name === "AbortError" || !isRetryableLlmError(error)) throw error;
+      if ((error as { name?: string } | null)?.name === "AbortError") throw error;
+      // A slow model gets one chance: another model is tried instead of waiting again.
+      const slow = error instanceof LlmTimeoutError && index < 2;
+      if (!slow && !isRetryableLlmError(error)) throw error;
       if (!expanded && index === order.length - 1) {
         expanded = true;
         const refresh = error instanceof LlmApiError && isModelNotFoundError(error);
@@ -352,7 +373,9 @@ export function providerMessage(error: unknown): string {
   if (!(error instanceof LlmApiError)) return "";
   const body = error.message.replace(/^LLM API error \d+:\s*/, "");
   try {
-    const data = JSON.parse(body) as { error?: { message?: unknown } | string; message?: unknown; detail?: unknown };
+    const parsed = JSON.parse(body) as unknown;
+    // Gemini wraps its errors in a list.
+    const data = (Array.isArray(parsed) ? parsed[0] : parsed) as { error?: { message?: unknown } | string; message?: unknown; detail?: unknown };
     const message =
       (typeof data.error === "object" && typeof data.error?.message === "string" && data.error.message) ||
       (typeof data.error === "string" && data.error) ||
@@ -469,6 +492,7 @@ async function fetchLlmJson(
   url: string,
   init: RequestInit,
   signal?: AbortSignal,
+  timeoutMs = 60000,
 ): Promise<unknown> {
   if (signal?.aborted) throw llmAbortError();
   const controller = new AbortController();
@@ -480,16 +504,18 @@ async function fetchLlmJson(
       reject(signal?.aborted ? llmAbortError() : new LlmTimeoutError());
     controller.signal.addEventListener("abort", rejectAbort, { once: true });
   });
-  const timeoutId = setTimeout(abort, 60000);
+  const timeoutId = setTimeout(abort, timeoutMs);
   try {
     return await Promise.race([
       cancellation,
       (async () => {
+        const started = Date.now();
         const response = await fetch(url, {
           ...init,
           redirect: "error",
           signal: controller.signal as RequestInit["signal"],
         });
+        console.info("network", `Provider answered ${response.status} after ${Date.now() - started} ms`);
         if (!response.ok)
           throw new LlmApiError(
             response.status,
@@ -524,6 +550,9 @@ async function callOpenAiCompatibleApi(
   model: string,
   prompt: string,
   signal?: AbortSignal,
+  providerId?: LlmProviderId,
+  timeoutMs?: number,
+  lightThinking = providerId === "gemini",
 ): Promise<string> {
   const content = imageBase64
     ? [
@@ -534,7 +563,9 @@ async function callOpenAiCompatibleApi(
         { type: "text", text: prompt },
       ]
     : prompt;
-  const data = (await fetchLlmJson(
+  let data: OpenAiResponse;
+  try {
+  data = (await fetchLlmJson(
     `${baseUrl.replace(/\/$/, "")}/chat/completions`,
     {
       method: "POST",
@@ -542,10 +573,18 @@ async function callOpenAiCompatibleApi(
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({ model, messages: [{ role: "user", content }] }),
+      // Gemini thinks at length by default: a short think answers in seconds instead of a minute.
+      body: JSON.stringify({ model, messages: [{ role: "user", content }], ...(lightThinking ? { reasoning_effort: "low" } : {}) }),
     },
     signal,
+    timeoutMs,
   )) as OpenAiResponse;
+  } catch (error) {
+    // A model that does not think refuses the setting: ask again without it.
+    if (lightThinking && error instanceof LlmApiError && error.status === 400 && /reason|thinking/i.test(error.message))
+      return callOpenAiCompatibleApi(imageBase64, apiKey, baseUrl, model, prompt, signal, providerId, timeoutMs, false);
+    throw error;
+  }
   const message = data?.choices?.[0]?.message?.content;
   // Some providers return the answer as a list of parts.
   const result = Array.isArray(message)

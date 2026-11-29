@@ -477,7 +477,7 @@ export default {
       "fridgeLeave": "Forlad udkastet? Ikke-gemte ændringer og forslag går tabt. En igangværende anmodning annulleres.",
       "fridgeCustomProvider": "din egen udbyder",
       "fridgeConfigurationError": "AI-opsætningen er ufuldstændig. Tjek nøgle, adresse og model i assistentindstillingerne.",
-      "fridgeTimeout": "Udbyderen svarede ikke i tide. Tjek forbindelsen og prøv igen. Der forsøges ikke automatisk igen.",
+      "fridgeTimeout": "Udbyderen svarede ikke i tide, heller ikke med andre modeller. Den er ofte travl i et par minutter: prøv igen om lidt, eller vælg en anden udbyder.",
       "fridgePhotoError": "Fotoet er for stort, eller formatet understøttes ikke. Vælg et andet foto eller skriv madvarerne.",
       "fridgeInvalidResponse": "AI-svaret er ufuldstændigt eller inkonsekvent. Intet udkast er gemt. Tilpas din anmodning og prøv igen.",
       "fridgeInputError": "Der kunne ikke foreslås en passende opskrift. Tjek madvarer, krav, portioner og tid.",

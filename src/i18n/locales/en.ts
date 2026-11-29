@@ -478,7 +478,7 @@ export default {
       "fridgeLeave": "Leave this draft? Unsaved changes and suggestions will be lost. Any ongoing request will be cancelled.",
       "fridgeCustomProvider": "your custom provider",
       "fridgeConfigurationError": "AI setup is incomplete. Check the key, address and model in assistant settings.",
-      "fridgeTimeout": "The provider did not respond in time. Check your connection and try again. No automatic retry is made.",
+      "fridgeTimeout": "The provider did not respond in time, even after trying other models. It is often busy for a few minutes: try again shortly or pick another provider.",
       "fridgePhotoError": "This photo is too large or its format is unsupported. Choose another photo or type the ingredients.",
       "fridgeInvalidResponse": "The AI response is incomplete or inconsistent. No draft was saved. You can adjust your request and try again.",
       "fridgeInputError": "A suitable recipe could not be proposed. Check ingredients, requirements, servings and desired time.",

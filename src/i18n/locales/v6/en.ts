@@ -1,5 +1,13 @@
 /** Strings added in 6.0 (tabs, colours, cellar, sommelier, free AI guide). */
 export default {
+  home: {
+    servings_one: "{{count}} serving",
+    servings: "{{count}} servings",
+    servings_other: "{{count}} servings",
+    communityWeek: "From the community this week",
+    seeAll: "See all",
+    byAuthor: "by {{author}}",
+  },
   tabs: {
     meals: "Meals",
     stores: "Stores",
@@ -35,7 +43,7 @@ export default {
     intro: "The recipe assistant and the sommelier use your own AI key. Several providers have a free plan that is enough for everyday use.",
     step1: "Choose a provider below and tap “Create a key”, then sign in.",
     step2: "Create an API key and copy it.",
-    step3: "Come back here, tap “Use this provider”, then paste the key in the field below.",
+    step3: "Come back here, tap the provider’s card (a check mark appears), then paste the key in the field below.",
     step4: "Try it: ask the sommelier a question or import a recipe from a photo.",
     provider_gemini: "Free plan in Google AI Studio, fast and generous. Your limits are shown in AI Studio.",
     provider_mistral: "French provider. The free “Experiment” plan is meant for trying things out.",

@@ -1,5 +1,13 @@
 /** Tekster tilføjet i 6.0 (faner, farver, vinkælder, sommelier, guide til gratis AI). */
 export default {
+  home: {
+    servings_one: "{{count}} person",
+    servings: "{{count}} pers.",
+    servings_other: "{{count}} pers.",
+    communityWeek: "Fra fællesskabet i denne uge",
+    seeAll: "Se alle",
+    byAuthor: "af {{author}}",
+  },
   tabs: {
     meals: "Måltider",
     stores: "Forråd",
@@ -35,7 +43,7 @@ export default {
     intro: "Opskriftsassistenten og sommelieren bruger din egen AI-nøgle. Flere udbydere har en gratis plan, der rækker til hverdagsbrug.",
     step1: "Vælg en udbyder nedenfor, tryk på “Opret en nøgle”, og log ind.",
     step2: "Opret en API-nøgle, og kopiér den.",
-    step3: "Kom tilbage hertil, tryk på “Brug denne udbyder”, og indsæt nøglen i feltet nedenfor.",
+    step3: "Kom tilbage hertil, vælg udbyderens kort (et flueben vises), og indsæt nøglen i feltet nedenfor.",
     step4: "Prøv det: Stil sommelieren et spørgsmål, eller importér en opskrift fra et billede.",
     provider_gemini: "Gratis plan i Google AI Studio, hurtig og generøs. Dine grænser står i AI Studio.",
     provider_mistral: "Fransk udbyder. Den gratis plan “Experiment” er beregnet til at prøve ting af.",

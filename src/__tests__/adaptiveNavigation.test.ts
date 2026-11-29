@@ -16,11 +16,17 @@ vi.mock("react-native", () => ({
   View: "View", Pressable: "Pressable", ScrollView: "Scroll",
   StyleSheet: { create: (value: unknown) => value, hairlineWidth: 1 },
   Platform: { OS: "ios", get Version() { return mocks.version; } },
+  Keyboard: { addListener: () => ({ remove() {} }), dismiss() {} },
   useWindowDimensions: () => ({ width: mocks.width, height: 626, fontScale: mocks.fontScale }),
 }));
+vi.mock("../features/search/BottomSearch", () => ({
+  useBottomSearchState: () => ({ available: false, entry: null, open: false, setOpen: () => {}, register: () => {} }),
+  BottomSearchProvider: ({ children }: { children: unknown }) => children,
+}));
+vi.mock("../components/SearchField", () => ({ SearchField: "SearchField" }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => mocks.insets }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("lucide-react-native", () => ({ BookOpen: "Book", Refrigerator: "Pot", CalendarDays: "Calendar", Globe: "Globe", ShoppingCart: "Cart", Wine: "Wine" }));
+vi.mock("lucide-react-native", () => ({ BookOpen: "Book", Refrigerator: "Pot", CalendarDays: "Calendar", Globe: "Globe", ShoppingCart: "Cart", Wine: "Wine", Search: "Search", X: "X" }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassSurface", () => ({ GlassSurface: "Glass" }));
 vi.mock("../components/NativeGlassControls", () => ({ NativeTabBar: "NativeTabs", useNativeGlassControls: () => mocks.native ? {} : null }));

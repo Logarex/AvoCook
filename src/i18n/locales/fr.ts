@@ -478,7 +478,7 @@ export default {
       "fridgeLeave": "Quitter ce brouillon ? Les modifications et la proposition non enregistrées seront perdues. Une requête en cours sera annulée.",
       "fridgeCustomProvider": "votre fournisseur personnalisé",
       "fridgeConfigurationError": "La configuration IA est incomplète. Vérifiez la clé, l’adresse et le modèle dans les réglages de l’assistant.",
-      "fridgeTimeout": "Le fournisseur n’a pas répondu à temps. Vérifiez votre connexion et réessayez. Aucun nouvel essai n’est lancé automatiquement.",
+      "fridgeTimeout": "Le fournisseur n’a pas répondu à temps, même avec d’autres modèles. Il est souvent saturé quelques minutes : réessayez un peu plus tard ou choisissez un autre fournisseur.",
       "fridgePhotoError": "Cette photo est trop volumineuse ou son format n’est pas pris en charge. Choisissez une autre photo ou saisissez les aliments en texte.",
       "fridgeInvalidResponse": "La réponse IA est incomplète ou incohérente. Aucun brouillon n’a été enregistré. Vous pouvez corriger votre demande puis réessayer.",
       "fridgeInputError": "La demande ne permet pas de proposer une recette adaptée. Vérifiez les aliments, les contraintes, les portions et le temps souhaité.",

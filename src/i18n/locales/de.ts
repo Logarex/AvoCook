@@ -477,7 +477,7 @@ export default {
       "fridgeLeave": "Entwurf verlassen? Ungespeicherte Änderungen und Vorschläge gehen verloren. Eine laufende Anfrage wird abgebrochen.",
       "fridgeCustomProvider": "deinen eigenen Anbieter",
       "fridgeConfigurationError": "Die KI-Einrichtung ist unvollständig. Prüfe Schlüssel, Adresse und Modell in den Assistenteneinstellungen.",
-      "fridgeTimeout": "Der Anbieter hat nicht rechtzeitig geantwortet. Prüfe die Verbindung und versuche es erneut. Es gibt keinen automatischen Neuversuch.",
+      "fridgeTimeout": "Der Anbieter hat nicht rechtzeitig geantwortet, auch nicht mit anderen Modellen. Er ist oft ein paar Minuten überlastet: versuche es gleich noch einmal oder wähle einen anderen Anbieter.",
       "fridgePhotoError": "Das Foto ist zu groß oder sein Format wird nicht unterstützt. Wähle ein anderes Foto oder gib die Zutaten ein.",
       "fridgeInvalidResponse": "Die KI-Antwort ist unvollständig oder widersprüchlich. Es wurde nichts gespeichert. Passe die Anfrage an und versuche es erneut.",
       "fridgeInputError": "Es konnte kein passendes Rezept vorgeschlagen werden. Prüfe Zutaten, Vorgaben, Portionen und Zeit.",

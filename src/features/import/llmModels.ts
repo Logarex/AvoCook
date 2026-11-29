@@ -125,6 +125,15 @@ export function isLegacyDefaultModel(providerId: string, model: string): boolean
  * is out of quota, overloaded or retired, the next one answers instead.
  */
 export function rankModels(providerId: string, models: ModelInfo[], limit = 3): string[] {
+  const ranked = rankAll(providerId, models, limit);
+  if (providerId !== "gemini" || limit < 2 || ranked.some((id) => /lite/i.test(id))) return ranked;
+  // When Google is busy every big Flash model tends to stall together: keep the
+  // last try for a "lite" model, which is lighter and far less in demand.
+  const [lite] = rankAll(providerId, models.filter((model) => /lite/i.test(model.id)), 1);
+  return lite ? [...ranked.slice(0, limit - 1), lite] : ranked;
+}
+
+function rankAll(providerId: string, models: ModelInfo[], limit: number): string[] {
   const ranked: string[] = [];
   let pool = models;
   while (ranked.length < limit) {

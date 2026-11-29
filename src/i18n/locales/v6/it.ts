@@ -1,5 +1,13 @@
 /** Testi aggiunti nella 6.0 (schede, colori, cantina, sommelier, guida all'IA gratuita). */
 export default {
+  home: {
+    servings_one: "{{count}} porzione",
+    servings: "{{count}} porzioni",
+    servings_other: "{{count}} porzioni",
+    communityWeek: "Dalla community questa settimana",
+    seeAll: "Vedi tutto",
+    byAuthor: "di {{author}}",
+  },
   tabs: {
     meals: "Pasti",
     stores: "Scorte",
@@ -35,7 +43,7 @@ export default {
     intro: "L'assistente ricette e il sommelier usano la tua chiave IA. Diversi fornitori offrono un piano gratuito che basta per l'uso quotidiano.",
     step1: "Scegli un fornitore qui sotto, tocca «Crea una chiave» e accedi.",
     step2: "Crea una chiave API e copiala.",
-    step3: "Torna qui, tocca «Usa questo fornitore» e incolla la chiave nel campo qui sotto.",
+    step3: "Torna qui, tocca la scheda del fornitore (compare un segno di spunta) e incolla la chiave nel campo qui sotto.",
     step4: "Provala: fai una domanda al sommelier o importa una ricetta da una foto.",
     provider_gemini: "Piano gratuito in Google AI Studio, veloce e generoso. I tuoi limiti sono indicati in AI Studio.",
     provider_mistral: "Fornitore francese. Il piano gratuito «Experiment» è pensato per provare.",

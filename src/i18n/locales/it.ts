@@ -477,7 +477,7 @@ export default {
       "fridgeLeave": "Uscire dalla bozza? Le modifiche e le proposte non salvate andranno perse. La richiesta in corso sarà annullata.",
       "fridgeCustomProvider": "il tuo fornitore personalizzato",
       "fridgeConfigurationError": "La configurazione IA è incompleta. Verifica chiave, indirizzo e modello nelle impostazioni dell’assistente.",
-      "fridgeTimeout": "Il fornitore non ha risposto in tempo. Verifica la connessione e riprova. Non viene effettuato alcun tentativo automatico.",
+      "fridgeTimeout": "Il fornitore non ha risposto in tempo, nemmeno con altri modelli. Spesso è sovraccarico per qualche minuto: riprova tra poco o scegli un altro fornitore.",
       "fridgePhotoError": "La foto è troppo grande o il formato non è supportato. Scegli un’altra foto o scrivi gli alimenti.",
       "fridgeInvalidResponse": "La risposta IA è incompleta o incoerente. Nessuna bozza è stata salvata. Modifica la richiesta e riprova.",
       "fridgeInputError": "Non è stato possibile proporre una ricetta adatta. Verifica alimenti, esigenze, porzioni e tempo.",

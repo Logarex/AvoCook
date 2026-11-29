@@ -9,7 +9,7 @@ AvoCook has no AI account of its own: you use **your** key, from the provider yo
 1. Open **Settings › Recipe assistant** and expand **Add a free AI in 2 minutes**.
 2. Choose a provider and tap **Create a key**. Sign in on the provider’s site.
 3. Create an API key and copy it.
-4. Back in AvoCook, tap **Use this provider**, then paste the key in **API key**. Leave **Model** on Automatic.
+4. Back in AvoCook, tap the provider’s card (a check mark appears), then paste the key in **API key**. Leave **Model** on Automatic.
 5. Try it: open **Stores › Cellar › Sommelier** and ask “Which bottle should I open tonight?”.
 
 The key is stored in the phone’s secure storage (Keychain or Keystore). It is never synced, backed up or sent to AvoCook.

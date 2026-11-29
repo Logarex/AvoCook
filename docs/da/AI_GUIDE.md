@@ -9,7 +9,7 @@ AvoCook har ingen egen AI-konto: Du bruger **din** nøgle hos den udbyder, du v�
 1. Åbn **Indstillinger › Opskriftsassistent**, og fold **Tilføj en gratis AI på 2 minutter** ud.
 2. Vælg en udbyder, og tryk på **Opret en nøgle**. Log ind på udbyderens side.
 3. Opret en API-nøgle, og kopiér den.
-4. Tilbage i AvoCook trykker du på **Brug denne udbyder** og indsætter nøglen i **API-nøgle**. Lad **Model** stå på Automatisk.
+4. Tilbage i AvoCook trykker du på udbyderens kort (et flueben vises) og indsætter nøglen i **API-nøgle**. Lad **Model** stå på Automatisk.
 5. Prøv det: Åbn **Forråd › Vinkælder › Sommelier**, og spørg “Hvilken flaske skal jeg åbne i aften?”.
 
 Nøglen gemmes i telefonens sikre lager (Nøglering eller Keystore). Den synkroniseres, sikkerhedskopieres eller sendes aldrig til AvoCook.

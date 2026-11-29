@@ -53,6 +53,38 @@ describe("free providers", () => {
   });
 });
 
+describe("remembering what works", () => {
+  it("starts with the fallback model that answered last time", async () => {
+    fetcher.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/models")) return json(200, { data: ids("models/gemini-flash-latest", "models/gemini-3-flash-lite") });
+      return JSON.parse(String(init?.body)).model === "gemini-flash-latest" ? json(503, { error: { message: "busy" } }) : chat("OK");
+    });
+    await requestLlmContent("one", settings("gemini"));
+    fetcher.mockClear();
+    await requestLlmContent("two", settings("gemini"));
+    expect(sent()).toEqual(["gemini-3-flash-lite"]);
+  });
+});
+
+describe("Gemini", () => {
+  it("asks for a short think, and asks again without it when a model refuses", async () => {
+    fetcher.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/models")) return json(200, { data: ids("models/gemini-flash-latest") });
+      const body = JSON.parse(String(init?.body));
+      return body.reasoning_effort ? json(400, [{ error: { message: "reasoning_effort is not supported" } }]) : chat("OK");
+    });
+    await expect(requestLlmContent("hello", settings("gemini"))).resolves.toBe("OK");
+    const bodies = fetcher.mock.calls.filter(([url]) => !String(url).endsWith("/models")).map(([, init]) => JSON.parse(String(init.body)));
+    expect(bodies.map((body) => body.reasoning_effort)).toEqual(["low", undefined]);
+  });
+
+  it("never sends the thinking setting to other providers", async () => {
+    fetcher.mockResolvedValue(chat("OK"));
+    await requestLlmContent("hello", settings("mistral", "mistral-small-latest"));
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).not.toHaveProperty("reasoning_effort");
+  });
+});
+
 describe("fallback to another model", () => {
   it("tries the next model when the first is out of quota", async () => {
     fetcher.mockImplementation(async (url: string, init?: RequestInit) => {
@@ -98,6 +130,7 @@ describe("explaining failures", () => {
     expect(providerMessage(new LlmApiError(429, JSON.stringify({ error: { message: "Quota exceeded" } })))).toBe("Quota exceeded");
     expect(providerMessage(new LlmApiError(401, JSON.stringify({ message: "Unauthorized" })))).toBe("Unauthorized");
     expect(providerMessage(new LlmApiError(500, "plain text"))).toBe("plain text");
+    expect(providerMessage(new LlmApiError(503, JSON.stringify([{ error: { message: "The model is overloaded." } }])))).toBe("The model is overloaded.");
     expect(providerMessage(new Error("x"))).toBe("");
     expect(describeLlmFailure(new LlmApiError(429, JSON.stringify({ error: { message: "Quota" } })))).toBe("429 Quota");
   });
@@ -119,5 +152,11 @@ describe("explaining failures", () => {
       "gemini-3-pro",
     ]);
     expect(rankModels("groq", [])).toEqual([]);
+  });
+
+  it("keeps the last Gemini try for a lite model, as busy Flash models stall together", () => {
+    const models = ids("models/gemini-flash-latest", "models/gemini-3.8-flash", "models/gemini-3.7-flash", "models/gemini-3.8-flash-lite");
+    expect(rankModels("gemini", models)).toEqual(["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.8-flash-lite"]);
+    expect(rankModels("gemini", ids("models/gemini-flash-latest", "models/gemini-3.8-flash"))).toEqual(["gemini-flash-latest", "gemini-3.8-flash"]);
   });
 });

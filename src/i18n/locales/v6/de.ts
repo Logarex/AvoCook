@@ -1,5 +1,13 @@
 /** In 6.0 hinzugefügte Texte (Tabs, Farben, Weinkeller, Sommelier, Anleitung für kostenlose KI). */
 export default {
+  home: {
+    servings_one: "{{count}} Pers.",
+    servings: "{{count}} Pers.",
+    servings_other: "{{count}} Pers.",
+    communityWeek: "Diese Woche aus der Community",
+    seeAll: "Alle ansehen",
+    byAuthor: "von {{author}}",
+  },
   tabs: {
     meals: "Mahlzeiten",
     stores: "Vorräte",
@@ -35,7 +43,7 @@ export default {
     intro: "Der Rezeptassistent und der Sommelier nutzen deinen eigenen KI-Schlüssel. Mehrere Anbieter haben einen kostenlosen Tarif, der für den Alltag reicht.",
     step1: "Wähle unten einen Anbieter, tippe auf „Schlüssel erstellen“ und melde dich an.",
     step2: "Erstelle einen API-Schlüssel und kopiere ihn.",
-    step3: "Komm hierher zurück, tippe auf „Diesen Anbieter nutzen“ und füge den Schlüssel unten ein.",
+    step3: "Komm hierher zurück, tippe auf die Karte des Anbieters (ein Häkchen erscheint) und füge den Schlüssel unten ein.",
     step4: "Probiere es aus: Stell dem Sommelier eine Frage oder importiere ein Rezept aus einem Foto.",
     provider_gemini: "Kostenloser Tarif in Google AI Studio, schnell und großzügig. Deine Limits stehen in AI Studio.",
     provider_mistral: "Französischer Anbieter. Der kostenlose Tarif „Experiment“ ist zum Ausprobieren gedacht.",

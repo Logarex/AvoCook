@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StockInventoryList } from "../screens/StockInventoryList";
 import type { StockItem } from "../features/kitchen/kitchen";
 const confirm = vi.hoisted(() => vi.fn());
+vi.mock("../features/search/BottomSearch", () => ({ useBottomSearch: () => false }));
 vi.mock("react-native", () => ({ Alert: { alert: confirm }, View: "View", ScrollView: "ScrollView", Pressable: "Pressable", StyleSheet: { create: (styles: unknown) => styles, hairlineWidth: 1 } }));
 vi.mock("lucide-react-native", () => Object.fromEntries(["AlertTriangle", "Archive", "Check", "ChevronDown", "Lock", "PackageCheck", "Pencil", "Refrigerator", "ShoppingCart", "Snowflake", "Trash2", "Utensils"].map((name) => [name, name])));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));

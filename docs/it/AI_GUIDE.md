@@ -9,7 +9,7 @@ AvoCook non ha un proprio account IA: usi **la tua** chiave, del fornitore che p
 1. Apri **Impostazioni › Assistente ricette** ed espandi **Aggiungi un'IA gratuita in 2 minuti**.
 2. Scegli un fornitore e tocca **Crea una chiave**. Accedi al sito del fornitore.
 3. Crea una chiave API e copiala.
-4. Tornato in AvoCook, tocca **Usa questo fornitore** e incolla la chiave in **Chiave API**. Lascia **Modello** su Automatico.
+4. Tornato in AvoCook, tocca la scheda del fornitore (compare un segno di spunta) e incolla la chiave in **Chiave API**. Lascia **Modello** su Automatico.
 5. Provala: apri **Scorte › Cantina › Sommelier** e chiedi «Quale bottiglia apro stasera?».
 
 La chiave è conservata nell'archivio sicuro del telefono (Portachiavi o Keystore). Non viene mai sincronizzata, salvata nei backup né inviata ad AvoCook.

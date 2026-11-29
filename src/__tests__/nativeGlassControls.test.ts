@@ -15,6 +15,7 @@ vi.mock("react-native", () => ({
   View: "View",
   Pressable: "Pressable",
   Platform: { OS: "ios" },
+  Keyboard: { addListener: () => ({ remove() {} }), dismiss() {} },
   StyleSheet: {
     create: (value: unknown) => value,
     hairlineWidth: 1,
@@ -58,6 +59,11 @@ vi.mock("react-native-safe-area-context", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock("../features/search/BottomSearch", () => ({
+  useBottomSearchState: () => ({ available: false, entry: null, open: false, setOpen: () => {}, register: () => {} }),
+  BottomSearchProvider: ({ children }: { children: unknown }) => children,
+}));
+vi.mock("../components/SearchField", () => ({ SearchField: "SearchField" }));
 vi.mock("lucide-react-native", () => ({
   BookOpen: "Book",
   ArrowLeft: "Back",
@@ -66,6 +72,8 @@ vi.mock("lucide-react-native", () => ({
   Globe: "Globe",
   ShoppingCart: "Cart",
   Wine: "Wine",
+  Search: "Search",
+  X: "X",
 }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassSurface", () => ({ GlassSurface: "Glass" }));

@@ -1,5 +1,13 @@
 /** Textes ajoutés en 6.0 (onglets, couleurs, cave, sommelier, guide IA gratuite). */
 export default {
+  home: {
+    servings_one: "{{count}} pers.",
+    servings: "{{count}} pers.",
+    servings_other: "{{count}} pers.",
+    communityWeek: "De la communauté cette semaine",
+    seeAll: "Tout voir",
+    byAuthor: "par {{author}}",
+  },
   tabs: {
     meals: "Repas",
     stores: "Réserves",
@@ -35,7 +43,7 @@ export default {
     intro: "L’assistant de recettes et le sommelier utilisent votre propre clé d’IA. Plusieurs fournisseurs proposent une offre gratuite qui suffit pour un usage quotidien.",
     step1: "Choisissez un fournisseur ci-dessous et touchez « Créer une clé », puis connectez-vous.",
     step2: "Créez une clé d’API et copiez-la.",
-    step3: "Revenez ici, touchez « Utiliser ce fournisseur », puis collez la clé dans le champ ci-dessous.",
+    step3: "Revenez ici, touchez la carte du fournisseur (une coche apparaît), puis collez la clé dans le champ ci-dessous.",
     step4: "Essayez : posez une question au sommelier ou importez une recette depuis une photo.",
     provider_gemini: "Offre gratuite dans Google AI Studio, rapide et généreuse. Vos limites s’affichent dans AI Studio.",
     provider_mistral: "Fournisseur français. L’offre gratuite « Experiment » est faite pour essayer.",

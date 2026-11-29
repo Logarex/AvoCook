@@ -35,6 +35,7 @@ import type { RootStackParamList } from "../../navigation/types";
 import { radius, spacing } from "../../theme/colors";
 import { useAppTheme } from "../../theme/ThemeProvider";
 import { STAGE_BAR, WineBottle, WineRow } from "./cellarUi";
+import { useBottomSearch } from "../../features/search/BottomSearch";
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -102,6 +103,7 @@ export function CellarView() {
   const cellar = useCellar();
   const money = useMoney();
   const [query, setQuery] = useState("");
+  const searchAtBottom = useBottomSearch({ placeholder: t("cellar.search"), value: query, onChangeText: setQuery });
   const [color, setColor] = useState<WineColor | "all">("all");
   const [adding, setAdding] = useState(false);
   const summary = useMemo(() => cellarSummary(cellar.wines), [cellar.wines]);
@@ -239,7 +241,7 @@ export function CellarView() {
       ) : null}
 
       <View style={styles.section}>
-        <SearchField value={query} onChangeText={setQuery} placeholder={t("cellar.search")} />
+        {searchAtBottom ? null : <SearchField value={query} onChangeText={setQuery} placeholder={t("cellar.search")} />}
         {presentColors.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {(["all", ...presentColors] as (WineColor | "all")[]).map((value) => {

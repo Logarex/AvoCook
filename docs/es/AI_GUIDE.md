@@ -9,7 +9,7 @@ AvoCook no tiene cuenta de IA propia: usas **tu** clave, del proveedor que elija
 1. Abre **Ajustes › Asistente de recetas** y despliega **Añade una IA gratuita en 2 minutos**.
 2. Elige un proveedor y toca **Crear una clave**. Inicia sesión en la web del proveedor.
 3. Crea una clave de API y cópiala.
-4. De vuelta en AvoCook, toca **Usar este proveedor** y pega la clave en **Clave API**. Deja **Modelo** en Automático.
+4. De vuelta en AvoCook, toca la tarjeta del proveedor (aparece una marca) y pega la clave en **Clave API**. Deja **Modelo** en Automático.
 5. Pruébalo: abre **Reservas › Bodega › Sumiller** y pregunta «¿Qué botella abro esta noche?».
 
 La clave se guarda en el almacenamiento seguro del teléfono (Llavero o Keystore). Nunca se sincroniza, se copia ni se envía a AvoCook.

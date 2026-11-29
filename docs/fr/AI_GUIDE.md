@@ -9,7 +9,7 @@ AvoCook n’a pas de compte d’IA : vous utilisez **votre** clé, chez le fourn
 1. Ouvrez **Réglages › Assistant de recettes** et dépliez **Ajouter une IA gratuite en 2 minutes**.
 2. Choisissez un fournisseur et touchez **Créer une clé**. Connectez-vous sur le site du fournisseur.
 3. Créez une clé d’API et copiez-la.
-4. De retour dans AvoCook, touchez **Utiliser ce fournisseur**, puis collez la clé dans **Clé API**. Laissez **Modèle** sur Automatique.
+4. De retour dans AvoCook, touchez la carte du fournisseur (une coche apparaît), puis collez la clé dans **Clé API**. Laissez **Modèle** sur Automatique.
 5. Essayez : ouvrez **Réserves › Cave › Sommelier** et demandez « Quelle bouteille ouvrir ce soir ? ».
 
 La clé est gardée dans le stockage sécurisé du téléphone (Trousseau ou Keystore). Elle n’est jamais synchronisée, sauvegardée ni envoyée à AvoCook.

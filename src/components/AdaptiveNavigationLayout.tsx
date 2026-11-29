@@ -5,6 +5,8 @@ import { ContentViewportContext } from "../hooks/contentViewport";
 import { getNavigationLayout } from "../utils/adaptiveLayout";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { BottomNavigation, type BottomNavigationTab } from "./BottomNavigation";
+import { Platform } from "react-native";
+import { BottomSearchProvider } from "../features/search/BottomSearch";
 
 export function AdaptiveNavigationLayout({ children, current, onNavigate }: {
   children?: React.ReactNode;
@@ -18,6 +20,7 @@ export function AdaptiveNavigationLayout({ children, current, onNavigate }: {
   const navigation = current ? <BottomNavigation current={current} onNavigate={onNavigate} rail={layout.navigationRail} /> : null;
 
   return (
+    <BottomSearchProvider available={Platform.OS === "ios" && Boolean(current) && !layout.navigationRail}>
     <ContentViewportContext.Provider value={{ width: layout.contentWidth, navigationRail: layout.navigationRail }}>
       <View style={[styles.root, { backgroundColor: colors.background }]}>
         {/* Keep the navigator mounted when the navigation layout changes. */}
@@ -28,6 +31,7 @@ export function AdaptiveNavigationLayout({ children, current, onNavigate }: {
         </View>
       </View>
     </ContentViewportContext.Provider>
+    </BottomSearchProvider>
   );
 }
 

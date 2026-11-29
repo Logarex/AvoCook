@@ -12,6 +12,7 @@ import { StockProductScores } from "./StockProductScores";
 import { DisclosureSection } from "../components/DisclosureSection";
 import { IconButton } from "../components/IconButton";
 import type { OutOfStockItem } from "../features/pantry/inventorySync";
+import { useBottomSearch } from "../features/search/BottomSearch";
 const locationIcons = { fridge: Refrigerator, cupboard: Archive, freezer: Snowflake };
 
 export function StockInventoryList({ items, today, busy, onEdit, onUse, onIdeas, onLocationChange, readOnly = false, isReadOnly, out = [], onRestock, onBuy, onDeleteOut }: {
@@ -35,6 +36,15 @@ export function StockInventoryList({ items, today, busy, onEdit, onUse, onIdeas,
   const { colors } = useAppTheme();
   const [filter, setFilter] = useState<StockFilter>("all");
   const [query, setQuery] = useState("");
+  const searchAtBottom = useBottomSearch({
+    placeholder: t("common.search"),
+    value: query,
+    onChangeText: (value) => {
+      setQuery(value);
+      setLimit(20);
+      setExpanded(null);
+    },
+  });
   const [limit, setLimit] = useState(20);
   const soonLimit = shiftDate(today, 3);
   const counts = useMemo(() => {
@@ -99,7 +109,7 @@ export function StockInventoryList({ items, today, busy, onEdit, onUse, onIdeas,
           </Pressable>
         )}
       </ScrollView>
-      {(items.length > 5 || query) && <TextField hideLabel label={t("common.search")} placeholder={t("common.search")} value={query} onChangeText={(value) => { setQuery(value); setLimit(20); setExpanded(null); }} />}
+      {!searchAtBottom && (items.length > 5 || query) && <TextField hideLabel label={t("common.search")} placeholder={t("common.search")} value={query} onChangeText={(value) => { setQuery(value); setLimit(20); setExpanded(null); }} />}
       {!groups.length && <AppText muted accessibilityLiveRegion="polite">{t("kitchen.noFoodFound")}</AppText>}
       {groups.map((group) => {
         const Icon = locationIcons[group.location];

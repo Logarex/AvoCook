@@ -1,5 +1,13 @@
 /** Textos añadidos en 6.0 (pestañas, colores, bodega, sumiller, guía de IA gratuita). */
 export default {
+  home: {
+    servings_one: "{{count}} ración",
+    servings: "{{count}} raciones",
+    servings_other: "{{count}} raciones",
+    communityWeek: "De la comunidad esta semana",
+    seeAll: "Ver todo",
+    byAuthor: "por {{author}}",
+  },
   tabs: {
     meals: "Comidas",
     stores: "Reservas",
@@ -35,7 +43,7 @@ export default {
     intro: "El asistente de recetas y el sumiller usan tu propia clave de IA. Varios proveedores tienen un plan gratuito suficiente para el día a día.",
     step1: "Elige un proveedor abajo, toca «Crear una clave» e inicia sesión.",
     step2: "Crea una clave de API y cópiala.",
-    step3: "Vuelve aquí, toca «Usar este proveedor» y pega la clave en el campo de abajo.",
+    step3: "Vuelve aquí, toca la tarjeta del proveedor (aparece una marca) y pega la clave en el campo de abajo.",
     step4: "Pruébalo: hazle una pregunta al sumiller o importa una receta desde una foto.",
     provider_gemini: "Plan gratuito en Google AI Studio, rápido y generoso. Tus límites aparecen en AI Studio.",
     provider_mistral: "Proveedor francés. El plan gratuito «Experiment» está pensado para probar.",

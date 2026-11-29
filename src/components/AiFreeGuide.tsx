@@ -1,8 +1,8 @@
-import { ExternalLink } from "lucide-react-native";
+import { Check, ExternalLink } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Linking, StyleSheet, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 import type { LlmProviderId } from "../features/import/photoRecipeImport";
-import { spacing } from "../theme/colors";
+import { radius, spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
 import { DisclosureSection } from "./DisclosureSection";
@@ -18,7 +18,15 @@ export const FREE_AI_PROVIDERS: { id: LlmProviderId; name: string; keyUrl: strin
 export const AI_GUIDE_URL = "https://github.com/Logarex/AvoCook/blob/main/docs/AI_GUIDE.md";
 
 /** Step-by-step help to add a free AI key, with what each choice means for privacy. */
-export function AiFreeGuide({ onChooseProvider, expanded = false }: { onChooseProvider: (id: LlmProviderId) => void; expanded?: boolean }) {
+export function AiFreeGuide({
+  onChooseProvider,
+  selected,
+  expanded = false,
+}: {
+  onChooseProvider: (id: LlmProviderId) => void;
+  selected?: LlmProviderId;
+  expanded?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   return (
@@ -33,16 +41,45 @@ export function AiFreeGuide({ onChooseProvider, expanded = false }: { onChoosePr
             <AppText style={styles.grow}>{t(`aiGuide.step${step}`)}</AppText>
           </View>
         ))}
-        {FREE_AI_PROVIDERS.map((provider) => (
-          <View key={provider.id} style={[styles.provider, { borderColor: colors.border }]}>
-            <AppText variant="label">{provider.name}</AppText>
-            <AppText muted variant="caption">{t(`aiGuide.provider_${provider.id}`)}</AppText>
-            <View style={styles.buttons}>
-              <PrimaryButton compact variant="secondary" icon={ExternalLink} label={t("aiGuide.createKey")} onPress={() => void Linking.openURL(provider.keyUrl)} />
-              <PrimaryButton compact variant="ghost" label={t("aiGuide.useProvider")} onPress={() => onChooseProvider(provider.id)} />
-            </View>
-          </View>
-        ))}
+        {FREE_AI_PROVIDERS.map((provider) => {
+          const active = provider.id === selected;
+          return (
+            <Pressable
+              key={provider.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: active }}
+              accessibilityLabel={`${provider.name}, ${t(`aiGuide.provider_${provider.id}`)}`}
+              accessibilityHint={t("aiGuide.useProvider")}
+              onPress={() => onChooseProvider(provider.id)}
+              style={({ pressed }) => [
+                styles.provider,
+                {
+                  borderColor: active ? colors.primary : colors.border,
+                  borderWidth: active ? 2 : StyleSheet.hairlineWidth,
+                  backgroundColor: active ? colors.chip : pressed ? colors.chip : "transparent",
+                },
+              ]}
+            >
+              <View style={[styles.radio, { borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : "transparent" }]}>
+                {active ? <Check size={14} color={colors.textInverted} strokeWidth={3} /> : null}
+              </View>
+              <View style={styles.grow}>
+                <AppText variant="label">{provider.name}</AppText>
+                <AppText muted variant="caption">{t(`aiGuide.provider_${provider.id}`)}</AppText>
+              </View>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`${t("aiGuide.createKey")}, ${provider.name}`}
+                hitSlop={8}
+                onPress={() => void Linking.openURL(provider.keyUrl)}
+                style={({ pressed }) => [styles.keyLink, { backgroundColor: colors.backgroundElevated, opacity: pressed ? 0.6 : 1 }]}
+              >
+                <AppText variant="caption" style={[styles.keyText, { color: colors.primaryStrong }]} numberOfLines={1}>{t("aiGuide.createKey")}</AppText>
+                <ExternalLink size={13} color={colors.primaryStrong} />
+              </Pressable>
+            </Pressable>
+          );
+        })}
         <AppText variant="caption" style={{ color: colors.warning }}>{t("aiGuide.privacy")}</AppText>
         <AppText muted variant="caption">{t("aiGuide.context")}</AppText>
         <PrimaryButton compact variant="link" label={t("aiGuide.fullGuide")} onPress={() => void Linking.openURL(AI_GUIDE_URL)} />
@@ -56,6 +93,8 @@ const styles = StyleSheet.create({
   step: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
   number: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1, minWidth: 0 },
-  provider: { gap: 4, padding: spacing.sm, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
-  buttons: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" },
+  provider: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm, borderRadius: radius.sm, minHeight: 64 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  keyLink: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, flexShrink: 0 },
+  keyText: { fontWeight: "600" },
 });
