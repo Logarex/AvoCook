@@ -218,6 +218,7 @@ export function TimersProvider({ children }: { children: React.ReactNode }) {
           seconds: remainingSeconds,
           timerId,
           title,
+          totalSeconds: timer.durationSeconds,
         });
         if (!isCurrent()) {
           await cancelTimerNotification(scheduled.notificationId);

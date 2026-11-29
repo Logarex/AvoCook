@@ -11,25 +11,30 @@ public struct AvoCookTimerAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     public var endsAt: Date
     public var label: String
+    /// When the full timer started (endsAt minus its whole length), for the progress bar.
+    public var startedAt: Date?
   }
   public var recipeName: String
   public var recipeId: String
+  /// Shown once the time is up ("Done"), in the app's language.
+  public var doneLabel: String?
 }
 #endif
 
 /// Mirrors each scheduled cooking-timer notification with a Live Activity so the
 /// countdown stays visible on the Lock Screen and in the Dynamic Island.
 enum AvoCookLiveActivities {
-  static func start(notificationId: String, recipeName: String, label: String, recipeId: String, seconds: Double) {
+  static func start(notificationId: String, recipeName: String, label: String, recipeId: String, seconds: Double, totalSeconds: Double, doneLabel: String) {
     #if canImport(ActivityKit)
     guard #available(iOS 16.2, *) else { return }
     guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
     let endsAt = Date().addingTimeInterval(max(1, seconds))
-    let attributes = AvoCookTimerAttributes(recipeName: recipeName, recipeId: recipeId)
+    let startedAt = endsAt.addingTimeInterval(-max(seconds, totalSeconds, 1))
+    let attributes = AvoCookTimerAttributes(recipeName: recipeName, recipeId: recipeId, doneLabel: doneLabel)
     let content = ActivityContent(
-      state: AvoCookTimerAttributes.ContentState(endsAt: endsAt, label: label),
-      // Shortly after the end the system shows the activity as finished, then removes it.
-      staleDate: endsAt.addingTimeInterval(60)
+      state: AvoCookTimerAttributes.ContentState(endsAt: endsAt, label: label, startedAt: startedAt),
+      // At the end the system redraws the activity as stale: it then shows "Done" right away.
+      staleDate: endsAt
     )
     do {
       let activity = try Activity.request(attributes: attributes, content: content, pushType: nil)
