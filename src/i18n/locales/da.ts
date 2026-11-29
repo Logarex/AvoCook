@@ -1317,6 +1317,7 @@ export default {
       autoRefreshMinutes_other: "Hvert {{count}} minutter",
       autoRefreshHint: "Opskrifter opdateres fra Nextcloud med dette interval, mens appen er åben, og hver gang den vender tilbage til forgrunden.",
       autoRefreshOffHint: "Opskrifter opdateres kun, når du trykker på opdateringsknappen eller trækker ned i opskriftslisten.",
+      autoRefreshOffNotLocalHint: "Opskrifter opdateres, når appen åbnes, fordi de ikke gemmes på denne enhed, og når du trykker på opdateringsknappen eller trækker ned i opskriftslisten.",
       localNotice: "Dine opskrifter gemmes udelukkende på denne enhed og sendes ikke til nogen server.",
       reindex: "Genindekser Cookbook",
       reindexConfirmTitle: "Genindekser serveren?",

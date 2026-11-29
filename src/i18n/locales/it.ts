@@ -1361,6 +1361,7 @@ export default {
       autoRefreshMinutes_other: "Ogni {{count}} minuti",
       autoRefreshHint: "Le ricette vengono aggiornate da Nextcloud a questo intervallo mentre l’app è aperta e ogni volta che torna in primo piano.",
       autoRefreshOffHint: "Le ricette vengono aggiornate solo quando tocchi il pulsante di aggiornamento o trascini verso il basso l’elenco delle ricette.",
+      autoRefreshOffNotLocalHint: "Le ricette vengono aggiornate all’apertura dell’app, perché non sono conservate su questo dispositivo, e quando tocchi il pulsante di aggiornamento o trascini verso il basso l’elenco delle ricette.",
       localNotice:
         "Le tue ricette sono archiviate esclusivamente su questo dispositivo e non vengono inviate a nessun server.",
       reindex: "Reindicizza Cookbook",

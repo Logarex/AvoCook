@@ -1364,6 +1364,7 @@ export default {
       autoRefreshMinutes_other: "Toutes les {{count}} minutes",
       autoRefreshHint: "Les recettes sont actualisées depuis Nextcloud à cet intervalle lorsque l’app est ouverte, et à chaque retour au premier plan.",
       autoRefreshOffHint: "Les recettes ne sont actualisées que lorsque vous touchez le bouton d’actualisation ou tirez la liste des recettes vers le bas.",
+      autoRefreshOffNotLocalHint: "Les recettes sont actualisées à l’ouverture de l’app, car elles ne sont pas gardées sur cet appareil, et lorsque vous touchez le bouton d’actualisation ou tirez la liste des recettes vers le bas.",
       localNotice:
         "Vos recettes restent stockées exclusivement sur cet appareil et ne sont envoyées à aucun serveur.",
       reindex: "Réindexer Cookbook",

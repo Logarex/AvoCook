@@ -220,7 +220,13 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
     if (!credentials || !preferencesHydrated) return;
     const intervalMs = recipeAutoRefreshIntervalMs(recipeAutoRefresh);
     if (intervalMs === null) {
-      // Manual mode: only the first sync after sign-in runs by itself so the list is not empty.
+      // Manual mode: sync by itself only when the list would otherwise be empty, i.e. the first
+      // sync after sign-in, or every launch when synced recipes are not kept on the device
+      // (their local cache is cleared on mount).
+      if (!keepRecipesLocal) {
+        void sync();
+        return;
+      }
       let cancelled = false;
       void AsyncStorage.getItem(FIRST_SYNC_KEY)
         .then((done) => { if (!cancelled && done !== "true") void sync(); })
@@ -238,7 +244,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       subscription.remove();
       clearInterval(interval);
     };
-  }, [credentials, preferencesHydrated, recipeAutoRefresh, sync]);
+  }, [credentials, keepRecipesLocal, preferencesHydrated, recipeAutoRefresh, sync]);
 
   useEffect(() => {
     if (accountKey && credentials && !keepRecipesLocal && !isLocalMode) {

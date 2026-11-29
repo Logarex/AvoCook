@@ -1314,9 +1314,11 @@ export function SettingsScreen({ navigation, route }: Props) {
                   style={{ marginTop: 4, marginBottom: 4 }}
                 >
                   {t(
-                    recipeAutoRefresh === "off"
-                      ? "settings.autoRefreshOffHint"
-                      : "settings.autoRefreshHint",
+                    recipeAutoRefresh !== "off"
+                      ? "settings.autoRefreshHint"
+                      : keepRecipesLocal
+                        ? "settings.autoRefreshOffHint"
+                        : "settings.autoRefreshOffNotLocalHint",
                   )}
                 </AppText>
               </>

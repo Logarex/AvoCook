@@ -1358,6 +1358,7 @@ export default {
       autoRefreshMinutes_other: "Every {{count}} minutes",
       autoRefreshHint: "Recipes are refreshed from Nextcloud at this interval while the app is open, and each time it returns to the foreground.",
       autoRefreshOffHint: "Recipes are only refreshed when you tap the refresh button or pull down on the recipe list.",
+      autoRefreshOffNotLocalHint: "Recipes are refreshed when the app opens, because they are not kept on this device, and when you tap the refresh button or pull down on the recipe list.",
       localNotice:
         "Your recipes are stored exclusively on this device and are not sent to any server.",
       reindex: "Reindex Cookbook",
