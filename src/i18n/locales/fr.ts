@@ -1,5 +1,8 @@
+import v6, { updateFr } from "./v6/fr";
+
 export default {
   translation: {
+    ...v6,
     kitchen: {
       "quantityExample": "ex. 500 g, 1 l, 6",
       "storeGroceries": "Ranger les courses",
@@ -397,7 +400,8 @@ export default {
       "nav_today": "Aujourd’hui",
       "nav_planner": "Semaine",
 
-      "nav_stock": "Réserves",
+      "nav_stock": "Garde-manger",
+      "nav_cellar": "Cave",
       "nav_tonight": "Idées de repas",
       "tools": "Outils",
       "openTools": "Conversions, historique, exports…",
@@ -1568,16 +1572,7 @@ export default {
       step: "Étape",
     },
     update: {
-      freeScanTitle: "Scannez vos recettes gratuitement",
-      freeScanBody: "Photographiez une page de livre ou une recette imprimée, ou choisissez un PDF : AvoCook la lit sur votre téléphone, sans connexion ni clé IA, puis l’ouvre pour que vous la vérifiiez. Sur les appareils dotés d’une IA intégrée, celle-ci aide à la mettre en forme.",
-      aiModelsTitle: "Choix automatique du modèle",
-      aiModelsBody: "L'assistant peut choisir un modèle adapté chez votre fournisseur d'IA et le remplacer s'il n'est plus disponible. Vous pouvez aussi en choisir un dans Réglages > Assistant de recettes.",
-      pantryInventoryTitle: "Inventaire partagé avec Pantry",
-      pantryInventoryBody: "Partagez frigo, placard et congélateur avec votre foyer grâce aux inventaires Nextcloud Pantry, dans les deux sens. Les produits utilisés restent dans Pantry pour être rachetés. L’inventaire a aussi été réorganisé, avec un filtre « À consommer vite ».",
-      recipeRefreshTitle: "Actualisation des recettes au choix",
-      recipeRefreshBody: "Choisissez à quelle fréquence les recettes sont actualisées depuis Nextcloud, ou passez en actualisation manuelle, dans Réglages > Avancé > Stockage et entretien. Merci à k-sea pour cette contribution !",
-      fixesTitle: "Corrections des imports",
-      fixesBody: "L'import depuis un texte ou une photo a été corrigé pour les modèles récents. Les messages d'erreur sont plus précis et les Réglages affichent le bon numéro de version.",
+      ...updateFr,
       title: "Quoi de neuf ?",
       subtitle: "Version {{version}}",
       continue: "Continuer vers mes recettes",

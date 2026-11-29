@@ -39,6 +39,9 @@ import {
   View,
 } from "react-native";
 import { AppIconPicker } from "../components/AppIconPicker";
+import { AiFreeGuide } from "../components/AiFreeGuide";
+import { MainTabsPicker } from "../components/MainTabsPicker";
+import { PalettePicker } from "../components/PalettePicker";
 import { AppText } from "../components/AppText";
 import { ChoiceField } from "../components/ChoiceField";
 import { DisclosureSection } from "../components/DisclosureSection";
@@ -605,6 +608,16 @@ export function SettingsScreen({ navigation, route }: Props) {
               style={[styles.divider, { backgroundColor: colors.border }]}
             />
 
+            <PalettePicker />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
+
+            <MainTabsPicker />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
+
             <AppIconPicker />
             <View
               style={[styles.divider, { backgroundColor: colors.border }]}
@@ -1100,6 +1113,7 @@ export function SettingsScreen({ navigation, route }: Props) {
           <GlassPanel style={styles.section}>
             <View style={{ marginTop: 16, gap: spacing.md }}>
               <AppText muted>{t("ui.assistantBody")}</AppText>
+              <AiFreeGuide onChooseProvider={handleSelectProvider} />
 
               <ChoiceField
                 label={t("settings.llmProvider")}

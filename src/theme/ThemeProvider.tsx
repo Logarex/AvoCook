@@ -13,7 +13,7 @@ import React, {
   useState
 } from "react";
 import { useColorScheme } from "react-native";
-import { darkColors, lightColors, type AppColorScheme } from "./colors";
+import { isPaletteId, themeColors, type AppColorScheme, type PaletteId } from "./colors";
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -21,11 +21,14 @@ type AppThemeContextValue = {
   colors: AppColorScheme;
   isDark: boolean;
   mode: ThemeMode;
+  palette: PaletteId;
   navTheme: NavigationTheme;
   setMode: (mode: ThemeMode) => Promise<void>;
+  setPalette: (palette: PaletteId) => Promise<void>;
 };
 
 const STORAGE_KEY = "preferences.theme";
+const PALETTE_KEY = "preferences.palette";
 
 const AppThemeContext = createContext<AppThemeContextValue | undefined>(
   undefined
@@ -34,9 +37,10 @@ const AppThemeContext = createContext<AppThemeContextValue | undefined>(
 export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const [mode, setModeState] = useState<ThemeMode>("system");
+  const [palette, setPaletteState] = useState<PaletteId>("avocado");
   const resolvedScheme = mode === "system" ? systemScheme ?? "light" : mode;
   const isDark = resolvedScheme === "dark";
-  const colors = isDark ? darkColors : lightColors;
+  const colors = useMemo(() => themeColors(isDark, palette), [isDark, palette]);
 
   useEffect(() => {
     void reinstallStorage.getItem(STORAGE_KEY).then((stored) => {
@@ -44,6 +48,14 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
         setModeState(stored);
       }
     }).catch((error: unknown) => console.warn("preferences", "Could not restore theme", error));
+    void reinstallStorage.getItem(PALETTE_KEY).then((stored) => {
+      if (isPaletteId(stored)) setPaletteState(stored);
+    }).catch((error: unknown) => console.warn("preferences", "Could not restore palette", error));
+  }, []);
+
+  const setPalette = useCallback(async (next: PaletteId) => {
+    setPaletteState(next);
+    await reinstallStorage.setItem(PALETTE_KEY, next);
   }, []);
 
   const setMode = useCallback(async (nextMode: ThemeMode) => {
@@ -69,8 +81,8 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   }, [colors, isDark]);
 
   const value = useMemo(
-    () => ({ colors, isDark, mode, navTheme, setMode }),
-    [colors, isDark, mode, navTheme, setMode]
+    () => ({ colors, isDark, mode, palette, navTheme, setMode, setPalette }),
+    [colors, isDark, mode, palette, navTheme, setMode, setPalette]
   );
 
   return (

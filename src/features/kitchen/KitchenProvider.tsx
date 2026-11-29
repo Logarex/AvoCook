@@ -2,6 +2,7 @@ import { AppState } from "react-native";
 import { useTranslation } from "react-i18next";
 import { replaceStockReminders } from "./kitchenNative";
 import { stockReminderPlan } from "./stockReminders";
+import { cellarReminderPlan } from "../cellar/cellarReminders";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
   createContext,
@@ -60,10 +61,9 @@ function StockReminderSync() {
   }, []);
   useEffect(() => {
     if (account === "loading" || (!ready && account !== "signed-out")) return;
-    const plan =
-      ready &&
-      data.remindersEnabled &&
-      !["signed-out", "loading"].includes(account)
+    const signedIn = ready && !["signed-out", "loading"].includes(account);
+    const stockPlan =
+      signedIn && data.remindersEnabled
         ? stockReminderPlan(
             data.stock,
             new Date(),
@@ -71,19 +71,30 @@ function StockReminderSync() {
             (names) => t("kitchen.reminderBody", { names }),
           )
         : [];
+    const cellarPlan =
+      signedIn && data.cellarRemindersEnabled !== false
+        ? cellarReminderPlan(data.wines ?? [], new Date(), {
+            drinkTitle: t("cellar.reminderDrinkTitle"),
+            drinkBody: (names, count) => t("cellar.reminderList", { summary: t("cellar.reminderDrinkBody", { count }), names }),
+            peakTitle: t("cellar.reminderPeakTitle"),
+            peakBody: (names, count) => t("cellar.reminderList", { summary: t("cellar.reminderPeakBody", { count }), names }),
+          })
+        : [];
+    const plan = [...stockPlan, ...cellarPlan];
+    const wanted = Boolean(data.remindersEnabled) || cellarPlan.length > 0;
     let current = true;
     void replaceStockReminders(plan)
       .then((result) => {
         if (current)
-          setReminderError(Boolean(data.remindersEnabled) && !result);
+          setReminderError(wanted && !result);
       })
       .catch(() => {
-        if (current) setReminderError(Boolean(data.remindersEnabled));
+        if (current) setReminderError(wanted);
       });
     return () => {
       current = false;
     };
-  }, [data.stock, data.remindersEnabled, ready, account, t, setReminderError, resume]);
+  }, [data.stock, data.remindersEnabled, data.wines, data.cellarRemindersEnabled, ready, account, t, setReminderError, resume]);
   return null;
 }
 export function useKitchen() {

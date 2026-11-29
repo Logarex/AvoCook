@@ -20,7 +20,7 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => mocks.insets }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("lucide-react-native", () => ({ BookOpen: "Book", Refrigerator: "Pot", CalendarDays: "Calendar", Globe: "Globe", ShoppingCart: "Cart" }));
+vi.mock("lucide-react-native", () => ({ BookOpen: "Book", Refrigerator: "Pot", CalendarDays: "Calendar", Globe: "Globe", ShoppingCart: "Cart", Wine: "Wine" }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassSurface", () => ({ GlassSurface: "Glass" }));
 vi.mock("../components/NativeGlassControls", () => ({ NativeTabBar: "NativeTabs", useNativeGlassControls: () => mocks.native ? {} : null }));
@@ -60,8 +60,9 @@ it("preserves the current screen state and all five destinations when folding an
   expect(probe().viewport).toEqual({ width: 778, navigationRail: true });
   expect(probe().layout.columns).toBe(2);
   expect(probe().bottom).toBeLessThan(compactBottom);
-  expect(tabs()).toHaveLength(5);
-  await act(async () => tabs()[2].props.onPress());
+  // Default tabs: Recipes, Meals, Stores, Shopping (Community lives in Recipes).
+  expect(tabs()).toHaveLength(4);
+  await act(async () => tabs()[1].props.onPress());
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith("planning");
   mocks.width = 466;
   await act(async () => screen.update(node("planning")));

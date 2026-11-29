@@ -23,6 +23,7 @@ import {
 } from "../features/kitchen/kitchen";
 import { markdownToPlainText } from "../features/markdown/markdown";
 import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
+import { MealWinePairing, type PairingTarget } from "./cellar/MealWinePairing";
 
 export function KitchenDailyScreen({
   today = localDate(),
@@ -32,6 +33,7 @@ export function KitchenDailyScreen({
   onStock,
   onRecipe,
   onRecord,
+  onWinePairing,
 }: {
   today?: string;
   onAdd: (slot: Meal["slot"], kind?: Meal["kind"]) => void;
@@ -40,6 +42,8 @@ export function KitchenDailyScreen({
   onStock: () => void;
   onRecipe: (id: string) => void;
   onRecord?: () => void;
+  /** Opens the sommelier for a planned meal; without it no pairing is shown. */
+  onWinePairing?: (target: PairingTarget) => void;
 }) {
   const { t, i18n } = useTranslation();
   const kitchen = useKitchen();
@@ -106,6 +110,9 @@ export function KitchenDailyScreen({
                     </AppText>
                     <AppText muted variant="caption">{t(meal.completed ? "kitchen.alreadyEaten" : "kitchen.plannedMeal")}</AppText>
                     {!!meal.notes && <AppText muted>{meal.notes}</AppText>}
+                    {onWinePairing && !meal.completed && meal.kind !== "out" && meal.kind !== "leftovers" && (kitchen.data.wines ?? []).some((wine) => wine.quantity > 0) && (
+                      <MealWinePairing wines={kitchen.data.wines ?? []} title={markdownToPlainText(title ?? "")} recipe={recipe} ingredients={meal.ingredients} onOpen={onWinePairing} />
+                    )}
                     <View style={styles.row}>
                       {recipe && (
                         <PrimaryButton

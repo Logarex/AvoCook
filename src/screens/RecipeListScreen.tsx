@@ -51,6 +51,7 @@ import { EmptyState } from "../components/EmptyState";
 import { GlassPanel } from "../components/GlassPanel";
 import { IconButton } from "../components/IconButton";
 import { useLongActionToast } from "../components/LongActionToast";
+import { RecipesCommunitySwitch } from "../components/RecipesCommunitySwitch";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { RecipeCard } from "../components/RecipeCard";
@@ -470,11 +471,7 @@ export function RecipeListScreen({ navigation }: Props) {
   );
 
   return (
-    <PageSwipeGesture
-      onSwipeLeft={() =>
-        navigation.navigate("Kitchen", { tabTransition: "slide_from_right" })
-      }
-    >
+    <PageSwipeGesture tab="recipes">
       <Screen
         scroll={false}
         contentWidth={1120}
@@ -533,6 +530,7 @@ export function RecipeListScreen({ navigation }: Props) {
           </View>
         </View>
 
+        <RecipesCommunitySwitch value="mine" />
         {(!!kitchen.data.excludedWords || !!kitchen.data.dietaryPreference) && <PrimaryButton label={t("kitchen.profileActive")} variant="ghost" onPress={() => navigation.navigate("Kitchen", { section: "profiles" })} />}
         <View style={styles.searchRow}>
           <SearchField

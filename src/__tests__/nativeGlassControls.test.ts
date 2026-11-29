@@ -65,6 +65,7 @@ vi.mock("lucide-react-native", () => ({
   Refrigerator: "CookingPot",
   Globe: "Globe",
   ShoppingCart: "Cart",
+  Wine: "Wine",
 }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassSurface", () => ({ GlassSurface: "Glass" }));
@@ -305,30 +306,34 @@ describe("native Liquid Glass controls", () => {
       tabs.props.items.map((item: { title: string }) => item.title),
     ).toEqual([
       "recipes.title",
-      "kitchen.title",
-      "kitchen.planningTitle",
-      "community.title",
+      "tabs.meals",
+      "tabs.stores",
       "shoppingList.title",
     ]);
     await act(async () =>
-      tabs.props.onSelect({ nativeEvent: { id: "community" } }),
+      tabs.props.onSelect({ nativeEvent: { id: "shoppingList" } }),
     );
-    expect(onNavigate).toHaveBeenCalledExactlyOnceWith("community");
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith("shoppingList");
     await act(async () =>
       screen!.update(
         React.createElement(BottomNavigation, {
-          current: "community",
+          current: "shoppingList",
           onNavigate,
         }),
       ),
     );
     expect(nodes("NativeTabs")[0]).toBe(tabs);
-    expect(tabs.props.selected).toBe("community");
+    expect(tabs.props.selected).toBe("shoppingList");
     await act(async () => {
-      tabs.props.onSelect({ nativeEvent: { id: "community" } });
+      tabs.props.onSelect({ nativeEvent: { id: "shoppingList" } });
       tabs.props.onSelect({ nativeEvent: { id: "unknown" } });
     });
     expect(onNavigate).toHaveBeenCalledOnce();
+    // Community has no tab by default: Recipes, where it lives, stays selected.
+    await act(async () =>
+      screen!.update(React.createElement(BottomNavigation, { current: "community", onNavigate })),
+    );
+    expect(tabs.props.selected).toBe("recipes");
   });
 
   it("retains accessible buttons and tabs when native controls are unavailable", async () => {
@@ -354,7 +359,7 @@ describe("native Liquid Glass controls", () => {
       nodes("Pressable").filter(
         (node) => node.props.accessibilityRole === "tab",
       ),
-    ).toHaveLength(5);
+    ).toHaveLength(4);
     const button = nodes("Pressable").find(
       (node) => node.props.accessibilityRole === "button",
     );

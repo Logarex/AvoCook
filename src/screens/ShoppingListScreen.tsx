@@ -331,11 +331,7 @@ export function ShoppingListScreen({ navigation }: Props) {
   );
 
   return (
-    <PageSwipeGesture
-      onSwipeRight={() =>
-        navigation.navigate("Community", { tabTransition: "slide_from_left" })
-      }
-    >
+    <PageSwipeGesture tab="shoppingList">
       <Screen
         scroll={false}
         contentWidth={760}

@@ -1,5 +1,8 @@
+import v6, { updateDa } from "./v6/da";
+
 export default {
   translation: {
+    ...v6,
     kitchen: {
       "quantityExample": "fx 500 g, 1 l, 6",
       "storeGroceries": "Sæt varer på plads",
@@ -396,7 +399,8 @@ export default {
       "nav_today": "I dag",
       "nav_planner": "Uge",
 
-      "nav_stock": "Forråd",
+      "nav_stock": "Spisekammer",
+      "nav_cellar": "Vinkælder",
       "nav_tonight": "Måltidsidéer",
       "tools": "Værktøjer",
       "openTools": "Omregning, historik, eksport…",
@@ -1491,16 +1495,7 @@ export default {
       step: "Trin",
     },
     update: {
-      freeScanTitle: "Scan opskrifter gratis",
-      freeScanBody: "Tag et billede af en kogebogsside eller en trykt opskrift, eller vælg en PDF: AvoCook læser den på din telefon, offline og uden AI-nøgle, og åbner den, så du kan tjekke den. På enheder med indbygget AI hjælper den med at sætte opskriften op.",
-      aiModelsTitle: "Automatisk valg af model",
-      aiModelsBody: "Assistenten kan vælge en passende model fra din AI-udbyder og erstatte den, hvis den ikke længere er tilgængelig. Du kan også vælge en under Indstillinger > Opskriftsassistent.",
-      pantryInventoryTitle: "Lager delt med Pantry",
-      pantryInventoryBody: "Del køleskab, skab og fryser med din husstand via Nextcloud Pantry-lagre, i begge retninger. Brugte varer bliver i Pantry, så de kan købes igen. Lageret er også blevet omorganiseret med et filter til “Brug snart”.",
-      recipeRefreshTitle: "Vælg, hvordan opskrifter opdateres",
-      recipeRefreshBody: "Vælg, hvor ofte opskrifter opdateres fra Nextcloud, eller skift til manuel opdatering, under Indstillinger > Avanceret > Lagring og vedligeholdelse. Tak til k-sea for dette bidrag!",
-      fixesTitle: "Rettelser til import",
-      fixesBody: "Import fra tekst og billeder er rettet for nyere modeller. Fejlbeskederne er tydeligere, og Indstillinger viser det rigtige versionsnummer.",
+      ...updateDa,
       title: "Hvad er nyt?",
       subtitle: "Version {{version}}",
       continue: "Fortsæt til mine opskrifter",

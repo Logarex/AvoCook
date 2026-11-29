@@ -1,5 +1,8 @@
+import v6, { updateEn } from "./v6/en";
+
 export default {
   translation: {
+    ...v6,
     kitchen: {
       "quantityExample": "e.g. 500 g, 1 l, 6",
       "storeGroceries": "Put groceries away",
@@ -397,7 +400,8 @@ export default {
       "nav_today": "Today",
       "nav_planner": "Week",
 
-      "nav_stock": "Supplies",
+      "nav_stock": "Pantry",
+      "nav_cellar": "Cellar",
       "nav_tonight": "Meal ideas",
       "tools": "Tools",
       "openTools": "Conversions, history, exports…",
@@ -1557,16 +1561,7 @@ export default {
       step: "Step",
     },
     update: {
-      freeScanTitle: "Scan recipes for free",
-      freeScanBody: "Photograph a cookbook page or a printed recipe, or choose a PDF: AvoCook reads it on your phone, offline and without any AI key, then opens it for you to check. On devices with built-in AI, it helps lay out the recipe.",
-      aiModelsTitle: "Automatic model selection",
-      aiModelsBody: "The assistant can choose a suitable model from your AI provider and replace it if it becomes unavailable. You can also choose one in Settings > Recipe assistant.",
-      pantryInventoryTitle: "Inventory shared with Pantry",
-      pantryInventoryBody: "Share your fridge, cupboard and freezer with your household through Nextcloud Pantry inventories, in both directions. Used-up products stay in Pantry so they can be bought again. The inventory has also been reorganised, with a “Use soon” filter.",
-      recipeRefreshTitle: "Choose how recipes refresh",
-      recipeRefreshBody: "Choose how often recipes refresh from Nextcloud, or switch to manual refresh, in Settings > Advanced > Storage and maintenance. Thanks to k-sea for this contribution!",
-      fixesTitle: "Import fixes",
-      fixesBody: "Text and photo imports have been fixed for recent models. Error messages are clearer, and Settings shows the correct version number.",
+      ...updateEn,
       title: "What's new?",
       subtitle: "Version {{version}}",
       continue: "Continue to my recipes",

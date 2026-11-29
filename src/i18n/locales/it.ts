@@ -1,5 +1,8 @@
+import v6, { updateIt } from "./v6/it";
+
 export default {
   translation: {
+    ...v6,
     kitchen: {
       "quantityExample": "es. 500 g, 1 l, 6",
       "storeGroceries": "Sistema la spesa",
@@ -396,7 +399,8 @@ export default {
       "nav_today": "Oggi",
       "nav_planner": "Settimana",
 
-      "nav_stock": "Scorte",
+      "nav_stock": "Dispensa",
+      "nav_cellar": "Cantina",
       "nav_tonight": "Idee per i pasti",
       "tools": "Strumenti",
       "openTools": "Conversioni, cronologia, esportazioni…",
@@ -1564,16 +1568,7 @@ export default {
       step: "Passaggio",
     },
     update: {
-      freeScanTitle: "Scansiona ricette gratis",
-      freeScanBody: "Fotografa una pagina di un libro di cucina o una ricetta stampata, oppure scegli un PDF: AvoCook la legge sul tuo telefono, offline e senza chiave IA, poi la apre perché tu la controlli. Sui dispositivi con IA integrata, questa aiuta a impaginarla.",
-      aiModelsTitle: "Scelta automatica del modello",
-      aiModelsBody: "L'assistente può scegliere un modello adatto del tuo fornitore di IA e sostituirlo se non è più disponibile. Puoi anche sceglierne uno in Impostazioni > Assistente ricette.",
-      pantryInventoryTitle: "Inventario condiviso con Pantry",
-      pantryInventoryBody: "Condividi frigorifero, dispensa e congelatore con la famiglia tramite gli inventari di Nextcloud Pantry, in entrambe le direzioni. I prodotti utilizzati restano in Pantry per essere ricomprati. L’inventario è stato anche riorganizzato, con un filtro «Da consumare presto».",
-      recipeRefreshTitle: "Aggiornamento delle ricette a scelta",
-      recipeRefreshBody: "Scegli ogni quanto le ricette vengono aggiornate da Nextcloud, o passa all’aggiornamento manuale, in Impostazioni > Avanzato > Archiviazione e manutenzione. Grazie a k-sea per questo contributo!",
-      fixesTitle: "Correzioni delle importazioni",
-      fixesBody: "L'importazione da testo e foto è stata corretta per i modelli recenti. I messaggi di errore sono più chiari e le Impostazioni mostrano il numero di versione corretto.",
+      ...updateIt,
       title: "Novità",
       subtitle: "Versione {{version}}",
       continue: "Continua alle mie ricette",

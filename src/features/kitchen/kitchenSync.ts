@@ -1,11 +1,12 @@
 import { parseKitchenData, type Journal, type KitchenData } from "./kitchen";
+import { reconcileQuantities } from "../cellar/cellar";
 
 export const KITCHEN_SYNC_PATH = "AvoCook/kitchen.json";
 export const KITCHEN_SYNC_SCHEMA = 1;
 
 /** The part of My kitchen shared between devices; reminders, timers and shopping groups stay per device. */
 export type SyncedKitchen = Pick<KitchenData, "meals" | "stock" | "journals"> &
-  Pick<KitchenData, "menus" | "dietaryPreference" | "country" | "excludedWords">;
+  Pick<KitchenData, "menus" | "dietaryPreference" | "country" | "excludedWords" | "wines" | "wineMoves">;
 
 export type KitchenSyncDocument = {
   app: "AvoCook";
@@ -37,6 +38,8 @@ export function syncedPart(data: KitchenData): SyncedKitchen {
     ...(data.dietaryPreference !== undefined ? { dietaryPreference: data.dietaryPreference } : {}),
     ...(data.country ? { country: data.country } : {}),
     ...(data.excludedWords !== undefined ? { excludedWords: data.excludedWords } : {}),
+    ...(data.wines ? { wines: data.wines } : {}),
+    ...(data.wineMoves ? { wineMoves: data.wineMoves } : {}),
   };
 }
 
@@ -94,6 +97,11 @@ export function mergeSyncedKitchen(
     : undefined;
   const scalar = <K extends "dietaryPreference" | "country" | "excludedWords">(key: K) =>
     pick(base?.[key], local[key], remote[key]);
+  const optionalList = <T extends { id: string }>(base: T[] | undefined, local: T[] | undefined, remote: T[] | undefined) =>
+    base || local || remote ? mergeList(base, local, remote) : undefined;
+  const wineMoves = optionalList(base?.wineMoves, local.wineMoves, remote.wineMoves);
+  const mergedWines = optionalList(base?.wines, local.wines, remote.wines);
+  const wines = mergedWines && wineMoves ? reconcileQuantities(mergedWines, wineMoves) : mergedWines;
   const dietaryPreference = scalar("dietaryPreference");
   const country = scalar("country");
   const excludedWords = scalar("excludedWords");
@@ -105,6 +113,8 @@ export function mergeSyncedKitchen(
     ...(dietaryPreference !== undefined ? { dietaryPreference } : {}),
     ...(country !== undefined ? { country } : {}),
     ...(excludedWords !== undefined ? { excludedWords } : {}),
+    ...(wines ? { wines } : {}),
+    ...(wineMoves ? { wineMoves } : {}),
   };
 }
 
@@ -116,7 +126,7 @@ export function applySyncedKitchen(data: KitchenData, synced: SyncedKitchen): Ki
       return [id, timers ? { ...journal, stepTimerStates: timers } : journal];
     }),
   );
-  const { menus: _menus, dietaryPreference: _diet, country: _country, excludedWords: _words, ...device } = data;
+  const { menus: _menus, dietaryPreference: _diet, country: _country, excludedWords: _words, wines: _wines, wineMoves: _moves, ...device } = data;
   return parseKitchenData({ ...device, ...synced, journals });
 }
 

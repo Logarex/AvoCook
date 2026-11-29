@@ -1,5 +1,6 @@
 import type { FoodProduct } from "../features/kitchen/foodProducts";
 import type { Recipe } from "../features/recipes/types";
+import type { CellarImportMode, WineDraft } from "../features/cellar/types";
 
 export type SettingsSection =
   | "appearance"
@@ -24,7 +25,8 @@ export type KitchenSection =
   | "book"
   | "profiles"
   | "menus"
-  | "backup";
+  | "backup"
+  | "cellar";
 
 export type RootStackParamList = {
   Tour: undefined;
@@ -86,5 +88,14 @@ export type RootStackParamList = {
   };
   SubmitCommunityRecipe: undefined;
   Settings: { section?: SettingsSection } | undefined;
+  Cellar:
+    | {
+        tabTransition?: "slide_from_left" | "slide_from_right";
+      }
+    | undefined;
+  WineDetail: { id: string };
+  WineEditor: { id?: string; draft?: WineDraft } | undefined;
+  CellarImport: { mode: CellarImportMode };
+  Sommelier: { recipeId?: string; mealTitle?: string; question?: string } | undefined;
   Privacy: undefined;
 };

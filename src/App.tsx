@@ -40,6 +40,13 @@ import { initFirebaseAuth } from "./features/firebase/firebaseClient";
 import { logService } from "./features/logging/logService";
 import { useOnboarding } from "./features/onboarding/useOnboarding";
 import { PreferencesProvider } from "./features/preferences/PreferencesProvider";
+import { MainTabsProvider } from "./features/preferences/MainTabsProvider";
+import { MAIN_TAB_ROUTES, navigateToMainTab } from "./navigation/mainTabNavigation";
+import { CellarScreen } from "./screens/cellar/CellarScreen";
+import { WineDetailScreen } from "./screens/cellar/WineDetailScreen";
+import { WineEditorScreen } from "./screens/cellar/WineEditorScreen";
+import { CellarImportScreen } from "./screens/cellar/CellarImportScreen";
+import { SommelierScreen } from "./screens/cellar/SommelierScreen";
 import { KitchenProvider } from "./features/kitchen/KitchenProvider";
 import { KitchenScreen } from "./screens/KitchenScreen";
 import { FridgeRecipeScreen } from "./screens/FridgeRecipeScreen";
@@ -90,6 +97,7 @@ export default function App() {
         <AppThemeProvider>
           <GlassProvider>
             <PreferencesProvider>
+              <MainTabsProvider>
               <AuthProvider>
                 <LongActionToastProvider>
                   <RecipesProvider>
@@ -104,6 +112,7 @@ export default function App() {
                   </RecipesProvider>
                 </LongActionToastProvider>
               </AuthProvider>
+              </MainTabsProvider>
             </PreferencesProvider>
           </GlassProvider>
         </AppThemeProvider>
@@ -139,18 +148,7 @@ function RootNavigator() {
         ? "Update"
         : "Recipes";
   const route = currentRoute ?? initialRoute;
-  const currentTab: BottomNavigationTab | undefined =
-    route === "Recipes"
-      ? "recipes"
-      : route === "Kitchen"
-        ? "kitchen"
-        : route === "Planning"
-          ? "planning"
-          : route === "Community"
-            ? "community"
-            : route === "ShoppingList"
-              ? "shoppingList"
-              : undefined;
+  const currentTab: BottomNavigationTab | undefined = MAIN_TAB_ROUTES[route];
   const syncCurrentRoute = () =>
     setCurrentRoute(navigationRef.getCurrentRoute()?.name);
 
@@ -172,11 +170,7 @@ function RootNavigator() {
           current={currentTab}
           onNavigate={(tab) => {
             if (tab === currentTab) return;
-            if (tab === "recipes") navigationRef.navigate("Recipes");
-            else if (tab === "kitchen") navigationRef.navigate("Kitchen");
-            else if (tab === "planning") navigationRef.navigate("Planning", { section: "today" });
-            else if (tab === "community") navigationRef.navigate("Community");
-            else navigationRef.navigate("ShoppingList");
+            navigateToMainTab(navigationRef.navigate as never, tab);
           }}
         >
           <Stack.Navigator
@@ -212,6 +206,11 @@ function RootNavigator() {
               component={SubmitCommunityRecipeScreen}
             />
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="Cellar" component={CellarScreen} />
+            <Stack.Screen name="WineDetail" component={WineDetailScreen} />
+            <Stack.Screen name="WineEditor" component={WineEditorScreen} />
+            <Stack.Screen name="CellarImport" component={CellarImportScreen} />
+            <Stack.Screen name="Sommelier" component={SommelierScreen} />
 
             <Stack.Screen name="Privacy" component={PrivacyScreen} />
           </Stack.Navigator>
@@ -284,6 +283,8 @@ function AppLinkHandler() {
       else if (link.kind === "community") navigation.navigate("CommunityDetail", { id: link.id });
       else if (link.kind === "today") navigation.navigate("Planning", { section: "today" });
       else if (link.kind === "stock") navigation.navigate("Kitchen", { section: "stock" });
+      else if (link.kind === "cellar") navigation.navigate("Cellar");
+      else if (link.kind === "wine") navigation.navigate("WineDetail", { id: link.id });
       else {
         navigation.navigate("ShoppingList");
         if (link.add)
@@ -400,6 +401,7 @@ function getStackAnimation(
     routeName === "Kitchen" ||
     routeName === "Planning" ||
     routeName === "Community" ||
+    routeName === "Cellar" ||
     routeName === "ShoppingList"
   ) {
     return "none";

@@ -1,5 +1,6 @@
 import { KitchenMealEditor } from "./KitchenMealEditor";
 import { KitchenHistorySection } from "./KitchenHistorySection";
+import { CellarView } from "./cellar/CellarView";
 import { StockQuickAdd } from "./StockQuickAdd";
 import { stockDuplicates } from "../features/kitchen/stockInventory";
 import { StockInventoryList } from "./StockInventoryList";
@@ -100,7 +101,8 @@ type Tab =
   | "book"
   | "profiles"
   | "menus"
-  | "backup";
+  | "backup"
+  | "cellar";
 export function KitchenScreen(props: Props) {
   const { account } = useKitchen();
   return <KitchenContent key={`${account}:${props.route.name}`} {...props} />;
@@ -109,7 +111,7 @@ export function KitchenScreen(props: Props) {
 function KitchenContent({ navigation, route }: Props) {
   const { t, i18n } = useTranslation();
   const planning = route.name === "Planning";
-  const mainTabs: Tab[] = planning ? ["today", "planner", "history"] : ["stock"];
+  const mainTabs: Tab[] = planning ? ["today", "planner", "history"] : ["stock", "cellar"];
   const extraTabs: Tab[] = planning ? [] : ["seasonal", "converter", "substitutions", "book", "profiles", "backup"];
   const kitchen = useKitchen();
   const { colors } = useAppTheme();
@@ -495,30 +497,19 @@ function KitchenContent({ navigation, route }: Props) {
       : null;
   return (
     <>
-      <PageSwipeGesture
-        onSwipeRight={() =>
-          planning
-            ? navigation.navigate("Kitchen", { tabTransition: "slide_from_left" })
-            : navigation.navigate("Recipes", { tabTransition: "slide_from_left" })
-        }
-        onSwipeLeft={() =>
-          planning
-            ? navigation.navigate("Community", { tabTransition: "slide_from_right" })
-            : navigation.navigate("Planning", { section: "today", tabTransition: "slide_from_right" })
-        }
-      >
+      <PageSwipeGesture tab={planning ? "planning" : "kitchen"}>
         <Screen
           contentStyle={{ gap: 20, paddingBottom: navigationContentInset }}
           header={
             <ScreenHeader
-              title={t(planning ? "kitchen.planningTitle" : "kitchen.title")}
+              title={t(planning ? "tabs.meals" : "tabs.stores")}
               actions={
                 !planning ? <PrimaryButton compact variant="secondary" label={t("kitchen.discover")} onPress={() => setToolsOpen(true)} /> : null
               }
             />
           }
         >
-          {planning && <SegmentedControl
+          {<SegmentedControl
             variant="native"
             options={mainTabs.map((value) => ({
               value,
@@ -551,6 +542,7 @@ function KitchenContent({ navigation, route }: Props) {
               {tab === "today" && (
                 <KitchenDailyScreen
                   today={today}
+                  onWinePairing={(target) => navigation.navigate("Sommelier", target)}
                   onAdd={(slot, kind) => openMeal(today, slot, kind)}
                   onEdit={editMeal}
                   onRecord={() => { openMeal(today, "dinner", "simple"); setMeal((current) => current ? { ...current, completed: true } : current); }}
@@ -800,6 +792,7 @@ function KitchenContent({ navigation, route }: Props) {
                   </DisclosureSection>
                 </>
               )}
+              {tab === "cellar" && <CellarView />}
               {tab === "stock" && (
                 <>
                   <InventorySyncBar onPress={() => setInventorySheet(true)} />

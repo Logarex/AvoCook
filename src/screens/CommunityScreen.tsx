@@ -19,6 +19,7 @@ import { useNavigationContentInset } from "../hooks/useNavigationContentInset";
 import { AppText } from "../components/AppText";
 import { IconButton } from "../components/IconButton";
 import { LanguagePicker } from "../components/LanguagePicker";
+import { RecipesCommunitySwitch } from "../components/RecipesCommunitySwitch";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { getRecipeCardHeight } from "../components/recipeCardLayout";
@@ -410,16 +411,7 @@ export function CommunityScreen({ navigation }: Props) {
   );
 
   return (
-    <PageSwipeGesture
-      onSwipeRight={() =>
-        navigation.navigate("Planning", { section: "today", tabTransition: "slide_from_left" })
-      }
-      onSwipeLeft={() =>
-        navigation.navigate("ShoppingList", {
-          tabTransition: "slide_from_right",
-        })
-      }
-    >
+    <PageSwipeGesture tab="community">
       <Screen
         scroll={false}
         contentWidth={1120}
@@ -463,6 +455,7 @@ export function CommunityScreen({ navigation }: Props) {
           </View>
         </View>
 
+        <RecipesCommunitySwitch value="community" />
         <View style={styles.searchRow}>
           <SearchField
             placeholder={t("common.search")}

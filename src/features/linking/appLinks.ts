@@ -4,7 +4,9 @@ export type AppLink =
   | { kind: "today" }
   | { kind: "stock" }
   | { kind: "shopping"; add?: string }
-  | { kind: "community"; id: string };
+  | { kind: "community"; id: string }
+  | { kind: "cellar" }
+  | { kind: "wine"; id: string };
 
 const MAX_ITEM_LENGTH = 200;
 
@@ -34,6 +36,10 @@ export function parseAppLink(url: string | null | undefined): AppLink | null {
       return { kind: "today" };
     case "stock":
       return { kind: "stock" };
+    case "cellar":
+      return { kind: "cellar" };
+    case "wine":
+      return id ? { kind: "wine", id } : null;
     case "shopping": {
       const add = query.get("add")?.replace(/\s+/g, " ").trim().slice(0, MAX_ITEM_LENGTH);
       return add ? { kind: "shopping", add } : { kind: "shopping" };

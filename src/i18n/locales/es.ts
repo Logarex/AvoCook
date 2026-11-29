@@ -1,5 +1,8 @@
+import v6, { updateEs } from "./v6/es";
+
 export default {
   translation: {
+    ...v6,
     kitchen: {
       "quantityExample": "p. ej. 500 g, 1 l, 6",
       "storeGroceries": "Guardar la compra",
@@ -397,6 +400,7 @@ export default {
       "nav_planner": "Semana",
 
       "nav_stock": "Despensa",
+      "nav_cellar": "Bodega",
       "nav_tonight": "Ideas de comidas",
       "tools": "Herramientas",
       "openTools": "Conversiones, historial, exportación…",
@@ -1563,16 +1567,7 @@ export default {
       step: "Paso",
     },
     update: {
-      freeScanTitle: "Escanea recetas gratis",
-      freeScanBody: "Fotografía una página de un libro de cocina o una receta impresa, o elige un PDF: AvoCook la lee en tu teléfono, sin conexión ni clave de IA, y la abre para que la revises. En los dispositivos con IA integrada, esta ayuda a organizarla.",
-      aiModelsTitle: "Selección automática del modelo",
-      aiModelsBody: "El asistente puede elegir un modelo adecuado de tu proveedor de IA y sustituirlo si deja de estar disponible. También puedes elegir uno en Ajustes > Asistente de recetas.",
-      pantryInventoryTitle: "Inventario compartido con Pantry",
-      pantryInventoryBody: "Comparte nevera, despensa y congelador con tu hogar mediante los inventarios de Nextcloud Pantry, en ambos sentidos. Los productos utilizados se quedan en Pantry para volver a comprarlos. El inventario también se ha reorganizado, con un filtro «Consumir pronto».",
-      recipeRefreshTitle: "Actualización de recetas a tu medida",
-      recipeRefreshBody: "Elige cada cuánto se actualizan las recetas desde Nextcloud, o pasa a la actualización manual, en Ajustes > Avanzado > Almacenamiento y mantenimiento. ¡Gracias a k-sea por esta contribución!",
-      fixesTitle: "Correcciones de importación",
-      fixesBody: "Se ha corregido la importación de texto y fotos con modelos recientes. Los errores se explican mejor y Ajustes muestra el número de versión correcto.",
+      ...updateEs,
       title: "¿Qué hay de nuevo?",
       subtitle: "Versión {{version}}",
       continue: "Continuar a mis recetas",

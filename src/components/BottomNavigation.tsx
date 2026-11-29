@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Globe,
   ShoppingCart,
+  Wine,
   type LucideIcon,
 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -15,8 +16,9 @@ import { getBottomNavigationPadding } from "../utils/safeArea";
 import { AppText } from "./AppText";
 import { GlassSurface } from "./GlassSurface";
 import { NativeTabBar, useNativeGlassControls } from "./NativeGlassControls";
+import { useMainTabs, type MainTab } from "../features/preferences/mainTabs";
 
-export type BottomNavigationTab = "recipes" | "kitchen" | "planning" | "community" | "shoppingList";
+export type BottomNavigationTab = MainTab;
 
 type BottomNavigationProps = {
   current: BottomNavigationTab;
@@ -24,17 +26,23 @@ type BottomNavigationProps = {
   rail?: boolean;
 };
 
-const tabs: { id: BottomNavigationTab; icon: LucideIcon; labelKey: string }[] =
-  [
-    { id: "recipes", icon: BookOpen, labelKey: "recipes.title" },
-    { id: "kitchen", icon: Refrigerator, labelKey: "kitchen.title" },
-    { id: "planning", icon: CalendarDays, labelKey: "kitchen.planningTitle" },
-    { id: "community", icon: Globe, labelKey: "community.title" },
-    { id: "shoppingList", icon: ShoppingCart, labelKey: "shoppingList.title" },
-  ];
+const allTabs: Record<BottomNavigationTab, { icon: LucideIcon; labelKey: string; symbol: string }> = {
+  recipes: { icon: BookOpen, labelKey: "recipes.title", symbol: "book.closed" },
+  planning: { icon: CalendarDays, labelKey: "tabs.meals", symbol: "calendar" },
+  kitchen: { icon: Refrigerator, labelKey: "tabs.stores", symbol: "refrigerator" },
+  shoppingList: { icon: ShoppingCart, labelKey: "shoppingList.title", symbol: "cart" },
+  community: { icon: Globe, labelKey: "community.title", symbol: "globe" },
+  cellar: { icon: Wine, labelKey: "cellar.title", symbol: "wineglass" },
+};
+
+const parentTab: Partial<Record<BottomNavigationTab, BottomNavigationTab>> = { community: "recipes", cellar: "kitchen" };
+
+export function visibleTabFor(current: BottomNavigationTab, visible: BottomNavigationTab[]): BottomNavigationTab {
+  return visible.includes(current) ? current : parentTab[current] ?? current;
+}
 
 export function BottomNavigation({
-  current,
+  current: currentRoute,
   onNavigate,
   rail = false,
 }: BottomNavigationProps) {
@@ -42,15 +50,12 @@ export function BottomNavigation({
   const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
   const nativeUI = useNativeGlassControls();
+  const { tabs: visible } = useMainTabs();
+  const tabs = visible.map((id) => ({ id, ...allTabs[id] }));
+  // Community lives in Recipes and the cellar in Stores when they have no tab of their own.
+  const current = visibleTabFor(currentRoute, visible);
 
   if (nativeUI && NativeTabBar && !rail) {
-    const symbols = {
-      recipes: "book.closed",
-      kitchen: "refrigerator",
-      planning: "calendar",
-      community: "globe",
-      shoppingList: "cart",
-    } as const;
     return (
       <NativeTabBar
         colorScheme={isDark ? "dark" : "light"}
@@ -61,7 +66,7 @@ export function BottomNavigation({
         items={tabs.map((tab) => ({
           id: tab.id,
           title: t(tab.labelKey),
-          symbol: symbols[tab.id],
+          symbol: tab.symbol,
         }))}
         onSelect={({ nativeEvent: { id } }) => {
           if (id !== current && tabs.some((tab) => tab.id === id))

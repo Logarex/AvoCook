@@ -30,6 +30,7 @@ vi.mock("../components/PageSwipeGesture", () => ({ PageSwipeGesture: "Swipe" }))
 vi.mock("../components/KitchenRecipeList", () => ({ KitchenRecipeList: ({ recipes, children }: { recipes: unknown[]; children: (recipe: unknown) => React.ReactNode }) => recipes.map(children) }));
 vi.mock("../components/KitchenDraggable", () => ({ KitchenDraggable: "Draggable" }));
 vi.mock("../screens/KitchenDailyScreen", () => ({ KitchenDailyScreen: "Daily" }));
+vi.mock("../screens/cellar/CellarView", () => ({ CellarView: "Cellar" }));
 vi.mock("../screens/KitchenBackupScreen", () => ({ KitchenBackupScreen: "Backup" }));
 vi.mock("../screens/KitchenMenusScreen", () => ({ KitchenMenusScreen: "Menus" }));
 vi.mock("../screens/KitchenToolsScreen", () => ({ KitchenToolsScreen: "Tools" }));
@@ -62,7 +63,10 @@ function input(label: string) { return screen.root.findAll((node) => String(node
 describe("planning and kitchen journeys", () => {
   it("opens reserves directly and exposes kitchen features through Discover", async () => {
     await render("stock", "Kitchen");
-    expect(screen.root.findAllByType("Segments" as never)).toHaveLength(0);
+    // Stores: pantry and cellar side by side.
+    const segments = screen.root.findAllByType("Segments" as never);
+    expect(segments).toHaveLength(1);
+    expect(segments[0].props.options.map((option: { value: string }) => option.value)).toEqual(["stock", "cellar"]);
     const header = screen.root.findByType("Screen" as never).props.header;
     expect(header.props.actions.props.label).toBe("kitchen.discover");
   });

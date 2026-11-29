@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ArrowRight, BrainCircuit, RefreshCw, Refrigerator, ScanText, Wrench } from "lucide-react-native";
+import { ArrowRight, KeyRound, Palette, ScanText, Sparkles, Wine } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,11 +15,11 @@ import { useAppTheme } from "../theme/ThemeProvider";
 import { APP_VERSION } from "../version";
 
 const featureIcons = {
-  freeScan: ScanText,
-  aiModels: BrainCircuit,
-  pantryInventory: Refrigerator,
-  recipeRefresh: RefreshCw,
-  fixes: Wrench,
+  redesign: Palette,
+  cellar: Wine,
+  cellarFill: ScanText,
+  sommelier: Sparkles,
+  freeAi: KeyRound,
 };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Update">;

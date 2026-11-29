@@ -1,5 +1,8 @@
+import v6, { updateDe } from "./v6/de";
+
 export default {
   translation: {
+    ...v6,
     kitchen: {
       "quantityExample": "z. B. 500 g, 1 l, 6",
       "storeGroceries": "Einkäufe einräumen",
@@ -396,7 +399,8 @@ export default {
       "nav_today": "Heute",
       "nav_planner": "Woche",
 
-      "nav_stock": "Vorräte",
+      "nav_stock": "Speisekammer",
+      "nav_cellar": "Weinkeller",
       "nav_tonight": "Essensideen",
       "tools": "Werkzeuge",
       "openTools": "Umrechnen, Verlauf, Export…",
@@ -1566,16 +1570,7 @@ export default {
       step: "Schritt",
     },
     update: {
-      freeScanTitle: "Rezepte kostenlos scannen",
-      freeScanBody: "Fotografiere eine Kochbuchseite oder ein gedrucktes Rezept oder wähle ein PDF: AvoCook liest es auf deinem Telefon, offline und ohne KI-Schlüssel, und öffnet es zum Prüfen. Auf Geräten mit integrierter KI hilft diese beim Gliedern.",
-      aiModelsTitle: "Automatische Modellauswahl",
-      aiModelsBody: "Der Assistent kann ein passendes Modell deines KI-Anbieters wählen und ersetzen, wenn es nicht mehr verfügbar ist. Du kannst auch unter Einstellungen > Rezeptassistent eines auswählen.",
-      pantryInventoryTitle: "Vorrat mit Pantry teilen",
-      pantryInventoryBody: "Teile Kühlschrank, Vorratsschrank und Gefrierschrank über Nextcloud-Pantry-Inventare mit deinem Haushalt, in beide Richtungen. Verbrauchte Produkte bleiben in Pantry, damit sie nachgekauft werden. Der Vorrat wurde zudem neu geordnet und hat einen Filter „Bald verbrauchen“.",
-      recipeRefreshTitle: "Rezeptaktualisierung wählbar",
-      recipeRefreshBody: "Lege unter Einstellungen > Erweitert > Speicher und Wartung fest, wie oft Rezepte von Nextcloud aktualisiert werden, oder aktualisiere sie manuell. Danke an k-sea für diesen Beitrag!",
-      fixesTitle: "Korrekturen beim Import",
-      fixesBody: "Der Import aus Texten und Fotos wurde für neuere Modelle korrigiert. Fehlermeldungen sind genauer und die Einstellungen zeigen die richtige Versionsnummer.",
+      ...updateDe,
       title: "Was ist neu?",
       subtitle: "Version {{version}}",
       continue: "Weiter zu meinen Rezepten",

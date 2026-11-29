@@ -80,3 +80,49 @@ export const radius = {
   lg: 26,
   pill: 999,
 };
+
+/** Accent palettes the person can pick in Settings › Appearance. Avocado is the original look. */
+export const PALETTES = ["avocado", "bordeaux", "ocean", "terracotta", "graphite"] as const;
+export type PaletteId = (typeof PALETTES)[number];
+type PaletteColors = Pick<AppColorScheme, "primary" | "primaryStrong" | "chip">;
+
+export const paletteColors: Record<PaletteId, { light: PaletteColors; dark: PaletteColors }> = {
+  avocado: {
+    light: { primary: lightColors.primary, primaryStrong: lightColors.primaryStrong, chip: lightColors.chip },
+    dark: { primary: darkColors.primary, primaryStrong: darkColors.primaryStrong, chip: darkColors.chip },
+  },
+  bordeaux: {
+    light: { primary: "#8A2C3F", primaryStrong: "#5E1626", chip: "rgba(138, 44, 63, 0.1)" },
+    dark: { primary: "#E8A3B2", primaryStrong: "#F6CFD8", chip: "rgba(232, 163, 178, 0.14)" },
+  },
+  ocean: {
+    light: { primary: "#1F5F7A", primaryStrong: "#123F52", chip: "rgba(31, 95, 122, 0.1)" },
+    dark: { primary: "#8CC7DE", primaryStrong: "#C2E4F1", chip: "rgba(140, 199, 222, 0.14)" },
+  },
+  terracotta: {
+    light: { primary: "#A4472B", primaryStrong: "#6E2C18", chip: "rgba(164, 71, 43, 0.1)" },
+    dark: { primary: "#F0A68A", primaryStrong: "#F8D0C0", chip: "rgba(240, 166, 138, 0.14)" },
+  },
+  graphite: {
+    light: { primary: "#3A3A3C", primaryStrong: "#1C1C1E", chip: "rgba(60, 60, 67, 0.1)" },
+    dark: { primary: "#D1D1D6", primaryStrong: "#F2F2F7", chip: "rgba(209, 209, 214, 0.14)" },
+  },
+};
+
+export const isPaletteId = (value: unknown): value is PaletteId =>
+  typeof value === "string" && (PALETTES as readonly string[]).includes(value);
+
+export function themeColors(isDark: boolean, palette: PaletteId): AppColorScheme {
+  const base = isDark ? darkColors : lightColors;
+  return { ...base, ...paletteColors[palette][isDark ? "dark" : "light"] };
+}
+
+/** Wine colours stay the same whatever the palette, so a red always looks red. */
+export const wineSwatches = {
+  red: "#6E1A2B",
+  white: "#D8C46F",
+  rose: "#E39A96",
+  sparkling: "#E6D9A6",
+  sweet: "#D49A2E",
+  fortified: "#8B4A2B",
+} as const;
