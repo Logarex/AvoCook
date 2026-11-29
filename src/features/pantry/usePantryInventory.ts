@@ -12,12 +12,13 @@ import {
   type InventoryConfig,
   type OutOfStockItem,
 } from "./inventorySync";
+import { applyCellarSync, isCellarPantryBase, syncCellarWithPantry, type CellarPantryBase } from "./cellarPantrySync";
 
 const storageKey = (account: string) => `inventory.pantry.v1:${encodeURIComponent(account)}`;
 const DEBOUNCE_MS = 1500;
 const POLL_MS = 30_000;
 
-type Saved = { config: InventoryConfig; base: InventoryBase | null; out: OutOfStockItem[]; lastSync: string | null };
+type Saved = { config: InventoryConfig; base: InventoryBase | null; out: OutOfStockItem[]; lastSync: string | null; cellarBase?: CellarPantryBase | null };
 
 export type PantryInventoryState = {
   account: string;
@@ -63,8 +64,15 @@ export function parseSavedInventory(raw: string | null): Saved | null {
     const value = JSON.parse(raw) as Saved;
     if (!value?.config || !isPantryHouse(value.config.house) ||
       !inventoryLocations.every((location) => validTarget(value.config.locations?.[location])) ||
+      (value.config.cellar !== undefined && !validTarget(value.config.cellar)) ||
       !Array.isArray(value.out) || (value.base !== null && typeof value.base !== "object")) return null;
-    return { config: value.config, base: value.base, out: value.out, lastSync: typeof value.lastSync === "string" ? value.lastSync : null };
+    return {
+      config: value.config,
+      base: value.base,
+      out: value.out,
+      lastSync: typeof value.lastSync === "string" ? value.lastSync : null,
+      cellarBase: isCellarPantryBase(value.cellarBase) ? value.cellarBase : null,
+    };
   } catch {
     return null;
   }
@@ -88,7 +96,14 @@ export async function enablePantryInventory(account: string, config: InventoryCo
   const previous = await load(account);
   // Changing house starts a fresh merge; changing inventories in the same house keeps the links.
   const sameHouse = previous?.config.house.id === config.house.id;
-  await save(account, { config, base: sameHouse ? previous.base : null, out: sameHouse ? previous.out : [], lastSync: sameHouse ? previous.lastSync : null });
+  const sameCellar = sameHouse && previous?.config.cellar?.id === config.cellar?.id;
+  await save(account, {
+    config,
+    base: sameHouse ? previous.base : null,
+    out: sameHouse ? previous.out : [],
+    lastSync: sameHouse ? previous.lastSync : null,
+    cellarBase: sameCellar ? (previous?.cellarBase ?? null) : null,
+  });
   if (state.account === account) publish({ config, error: null, rejected: 0, ...(sameHouse ? {} : { out: [], lastSync: null }) });
   await requestSync?.();
 }
@@ -196,11 +211,29 @@ export function usePantryInventorySync(store: Store) {
             syncedSignature = JSON.stringify(stock);
             return syncedSignature === JSON.stringify(current.stock) ? current : { ...current, stock };
           });
+          // The cellar, when it has its own Pantry inventory.
+          let cellarBase = now.cellarBase ?? null;
+          let cellarRejected = 0;
+          if (now.config.cellar && !disposed) {
+            const data = latest.current.data;
+            const sentCellar = { wines: data.wines ?? [], moves: data.wineMoves ?? [] };
+            const cellarResult = await syncCellarWithPantry(client, now.config.house.id, now.config.cellar.id, sentCellar, cellarBase, now.config.cellar.canEdit);
+            if (disposed) return;
+            await latest.current.update((current) => {
+              const merged = applyCellarSync(sentCellar, { wines: current.wines ?? [], moves: current.wineMoves ?? [] }, cellarResult.cellar);
+              return JSON.stringify(merged) === JSON.stringify({ wines: current.wines ?? [], moves: current.wineMoves ?? [] })
+                ? current
+                : { ...current, wines: merged.wines, wineMoves: merged.moves };
+            });
+            cellarBase = cellarResult.base;
+            cellarRejected = cellarResult.rejected;
+          }
           const lastSync = new Date().toISOString();
           // Keep a configuration changed while the round ran.
-          if (disposed || !(await load(account))) return;
-          await save(account, { config: now.config, base: result.base, out: result.out, lastSync });
-          publish({ lastSync, out: result.out, error: null, rejected: result.rejected });
+          const latestSaved = await load(account);
+          if (disposed || !latestSaved) return;
+          await save(account, { config: latestSaved.config, base: result.base, out: result.out, lastSync, cellarBase: latestSaved.config.cellar ? cellarBase : null });
+          publish({ lastSync, out: result.out, error: null, rejected: result.rejected + cellarRejected });
         } catch (error) {
           if (disposed) return;
           console.warn("[PantryInventory] Sync failed", error instanceof PantryError ? error.code : error);
@@ -240,7 +273,7 @@ export function usePantryInventorySync(store: Store) {
   }, [available, config, credentials, account]);
 
   // Local edits are sent shortly after they are made.
-  const signature = available && config ? JSON.stringify(data.stock) : "";
+  const signature = available && config ? JSON.stringify(data.stock) + (config.cellar ? JSON.stringify(data.wineMoves ?? []) : "") : "";
   const first = useRef(true);
   useEffect(() => {
     if (!signature) {

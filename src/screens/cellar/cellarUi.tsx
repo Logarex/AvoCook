@@ -1,7 +1,8 @@
 import { ChevronRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Path, Rect, Text as SvgText } from "react-native-svg";
+import { useState } from "react";
 import { AppText } from "../../components/AppText";
 import { wineStage, wineTitle } from "../../features/cellar/cellar";
 import type { Wine, WineColor, WineStage } from "../../features/cellar/types";
@@ -149,3 +150,64 @@ const styles = StyleSheet.create({
   today: { position: "absolute", top: -2, bottom: -2, width: 3, marginLeft: -1.5, borderRadius: 2 },
   windowLegend: { flexDirection: "row", justifyContent: "space-between", gap: spacing.xs },
 });
+
+/**
+ * Evolution curve: rises while the wine opens, plateaus at its peak, then
+ * declines. The shaded band is the peak; the dot is today.
+ */
+export function WindowCurve({ wine, currentYear = new Date().getFullYear() }: { wine: Wine; currentYear?: number }) {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const [width, setWidth] = useState(0);
+  const window = wine.window;
+  if (!window?.from && !window?.until && !window?.peakFrom) return null;
+  const from = window.from ?? window.peakFrom ?? currentYear;
+  const until = window.until ?? window.peakUntil ?? from + 5;
+  const peakFrom = window.peakFrom ?? from;
+  const peakUntil = Math.max(window.peakUntil ?? until, peakFrom);
+  const start = Math.min(wine.vintage ?? from - 1, from - 1, currentYear);
+  const end = Math.max(until + 2, currentYear + 1);
+  const height = 96, top = 10, bottom = 22, inner = height - top - bottom;
+  const x = (year: number) => (width * (year - start)) / Math.max(1, end - start);
+  const y = (level: number) => top + inner * (1 - level);
+  const level = (year: number) => {
+    if (year <= from) return 0.1 + 0.25 * Math.max(0, (year - start) / Math.max(1, from - start));
+    if (year < peakFrom) return 0.35 + 0.6 * ((year - from) / Math.max(1, peakFrom - from));
+    if (year <= peakUntil) return 0.95;
+    if (year <= until) return 0.95 - 0.55 * ((year - peakUntil) / Math.max(1, until - peakUntil));
+    return Math.max(0.05, 0.4 - 0.2 * (year - until));
+  };
+  const steps = 48;
+  const points = Array.from({ length: steps + 1 }, (_, index) => start + ((end - start) * index) / steps);
+  const path = points.map((year, index) => `${index ? "L" : "M"}${x(year).toFixed(1)} ${y(level(year)).toFixed(1)}`).join(" ");
+  const accent = STAGE_BAR.peak;
+  return (
+    <View
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      accessible
+      accessibilityLabel={t("cellar.windowLabel", { from, until, peakFrom, peakUntil })}
+      style={{ height }}
+    >
+      {width ? (
+        <Svg width={width} height={height}>
+          <Rect x={x(peakFrom)} y={top} width={Math.max(2, x(peakUntil + 1) - x(peakFrom))} height={inner} fill={accent} opacity={0.12} rx={4} />
+          <Path d={path} stroke={accent} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <Line x1={x(currentYear + 0.5)} x2={x(currentYear + 0.5)} y1={top} y2={top + inner} stroke={colors.text} strokeWidth={1.5} strokeDasharray="3 3" />
+          <Circle cx={x(currentYear + 0.5)} cy={y(level(currentYear + 0.5))} r={5} fill={colors.text} />
+          {[start, peakFrom, peakUntil, end - 1].filter((year, index, list) => list.indexOf(year) === index).map((year, index, list) => (
+            <SvgText
+              key={year}
+              x={Math.min(width - 2, Math.max(2, x(year)))}
+              y={height - 4}
+              fontSize={11}
+              fill={colors.textMuted}
+              textAnchor={index === 0 ? "start" : index === list.length - 1 ? "end" : "middle"}
+            >
+              {String(year)}
+            </SvgText>
+          ))}
+        </Svg>
+      ) : null}
+    </View>
+  );
+}

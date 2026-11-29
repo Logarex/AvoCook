@@ -139,7 +139,8 @@ describe("requests with the automatic model", () => {
     const error = await generateRecipeFromText("omelette", "key", "groq", "", "old-model", "en").catch((e) => e);
     expect(error).toBeInstanceOf(LlmModelNotFoundError);
     expect(error.model).toBe("old-model");
-    expect(chatModels()).toHaveLength(2);
+    // The chosen model, then the provider's recommended one and the built-in fallback.
+    expect(chatModels()).toEqual(["old-model", "gpt-6-luna", "qwen/qwen3.8-27b"]);
   });
 
   it("does not retry for errors that are not about the model", async () => {

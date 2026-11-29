@@ -10,12 +10,13 @@ import { PrimaryButton } from "../../components/PrimaryButton";
 import { Screen } from "../../components/Screen";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { TextField } from "../../components/TextField";
-import { wineTitle } from "../../features/cellar/cellar";
+import { wineTitle, winesToOpen } from "../../features/cellar/cellar";
 import { dishFeatures, pairWines } from "../../features/cellar/pairing";
 import { askSommelier, buildSommelierPrompt, type SommelierAnswer, type SommelierDish } from "../../features/cellar/sommelier";
 import type { Wine } from "../../features/cellar/types";
 import { useCellar, useSommelierContext } from "../../features/cellar/useCellar";
 import { fridgeErrorKey } from "../../features/kitchen/fridgeAssistant";
+import { providerMessage } from "../../features/import/photoRecipeImport";
 import { useKitchen } from "../../features/kitchen/KitchenProvider";
 import { localDate, shiftDate } from "../../features/kitchen/kitchen";
 import { usePreferences } from "../../features/preferences/PreferencesProvider";
@@ -42,13 +43,27 @@ export function SommelierScreen({ navigation, route }: Props) {
   const abort = useRef<AbortController | null>(null);
 
   const dish = useMemo<SommelierDish | undefined>(() => {
-    const recipe = route.params?.recipeId ? recipes.find((row) => row.id === route.params?.recipeId) : undefined;
-    const title = recipe?.name ?? route.params?.mealTitle;
+    // Without a dish chosen, the next meal planned today (dinner after 2 pm).
+    let recipeId = route.params?.recipeId;
+    let mealTitle = route.params?.mealTitle;
+    if (!recipeId && !mealTitle) {
+      const today = localDate();
+      const afternoon = new Date().getHours() >= 14;
+      const meals = kitchen.data.meals.filter((meal) => meal.date === today && !meal.completed && meal.kind !== "out");
+      const meal = (afternoon ? meals.find((row) => row.slot === "dinner") : undefined) ?? meals.find((row) => row.slot === (afternoon ? "dinner" : "lunch")) ?? meals[0];
+      if (meal) {
+        recipeId = meal.linkedRecipeId ?? meal.recipeId ?? undefined;
+        mealTitle = meal.title;
+      }
+    }
+    const recipe = recipeId ? recipes.find((row) => row.id === recipeId) : undefined;
+    const title = recipe?.name ?? mealTitle;
     if (!title) return undefined;
     const ingredients = recipe?.recipeIngredient ?? [];
     return { title, ingredients, features: dishFeatures([title, recipe?.recipeCategory, recipe?.keywords, ...ingredients]) };
-  }, [route.params?.recipeId, route.params?.mealTitle, recipes]);
+  }, [route.params?.recipeId, route.params?.mealTitle, recipes, kitchen.data.meals]);
 
+  const toOpen = useMemo(() => winesToOpen(cellar.wines, undefined, 4), [cellar.wines]);
   const pairings = useMemo(() => (dish?.features ? pairWines(cellar.wines, dish.features) : []), [dish, cellar.wines]);
 
   const upcomingMeals = useMemo(() => {
@@ -79,8 +94,9 @@ export function SommelierScreen({ navigation, route }: Props) {
       .then((answer) => setExchanges((current) => current.map((row, index) => (index === current.length - 1 ? { ...row, answer } : row))))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        const key = fridgeErrorKey(error);
-        setExchanges((current) => current.map((row, index) => (index === current.length - 1 ? { ...row, error: t(key) } : row)));
+        const detail = providerMessage(error);
+        const text = detail ? `${t(fridgeErrorKey(error))} ${t("aiGuide.testDetail", { detail })}` : t(fridgeErrorKey(error));
+        setExchanges((current) => current.map((row, index) => (index === current.length - 1 ? { ...row, error: text } : row)));
       })
       .finally(() => setBusy(false));
   };
@@ -141,6 +157,13 @@ export function SommelierScreen({ navigation, route }: Props) {
             <AppText muted>{cellar.wines.some((wine) => wine.quantity > 0) ? t("cellar.noPairing") : t("cellar.emptyForPairing")}</AppText>
           )}
           <AppText muted variant="caption">{t("cellar.pairingOffline")}</AppText>
+        </GlassPanel>
+      ) : null}
+
+      {!dish && toOpen.length ? (
+        <GlassPanel style={styles.panel}>
+          <AppText variant="subtitle">{t("cellar.toOpen")}</AppText>
+          <View style={styles.chips}>{toOpen.map(wineChip)}</View>
         </GlassPanel>
       ) : null}
 

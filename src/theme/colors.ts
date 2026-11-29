@@ -84,28 +84,28 @@ export const radius = {
 /** Accent palettes the person can pick in Settings › Appearance. Avocado is the original look. */
 export const PALETTES = ["avocado", "bordeaux", "ocean", "terracotta", "graphite"] as const;
 export type PaletteId = (typeof PALETTES)[number];
-type PaletteColors = Pick<AppColorScheme, "primary" | "primaryStrong" | "chip">;
+type PaletteColors = Pick<AppColorScheme, "primary" | "primaryStrong" | "chip"> & Partial<Pick<AppColorScheme, "background">>;
 
 export const paletteColors: Record<PaletteId, { light: PaletteColors; dark: PaletteColors }> = {
   avocado: {
-    light: { primary: lightColors.primary, primaryStrong: lightColors.primaryStrong, chip: lightColors.chip },
-    dark: { primary: darkColors.primary, primaryStrong: darkColors.primaryStrong, chip: darkColors.chip },
+    light: { primary: lightColors.primary, primaryStrong: lightColors.primaryStrong, chip: lightColors.chip, background: "#E9F0EC" },
+    dark: { primary: darkColors.primary, primaryStrong: darkColors.primaryStrong, chip: darkColors.chip, background: "#0B100E" },
   },
   bordeaux: {
-    light: { primary: "#8A2C3F", primaryStrong: "#5E1626", chip: "rgba(138, 44, 63, 0.1)" },
-    dark: { primary: "#E8A3B2", primaryStrong: "#F6CFD8", chip: "rgba(232, 163, 178, 0.14)" },
+    light: { primary: "#8A2C3F", primaryStrong: "#5E1626", chip: "rgba(138, 44, 63, 0.1)", background: "#F4EAED" },
+    dark: { primary: "#E8A3B2", primaryStrong: "#F6CFD8", chip: "rgba(232, 163, 178, 0.14)", background: "#120B0D" },
   },
   ocean: {
-    light: { primary: "#1F5F7A", primaryStrong: "#123F52", chip: "rgba(31, 95, 122, 0.1)" },
-    dark: { primary: "#8CC7DE", primaryStrong: "#C2E4F1", chip: "rgba(140, 199, 222, 0.14)" },
+    light: { primary: "#1F5F7A", primaryStrong: "#123F52", chip: "rgba(31, 95, 122, 0.1)", background: "#E7EFF3" },
+    dark: { primary: "#8CC7DE", primaryStrong: "#C2E4F1", chip: "rgba(140, 199, 222, 0.14)", background: "#0A0F12" },
   },
   terracotta: {
-    light: { primary: "#A4472B", primaryStrong: "#6E2C18", chip: "rgba(164, 71, 43, 0.1)" },
-    dark: { primary: "#F0A68A", primaryStrong: "#F8D0C0", chip: "rgba(240, 166, 138, 0.14)" },
+    light: { primary: "#A4472B", primaryStrong: "#6E2C18", chip: "rgba(164, 71, 43, 0.1)", background: "#F6EDE8" },
+    dark: { primary: "#F0A68A", primaryStrong: "#F8D0C0", chip: "rgba(240, 166, 138, 0.14)", background: "#120D0B" },
   },
   graphite: {
-    light: { primary: "#3A3A3C", primaryStrong: "#1C1C1E", chip: "rgba(60, 60, 67, 0.1)" },
-    dark: { primary: "#D1D1D6", primaryStrong: "#F2F2F7", chip: "rgba(209, 209, 214, 0.14)" },
+    light: { primary: "#3A3A3C", primaryStrong: "#1C1C1E", chip: "rgba(60, 60, 67, 0.1)", background: "#EFEFF2" },
+    dark: { primary: "#D1D1D6", primaryStrong: "#F2F2F7", chip: "rgba(209, 209, 214, 0.14)", background: "#0B0B0C" },
   },
 };
 

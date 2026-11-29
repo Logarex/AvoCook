@@ -148,19 +148,21 @@ export function CellarView() {
   if (!cellar.ready) return null;
 
   const header = (
-    <View style={styles.actions}>
-      <PrimaryButton label={t("cellar.add")} icon={WineIcon} onPress={() => setAdding(true)} style={styles.grow} />
-      <PrimaryButton label={t("cellar.sommelier")} icon={Sparkles} variant="secondary" onPress={() => navigation.navigate("Sommelier")} style={styles.grow} />
-      {cellar.wines.length ? (
-        <ActionMenu
-          label={t("cellar.more")}
-          actions={[
-            { id: "csv", label: t("cellar.exportCsv"), icon: Share2, onPress: () => void exportCsv().catch(fail) },
-            { id: "qr", label: t("cellar.printQrWines"), icon: Printer, onPress: () => void printLabels(false).catch(fail) },
-            { id: "qrBottles", label: t("cellar.printQrBottles"), icon: Printer, onPress: () => void printLabels(true).catch(fail) },
-          ]}
-        />
-      ) : null}
+    <View style={styles.headerActions}>
+      <PrimaryButton label={t("cellar.add")} icon={WineIcon} onPress={() => setAdding(true)} numberOfLines={1} />
+      <View style={styles.actions}>
+        <PrimaryButton label={t("cellar.sommelier")} icon={Sparkles} variant="secondary" onPress={() => navigation.navigate("Sommelier")} style={styles.grow} numberOfLines={1} />
+        {cellar.wines.length ? (
+          <ActionMenu
+            label={t("cellar.more")}
+            actions={[
+              { id: "csv", label: t("cellar.exportCsv"), icon: Share2, onPress: () => void exportCsv().catch(fail) },
+              { id: "qr", label: t("cellar.printQrWines"), icon: Printer, onPress: () => void printLabels(false).catch(fail) },
+              { id: "qrBottles", label: t("cellar.printQrBottles"), icon: Printer, onPress: () => void printLabels(true).catch(fail) },
+            ]}
+          />
+        ) : null}
+      </View>
     </View>
   );
 
@@ -327,11 +329,12 @@ export function CellarView() {
 const styles = StyleSheet.create({
   wrap: { gap: spacing.lg },
   grow: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: "row", gap: spacing.xs, alignItems: "center", flexWrap: "wrap" },
+  headerActions: { gap: spacing.xs },
+  actions: { flexDirection: "row", gap: spacing.xs, alignItems: "center" },
   summary: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
   summaryTop: { flexDirection: "row", justifyContent: "space-between", gap: spacing.md, flexWrap: "wrap" },
-  summaryBlock: { gap: 2 },
-  alignEnd: { alignItems: "flex-end" },
+  summaryBlock: { gap: 2, flexGrow: 1, flexBasis: 140 },
+  alignEnd: { alignItems: "flex-end", flexGrow: 0, flexBasis: "auto" },
   bigNumber: { fontSize: 28, lineHeight: 34 },
   stageBar: { flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden", gap: 2 },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },

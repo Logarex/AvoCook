@@ -1,6 +1,6 @@
 import { jsonLdToRecipe } from "./schemaRecipeParser";
 import type { Recipe } from "../recipes/types";
-import { pickRecommendedModel, type ModelInfo } from "./llmModels";
+import { rankModels, type ModelInfo } from "./llmModels";
 
 export type LlmProviderId =
   | "openai"
@@ -244,7 +244,7 @@ export async function listProviderModels(
 }
 
 const RECOMMENDED_MODEL_TTL_MS = 6 * 60 * 60 * 1000;
-const recommendedModels = new Map<string, { model: string | null; at: number }>();
+const recommendedModels = new Map<string, { models: string[]; at: number }>();
 
 /** Test hook. */
 export function clearRecommendedModelCache() {
@@ -252,26 +252,29 @@ export function clearRecommendedModelCache() {
 }
 
 /**
- * The newest suitable model the provider offers, read from its own list and
- * remembered for a few hours; the preset fallback when the list cannot be read.
+ * The newest suitable models the provider offers, best first, read from its own
+ * list and remembered for a few hours; the preset fallback when the list cannot be read.
  */
-export async function recommendedModel(settings: LlmRequestSettings, refresh = false): Promise<string | null> {
+export async function candidateModels(settings: LlmRequestSettings, refresh = false): Promise<string[]> {
   const key = `${settings.providerId}|${providerBaseUrl(settings.providerId, settings.baseUrl)}|${settings.apiKey.trim().slice(-8)}`;
   const cached = recommendedModels.get(key);
-  if (!refresh && cached && Date.now() - cached.at < RECOMMENDED_MODEL_TTL_MS) return cached.model;
-  let model: string | null = null;
+  if (!refresh && cached && Date.now() - cached.at < RECOMMENDED_MODEL_TTL_MS) return cached.models;
+  let models: string[] = [];
   try {
-    model =
-      pickRecommendedModel(
-        settings.providerId,
-        await listProviderModels(settings.apiKey, settings.providerId, settings.baseUrl),
-      ) ?? null;
+    models = rankModels(settings.providerId, await listProviderModels(settings.apiKey, settings.providerId, settings.baseUrl));
   } catch (error) {
+    // A refused key must not hide behind a fallback model: say so straight away.
+    if (error instanceof LlmApiError && (error.status === 401 || error.status === 403)) throw error;
     console.warn("network", "Could not list the provider's models; using the built-in fallback", error);
   }
-  model ??= providerPreset(settings.providerId)?.defaultModel || null;
-  recommendedModels.set(key, { model, at: Date.now() });
-  return model;
+  const fallback = providerPreset(settings.providerId)?.defaultModel;
+  if (fallback && !models.includes(fallback)) models = [...models, fallback];
+  recommendedModels.set(key, { models, at: Date.now() });
+  return models;
+}
+
+export async function recommendedModel(settings: LlmRequestSettings, refresh = false): Promise<string | null> {
+  return (await candidateModels(settings, refresh))[0] ?? null;
 }
 
 type LlmRequest = { prompt: string; imageBase64: string | null; signal?: AbortSignal };
@@ -289,31 +292,100 @@ function modelNotFound(error: LlmApiError, model: string, providerId: LlmProvide
 }
 
 /**
- * Sends the request with the user's model, or the recommended one when the
- * choice is "Automatic". When the provider says the model no longer exists,
- * it retries once with the recommended model, so a retired model never stops imports.
+ * Worth trying another model: retired, out of quota, overloaded or empty answer.
+ * A timeout is not retried: the person has already waited a minute.
  */
-async function runWithModel(settings: LlmRequestSettings, request: LlmRequest): Promise<string> {
+export function isRetryableLlmError(error: unknown): boolean {
+  if (error instanceof LlmEmptyResponseError) return true;
+  if (!(error instanceof LlmApiError)) return false;
+  return isModelNotFoundError(error) || error.status === 429 || error.status === 408 || error.status >= 500;
+}
+
+/**
+ * Sends the request with the user's model, or the recommended one when the
+ * choice is "Automatic". When that model is retired, out of quota, overloaded
+ * or answers nothing, up to two other models of the provider are tried, so a
+ * free plan's limit on one model does not stop the assistant. A refused key
+ * or a cancelled request stops at once.
+ */
+async function runWithModel(settings: LlmRequestSettings, request: LlmRequest): Promise<LlmAnswer> {
   const chosen = settings.model.trim();
-  const first = chosen || (await recommendedModel(settings));
-  if (!first) throw new LlmConfigurationError();
-  console.info("network", `Requesting ${settings.providerId} (${first}${chosen ? "" : ", automatic"})`);
-  try {
-    return await callProvider(settings, first, request);
-  } catch (error) {
-    if (!(error instanceof LlmApiError) || !isModelNotFoundError(error)) throw error;
-    const replacement = await recommendedModel(settings, true);
-    if (!replacement || replacement === first) throw modelNotFound(error, first, settings.providerId);
-    console.warn("network", `Model ${first} is not available any more; using ${replacement}`);
+  // A model chosen by hand is tried first; the provider's list is only read when needed.
+  const order = chosen ? [chosen] : (await candidateModels(settings)).slice(0, 3);
+  if (!order.length) throw new LlmConfigurationError();
+  let lastError: unknown;
+  let expanded = !chosen;
+  for (let index = 0; index < order.length; index += 1) {
+    const model = order[index];
+    if (request.signal?.aborted) throw llmAbortError();
+    console.info("network", `Requesting ${settings.providerId} (${model}${chosen === model ? "" : ", automatic"})`);
     try {
-      return await callProvider(settings, replacement, request);
-    } catch (retryError) {
-      if (retryError instanceof LlmApiError && isModelNotFoundError(retryError)) {
-        throw modelNotFound(retryError, first, settings.providerId);
+      return { text: await callProvider(settings, model, request), model };
+    } catch (error) {
+      lastError = error;
+      if ((error as { name?: string } | null)?.name === "AbortError" || !isRetryableLlmError(error)) throw error;
+      if (!expanded && index === order.length - 1) {
+        expanded = true;
+        const refresh = error instanceof LlmApiError && isModelNotFoundError(error);
+        for (const candidate of await candidateModels(settings, refresh)) {
+          if (!order.includes(candidate) && order.length < 3) order.push(candidate);
+        }
       }
-      throw retryError;
+      if (index < order.length - 1) console.warn("network", `Model ${model} failed (${describeLlmFailure(error)}); trying ${order[index + 1]}`);
     }
   }
+  if (lastError instanceof LlmApiError && isModelNotFoundError(lastError)) throw modelNotFound(lastError, order[0], settings.providerId);
+  throw lastError;
+}
+
+type LlmAnswer = { text: string; model: string };
+
+/** One short line about a failure, for logs and the connection test. */
+export function describeLlmFailure(error: unknown): string {
+  if (error instanceof LlmApiError) return `${error.status}${providerMessage(error) ? ` ${providerMessage(error)}` : ""}`;
+  if (error instanceof Error) return error.name;
+  return "unknown";
+}
+
+/** The provider's own explanation ("Quota exceeded for model…"), when its error body has one. */
+export function providerMessage(error: unknown): string {
+  if (!(error instanceof LlmApiError)) return "";
+  const body = error.message.replace(/^LLM API error \d+:\s*/, "");
+  try {
+    const data = JSON.parse(body) as { error?: { message?: unknown } | string; message?: unknown; detail?: unknown };
+    const message =
+      (typeof data.error === "object" && typeof data.error?.message === "string" && data.error.message) ||
+      (typeof data.error === "string" && data.error) ||
+      (typeof data.message === "string" && data.message) ||
+      (typeof data.detail === "string" && data.detail) ||
+      "";
+    return message.replace(/\s+/g, " ").trim().slice(0, 180);
+  } catch {
+    return body.replace(/\s+/g, " ").trim().slice(0, 180);
+  }
+}
+
+export type LlmConnectionResult = { model: string; milliseconds: number };
+
+/** A tiny real request, to check the key, the provider and the model before relying on them. */
+export async function testLlmConnection(settings: LlmRequestSettings, signal?: AbortSignal): Promise<LlmConnectionResult> {
+  const started = Date.now();
+  const answer = await runChecked(settings, { prompt: "Reply with the single word OK.", imageBase64: null, signal });
+  return { model: answer.model, milliseconds: Date.now() - started };
+}
+
+async function runChecked(settings: LlmRequestSettings, request: LlmRequest): Promise<LlmAnswer> {
+  const baseUrl = providerBaseUrl(settings.providerId, settings.baseUrl);
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    throw new LlmConfigurationError();
+  }
+  if (!settings.apiKey.trim() || !["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash)
+    throw new LlmConfigurationError();
+  if (request.signal?.aborted) throw llmAbortError();
+  return runWithModel(settings, request);
 }
 
 export async function extractRecipeFromPhoto(
@@ -326,10 +398,10 @@ export async function extractRecipeFromPhoto(
 ): Promise<Recipe> {
   let responseText: string;
   try {
-    responseText = await runWithModel(
+    responseText = (await runWithModel(
       { apiKey, providerId, baseUrl: userBaseUrl, model: userModel },
       { prompt: buildExtractionPrompt(userLocale), imageBase64 },
-    );
+    )).text;
   } catch (err) {
     console.error("network", "Failed to call LLM API for photo import", err);
     throw err;
@@ -347,10 +419,10 @@ export async function generateRecipeFromText(
 ): Promise<Recipe> {
   let responseText: string;
   try {
-    responseText = await runWithModel(
+    responseText = (await runWithModel(
       { apiKey, providerId, baseUrl: userBaseUrl, model: userModel },
       { prompt: buildTextPrompt(userLocale, textPrompt), imageBase64: null },
-    );
+    )).text;
   } catch (err) {
     console.error("network", "Failed to call LLM API for text generation", err);
     throw err;
@@ -372,24 +444,7 @@ export async function requestLlmContent(
   imageBase64: string | null = null,
   signal?: AbortSignal,
 ): Promise<string> {
-  const baseUrl = providerBaseUrl(settings.providerId, settings.baseUrl);
-  let url: URL;
-  try {
-    url = new URL(baseUrl);
-  } catch {
-    throw new LlmConfigurationError();
-  }
-  if (
-    !settings.apiKey.trim() ||
-    !["https:", "http:"].includes(url.protocol) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  )
-    throw new LlmConfigurationError();
-  if (signal?.aborted) throw llmAbortError();
-  return runWithModel(settings, { prompt, imageBase64, signal });
+  return (await runChecked(settings, { prompt, imageBase64, signal })).text;
 }
 
 export class LlmConfigurationError extends Error {
@@ -497,8 +552,16 @@ async function callOpenAiCompatibleApi(
     ? message.map((part) => (typeof part?.text === "string" ? part.text : "")).join("")
     : message;
   if (typeof result !== "string" || !result.trim())
-    throw new Error("Empty response from LLM");
+    throw new LlmEmptyResponseError();
   return result;
+}
+
+/** The provider answered, but with no text (a thinking-only or filtered answer). */
+export class LlmEmptyResponseError extends Error {
+  constructor() {
+    super("Empty response from LLM");
+    this.name = "LlmEmptyResponseError";
+  }
 }
 
 const ANTHROPIC_MAX_TOKENS = 16000;
@@ -560,7 +623,7 @@ async function callAnthropicApi(
     .map((block) => block.text ?? "")
     .join("\n");
   if (typeof result !== "string" || !result.trim())
-    throw new Error("Empty response from LLM");
+    throw new LlmEmptyResponseError();
   return result;
 }
 

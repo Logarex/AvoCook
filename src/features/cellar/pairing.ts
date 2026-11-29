@@ -71,6 +71,12 @@ export type PairingReason =
   | "drinkSoon"
   | "tooYoung";
 
+/** Most telling reason first: the dish, then the bottle's moment. */
+const REASON_ORDER: PairingReason[] = [
+  "freshWithSeafood", "tanninMeetsMeat", "lightRedFish", "sweetWithDessert", "sweetWithBlue", "acidityCutsFat",
+  "sweetTamesSpice", "earthyMushroom", "freshForAcid", "bubblesEverywhere", "drinkSoon", "peakNow", "tooYoung",
+];
+
 export type PairingLevel = "ideal" | "good" | "possible";
 
 export type WinePairing = {
@@ -144,7 +150,7 @@ export function scoreWine(wine: Wine, dish: DishFeatures, currentYear = new Date
 
   const final = Math.max(0, Math.min(100, Math.round(score + 20)));
   const level: PairingLevel = final >= 75 ? "ideal" : final >= 58 ? "good" : "possible";
-  return { wine, score: final, level, stage, reasons: [...reasons] };
+  return { wine, score: final, level, stage, reasons: REASON_ORDER.filter((reason) => reasons.has(reason)) };
 }
 
 /** The best bottles of the cellar for a dish, most suitable first. */

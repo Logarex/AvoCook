@@ -37,6 +37,15 @@ export function PalettePicker() {
           );
         })}
       </View>
+      <View style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.previewButton, { backgroundColor: colors.primary }]}>
+          <AppText variant="label" style={{ color: colors.textInverted }}>{t("kitchen.cooking")}</AppText>
+        </View>
+        <View style={[styles.previewChip, { backgroundColor: colors.chip }]}>
+          <AppText variant="caption" style={{ color: colors.primaryStrong, fontWeight: "600" }}>{t("cellar.stage_peak")}</AppText>
+        </View>
+        <AppText muted variant="caption">{t("appearance.preview")}</AppText>
+      </View>
     </View>
   );
 }
@@ -46,5 +55,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", gap: 4 },
   option: { alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
   ring: { borderWidth: 2, borderRadius: 30, padding: 3 },
+  preview: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  previewButton: { minHeight: 40, paddingHorizontal: 18, borderRadius: 20, justifyContent: "center" },
+  previewChip: { minHeight: 30, paddingHorizontal: 12, borderRadius: 15, justifyContent: "center" },
   swatch: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
 });

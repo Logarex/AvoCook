@@ -75,7 +75,13 @@ export function pickRecommendedModel(providerId: string, models: ModelInfo[]): s
       );
     case "gemini":
       // Google keeps "gemini-flash-latest" pointing at its current Flash model.
-      return ids.find((id) => id === "gemini-flash-latest") ?? newestLight(ids.filter((id) => !/lite/i.test(id)), /^gemini-/i);
+      // Flash first; Flash-Lite before Pro as a fallback, since free plans give it the most quota.
+      return (
+        ids.find((id) => id === "gemini-flash-latest") ??
+        newestLight(ids.filter((id) => !/lite|(^|[-_.])pro([-_.]|$)/i.test(id)), /^gemini-/i) ??
+        newestLight(ids.filter((id) => /lite/i.test(id)), /^gemini-/i) ??
+        newestLight(ids, /^gemini-/i)
+      );
     case "openai":
       return newestLight(ids.filter((id) => !/chat-latest|instruct|^o\d/i.test(id)), /^gpt-\d/i);
     case "grok":
@@ -112,4 +118,20 @@ const LEGACY_DEFAULTS: Record<string, string[]> = {
 
 export function isLegacyDefaultModel(providerId: string, model: string): boolean {
   return LEGACY_DEFAULTS[providerId]?.includes(model.trim()) ?? false;
+}
+
+/**
+ * The recommended model first, then alternatives of the same provider: when one
+ * is out of quota, overloaded or retired, the next one answers instead.
+ */
+export function rankModels(providerId: string, models: ModelInfo[], limit = 3): string[] {
+  const ranked: string[] = [];
+  let pool = models;
+  while (ranked.length < limit) {
+    const next = pickRecommendedModel(providerId, pool);
+    if (!next || ranked.includes(next)) break;
+    ranked.push(next);
+    pool = pool.filter((model) => model.id.replace(/^models\//, "") !== next);
+  }
+  return ranked;
 }

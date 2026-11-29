@@ -11,13 +11,13 @@ import {
 } from "./appleIntegrations";
 import type { KitchenData } from "./kitchen";
 import { winesToOpen } from "../cellar/cellar";
-
-const winesToOpenCount = (data: KitchenData) =>
-  winesToOpen(data.wines ?? [], new Date().getFullYear(), 1000).reduce((sum, wine) => sum + wine.quantity, 0);
 import { useLocalDay } from "./useLocalDay";
 import { todayWidgetSnapshot } from "./widgetSnapshot";
 import { paletteColors } from "../../theme/colors";
 import { useAppTheme } from "../../theme/ThemeProvider";
+
+const winesToOpenCount = (data: KitchenData) =>
+  winesToOpen(data.wines ?? [], new Date().getFullYear(), 1000).reduce((sum, wine) => sum + wine.quantity, 0);
 
 /** Keeps the iOS Today widget and the Spotlight recipe index in step with the app. */
 export function AppleSurfaces({ account, ready, data }: { account: string; ready: boolean; data: KitchenData }) {

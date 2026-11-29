@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Save,
   ShoppingCart,
+  Sparkles,
   SlidersHorizontal,
   Smartphone,
   Star,
@@ -40,6 +41,7 @@ import {
 } from "react-native";
 import { AppIconPicker } from "../components/AppIconPicker";
 import { AiFreeGuide } from "../components/AiFreeGuide";
+import { fridgeErrorKey } from "../features/kitchen/fridgeAssistant";
 import { MainTabsPicker } from "../components/MainTabsPicker";
 import { PalettePicker } from "../components/PalettePicker";
 import { AppText } from "../components/AppText";
@@ -64,6 +66,8 @@ import {
 } from "../features/community/communityClient";
 import {
   fetchAvailableModels,
+  providerMessage,
+  testLlmConnection,
   LLM_PROVIDERS,
   type LlmProviderId,
 } from "../features/import/photoRecipeImport";
@@ -131,6 +135,8 @@ export function SettingsScreen({ navigation, route }: Props) {
   } = usePreferences();
   const [message, setMessage] = useState<string | null>(null);
   const [llmMessage, setLlmMessage] = useState<string | null>(null);
+  const [llmTest, setLlmTest] = useState<{ state: "running" | "ok" | "failed"; text?: string; detail?: string } | null>(null);
+  const llmSaveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [backupAction, setBackupAction] = useState<"export" | "import" | null>(
     null,
   );
@@ -222,6 +228,24 @@ export function SettingsScreen({ navigation, route }: Props) {
   function handleLlmFieldChange(field: keyof LlmSettings, value: string) {
     const next = { ...currentLlm, [field]: value };
     setLlmDraft(next);
+    setLlmTest(null);
+    // Saved as it is typed or pasted: leaving the screen never loses the key.
+    if (llmSaveTimer.current) clearTimeout(llmSaveTimer.current);
+    llmSaveTimer.current = setTimeout(() => void setLlmSettings(next), 500);
+  }
+
+  async function handleTestLlm() {
+    Keyboard.dismiss();
+    const settings = { ...currentLlm, apiKey: currentLlm.apiKey.trim() };
+    void setLlmSettings(settings);
+    setLlmTest({ state: "running" });
+    try {
+      const result = await testLlmConnection(settings);
+      setLlmTest({ state: "ok", text: t("aiGuide.testOk", { model: result.model, seconds: (result.milliseconds / 1000).toFixed(1) }) });
+    } catch (error) {
+      const detail = providerMessage(error);
+      setLlmTest({ state: "failed", text: t(fridgeErrorKey(error)), detail });
+    }
   }
 
   function handleLlmFieldBlur() {
@@ -565,6 +589,12 @@ export function SettingsScreen({ navigation, route }: Props) {
               title={t("ui.shopping")}
               value={t("ui.shoppingSummary")}
               onPress={() => openSection("shopping")}
+            />
+            <SettingsRow
+              icon={Sparkles}
+              title={t("aiGuide.settingsTitle")}
+              value={llmSettings.apiKey.trim() ? t("aiGuide.settingsReady", { provider: LLM_PROVIDERS.find((preset) => preset.id === llmSettings.providerId)?.label ?? "" }) : t("aiGuide.settingsMissing")}
+              onPress={() => openSection("assistant")}
             />
           </GlassPanel>
           <GlassPanel style={styles.menuGroup}>
@@ -1251,6 +1281,18 @@ export function SettingsScreen({ navigation, route }: Props) {
                   >
                     {llmMessage}
                   </AppText>
+                </View>
+              ) : null}
+              <PrimaryButton
+                label={llmTest?.state === "running" ? t("aiGuide.testing") : t("aiGuide.test")}
+                variant="secondary"
+                disabled={llmTest?.state === "running" || !currentLlm.apiKey.trim()}
+                onPress={() => void handleTestLlm()}
+              />
+              {llmTest && llmTest.state !== "running" ? (
+                <View accessibilityLiveRegion="polite" style={{ gap: 4, padding: spacing.sm, borderRadius: radius.md, backgroundColor: (llmTest.state === "ok" ? colors.success : colors.danger) + "1A" }}>
+                  <AppText style={{ color: llmTest.state === "ok" ? colors.success : colors.danger, fontWeight: "600" }}>{llmTest.text}</AppText>
+                  {llmTest.detail ? <AppText muted variant="caption">{t("aiGuide.testDetail", { detail: llmTest.detail })}</AppText> : null}
                 </View>
               ) : null}
               <PrimaryButton

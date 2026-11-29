@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react-native";
+import { Check, Pencil, Plus, Undo2 } from "lucide-react-native";
 import { IconButton } from "../components/IconButton";
 import { DisclosureSection } from "../components/DisclosureSection";
 import { spacing } from "../theme/colors";
@@ -113,18 +113,21 @@ export function KitchenDailyScreen({
                     {onWinePairing && !meal.completed && meal.kind !== "out" && meal.kind !== "leftovers" && (kitchen.data.wines ?? []).some((wine) => wine.quantity > 0) && (
                       <MealWinePairing wines={kitchen.data.wines ?? []} title={markdownToPlainText(title ?? "")} recipe={recipe} ingredients={meal.ingredients} onOpen={onWinePairing} />
                     )}
-                    <View style={styles.row}>
-                      {recipe && (
+                    <View style={styles.mealActions}>
+                      {recipe ? (
                         <PrimaryButton
                           compact
                           label={t("kitchen.cooking")}
                           onPress={() => recipe.id && onRecipe(recipe.id)}
+                          style={styles.mealMain}
+                          fillAvailableSpace
+                          numberOfLines={1}
                         />
-                      )}
-                      <PrimaryButton compact variant="ghost" label={t("kitchen.edit")} onPress={() => onEdit(meal)} />
-                      <PrimaryButton
-                        compact
-                        variant="secondary"
+                      ) : <View style={styles.mealMain} />}
+                      <IconButton icon={Pencil} label={t("kitchen.edit")} onPress={() => onEdit(meal)} />
+                      <IconButton
+                        icon={meal.completed ? Undo2 : Check}
+                        tone={meal.completed ? "default" : "primary"}
                         disabled={busy}
                         label={t(
                           meal.completed
@@ -252,6 +255,8 @@ export function KitchenDailyScreen({
   );
 }
 const styles = StyleSheet.create({
+  mealActions: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  mealMain: { flex: 1, minWidth: 0 },
   dayHeading: { gap: 4 },
   mealSlots: { gap: spacing.md, alignItems: "stretch" },
   mealColumn: { flex: 1, minWidth: 0 },

@@ -229,8 +229,9 @@ describe("fridge assistant transport and generation", () => {
         expect(fridgeErrorKey(error)).not.toContain("private");
         expect(fridgeErrorKey(error)).toMatch(/^(kitchen|importRecipe)\./);
       }
-      // A missing model gets one retry with the recommended model, after reading the model list.
-      expect(fetcher).toHaveBeenCalledTimes(status === 404 ? 3 : 1);
+      // A missing, rate-limited or failing model is retried with the recommended one,
+      // after reading the model list; a refused key or request is not.
+      expect(fetcher).toHaveBeenCalledTimes([404, 429, 500].includes(status) ? 3 : 1);
     },
   );
   it("rejects a mismatched serving count instead of silently relabelling ingredient quantities", async () => {

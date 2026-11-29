@@ -23,7 +23,7 @@ import { useRecipes } from "../../features/recipes/RecipesProvider";
 import type { RootStackParamList } from "../../navigation/types";
 import { radius, spacing, wineSwatches } from "../../theme/colors";
 import { useAppTheme } from "../../theme/ThemeProvider";
-import { StageBadge, WindowBar, WineBottle, useWineSubtitle } from "./cellarUi";
+import { StageBadge, WindowCurve, WineBottle, useWineSubtitle } from "./cellarUi";
 import { useMoney } from "./CellarView";
 
 type Props = NativeStackScreenProps<RootStackParamList, "WineDetail">;
@@ -139,7 +139,7 @@ export function WineDetailScreen({ navigation, route }: Props) {
           <AppText variant="label">{t("cellar.window")}</AppText>
           {wine.window ? <AppText muted variant="caption">{t(`cellar.source_${wine.window.source}`)}</AppText> : null}
         </View>
-        {wine.window ? <WindowBar wine={wine} /> : <AppText muted>{t("cellar.windowUnknown")}</AppText>}
+        {wine.window ? <WindowCurve wine={wine} /> : <AppText muted>{t("cellar.windowUnknown")}</AppText>}
       </GlassPanel>
 
       <View style={styles.buttons}>
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
   tabular: { fontVariant: ["tabular-nums"], minWidth: 24, textAlign: "center" },
   panel: { gap: spacing.sm, padding: spacing.md },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
-  buttons: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  grow: { flex: 1, minWidth: 140 },
+  buttons: { gap: spacing.sm },
+  grow: { alignSelf: "stretch" },
   section: { gap: spacing.sm },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   recipeChip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", maxWidth: "100%" },
