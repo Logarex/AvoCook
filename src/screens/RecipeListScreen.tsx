@@ -4,11 +4,9 @@ import { matchesDietPreference, matchesFoodPreferences } from "../features/kitch
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   AlertTriangle,
-  ArrowDownAZ,
   Download,
   ListFilter,
   Plus,
-  RefreshCw,
   Settings,
   X,
 } from "lucide-react-native";
@@ -19,8 +17,8 @@ import {
   FlatList,
   Linking,
   Platform,
+  Pressable,
   RefreshControl,
-  ScrollView,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -28,13 +26,11 @@ import { markdownToPlainText } from "../features/markdown/markdown";
 import { spacing } from "../theme/colors";
 import { useNavigationContentInset } from "../hooks/useNavigationContentInset";
 import { AddRecipeModal } from "./recipeList/AddRecipeModal";
-import { CategoryChip } from "./recipeList/CategoryChip";
 import { CategoryEditorModal } from "./recipeList/CategoryEditorModal";
 import { CategoryPickerModal } from "./recipeList/CategoryPickerModal";
 import { RecipeActionsModal } from "./recipeList/RecipeActionsModal";
 import {
   getPrintLabels,
-  getRecipeAlphabetLetter,
   getRecipeSearchScore,
   getRecipeSearchText,
   isUserDismissedShareOrPrint,
@@ -44,7 +40,6 @@ import {
 import { styles } from "./recipeList/recipeListStyles";
 
 import { useTranslation } from "react-i18next";
-import { ActionMenu } from "../components/ActionMenu";
 import { AppText } from "../components/AppText";
 import { ConnectionStatus } from "../components/ConnectionStatus";
 import { EmptyState } from "../components/EmptyState";
@@ -53,7 +48,6 @@ import { IconButton } from "../components/IconButton";
 import { useLongActionToast } from "../components/LongActionToast";
 import { CommunityWeekStrip } from "../components/CommunityWeekStrip";
 import { useBottomSearch } from "../features/search/BottomSearch";
-import { RecipesCommunitySwitch } from "../components/RecipesCommunitySwitch";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { RecipeCard } from "../components/RecipeCard";
@@ -198,29 +192,6 @@ export function RecipeListScreen({ navigation }: Props) {
     return [...result, ...options];
   }, [customCategories, recipes, t]);
 
-  const visibleCategoryOptions = useMemo(() => {
-    const allCategories = categoryOptions.find((c) => c.id === null);
-    const uncategorized = categoryOptions.find((c) => c.id === "");
-    const favorites = categoryOptions.filter(
-      (c) => c.id !== null && c.id !== "" && favoriteCategories.includes(c.id),
-    );
-    const selected = categoryOptions.find((item) => item.id === category);
-
-    const nextOptions: CategoryOption[] = [];
-    if (allCategories) nextOptions.push(allCategories);
-    if (uncategorized) nextOptions.push(uncategorized);
-    favorites.forEach((f) => {
-      if (!nextOptions.some((item) => item.id === f.id)) {
-        nextOptions.push(f);
-      }
-    });
-    if (selected && !nextOptions.some((item) => item.id === selected.id)) {
-      nextOptions.push(selected);
-    }
-
-    return nextOptions;
-  }, [category, categoryOptions, favoriteCategories]);
-
   const filteredRecipes = useMemo(() => {
     const normalizedQuery = normalizeSearchText(query);
     const matchingRecipes = recipes.filter((recipe) => {
@@ -256,33 +227,6 @@ export function RecipeListScreen({ navigation }: Props) {
       );
     });
   }, [category, query, recipes, kitchen.data]);
-
-  const alphabet = useMemo(() => {
-    const letters = new Set<string>();
-    for (const r of filteredRecipes) {
-      if (r.name) {
-        letters.add(getRecipeAlphabetLetter(r.name));
-      }
-    }
-    return Array.from(letters).sort();
-  }, [filteredRecipes]);
-
-  const scrollToLetter = useCallback(
-    (letter: string) => {
-      const index = filteredRecipes.findIndex((r) => {
-        if (!r.name) return false;
-        return getRecipeAlphabetLetter(r.name) === letter;
-      });
-      if (index !== -1) {
-        recipeListRef.current?.scrollToIndex({
-          index: Math.floor(index / columns),
-          animated: true,
-          viewPosition: 0,
-        });
-      }
-    },
-    [filteredRecipes, columns],
-  );
 
   const connected = Boolean(credentials || isLocalMode);
   const imageClient = credentials ? getClient() : null;
@@ -505,40 +449,28 @@ export function RecipeListScreen({ navigation }: Props) {
             >
               {t("recipes.title")}
             </AppText>
-            <ConnectionStatus
-              connected={connected}
-              detail={statusDetail}
-              label={statusLabel}
-              loading={loading || syncing}
-              neutral={isLocalMode}
-            />
+            {isLocalMode ? (
+              <ConnectionStatus connected={connected} detail={statusDetail} label={statusLabel} loading={loading || syncing} neutral />
+            ) : (
+              // Tapping the status syncs now (pull to refresh does too): no extra button in the header.
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint={t("common.sync")}
+                disabled={!credentials || syncing}
+                onPress={() => void sync()}
+                hitSlop={8}
+              >
+                <ConnectionStatus connected={connected} detail={statusDetail} label={statusLabel} loading={loading || syncing} />
+              </Pressable>
+            )}
           </View>
           <View style={[styles.actions, { alignSelf: "flex-end" }]}>
-            {!isLocalMode ? (
-              <IconButton
-                icon={RefreshCw}
-                label={t("common.sync")}
-                onPress={() => void sync()}
-                spinning={syncing}
-                disabled={!credentials}
-                style={styles.headerIcon}
-              />
-            ) : null}
-            {searchAtBottom ? (
-              <IconButton
-                icon={ListFilter}
-                label={categoryPickerLabel}
-                onPress={() => setShowCategoryPicker(true)}
-                style={styles.headerIcon}
-              />
-            ) : null}
-            {searchAtBottom && filteredRecipes.length > 30 ? (
-              <ActionMenu
-                icon={ArrowDownAZ}
-                label={t("ui.jumpTo")}
-                actions={alphabet.map((letter) => ({ id: letter, label: letter, onPress: () => scrollToLetter(letter) }))}
-              />
-            ) : null}
+            <IconButton
+              icon={ListFilter}
+              label={categoryPickerLabel}
+              onPress={() => setShowCategoryPicker(true)}
+              style={styles.headerIcon}
+            />
             <IconButton
               icon={Plus}
               label={t("common.add")}
@@ -555,36 +487,26 @@ export function RecipeListScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <RecipesCommunitySwitch value="mine" />
         {(!!kitchen.data.excludedWords || !!kitchen.data.dietaryPreference) && <PrimaryButton label={t("kitchen.profileActive")} variant="ghost" onPress={() => navigation.navigate("Kitchen", { section: "profiles" })} />}
-        {searchAtBottom ? null : <View style={styles.searchRow}>
-          <SearchField
-            onChangeText={setQuery}
-            placeholder={t("common.search")}
-            value={query}
-            style={styles.searchField}
-          />
-          <View style={styles.organizerActions}>
-            <IconButton
-              icon={ListFilter}
-              label={categoryPickerLabel}
-              onPress={() => setShowCategoryPicker(true)}
-              style={styles.headerIcon}
-            />
-
-            {filteredRecipes.length > 30 ? (
-              <ActionMenu
-                icon={ArrowDownAZ}
-                label={t("ui.jumpTo")}
-                actions={alphabet.map((letter) => ({
-                  id: letter,
-                  label: letter,
-                  onPress: () => scrollToLetter(letter),
-                }))}
-              />
-            ) : null}
+        {searchAtBottom ? null : (
+          <View style={styles.searchRow}>
+            <SearchField onChangeText={setQuery} placeholder={t("common.search")} value={query} style={styles.searchField} />
           </View>
-        </View>}
+        )}
+        {category !== null ? (
+          // The chosen category, easy to clear; every category is in the filter sheet.
+          <View style={styles.activeFilterRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${categoryPickerLabel}, ${t("home.clearFilter")}`}
+              onPress={() => setCategory(null)}
+              style={({ pressed }) => [styles.activeFilter, { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 }]}
+            >
+              <AppText variant="label" style={{ color: colors.textInverted }} numberOfLines={1}>{categoryPickerLabel}</AppText>
+              <X color={colors.textInverted} size={16} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        ) : null}
 
         <CategoryEditorModal
           editingCategory={editingCategory}
@@ -598,26 +520,6 @@ export function RecipeListScreen({ navigation }: Props) {
           }
           visible={showCategoryCreator}
         />
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={[
-            styles.categoryScroller,
-            { height: Math.max(44, 22 * fontScale + 12) },
-          ]}
-          contentContainerStyle={styles.categoryList}
-        >
-          {visibleCategoryOptions.map((item) => (
-            <CategoryChip
-              key={item.id ?? "all"}
-              count={item.count}
-              label={item.label}
-              selected={category === item.id}
-              onPress={() => setCategory(item.id)}
-            />
-          ))}
-        </ScrollView>
 
         {updateInfo && !dismissedUpdate ? (
           <GlassPanel style={styles.updateBanner}>

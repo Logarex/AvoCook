@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { addWine, removeBottles, type CellarData } from "../features/cellar/cellar";
 import { applyCellarSync, bottlesFromPantry, isCellarPantryBase, syncCellarWithPantry } from "../features/pantry/cellarPantrySync";
 import { PantryError, type PantryInventoryItem } from "../features/pantry/pantryClient";
-import { parseSavedInventory } from "../features/pantry/usePantryInventory";
+import { findCellarInventory, parseSavedInventory, setCellarInPantry } from "../features/pantry/usePantryInventory";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { PantryClient } from "../features/pantry/pantryClient";
 
 vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: () => ({ remove: () => undefined }) } }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: vi.fn(), setItem: vi.fn(), removeItem: vi.fn() } }));
@@ -141,5 +143,48 @@ describe("cellar in Nextcloud Pantry", () => {
     expect(saved?.cellarBase?.w.itemId).toBe(9);
     expect(parseSavedInventory(JSON.stringify({ config: { ...config, cellar: { id: "bad" } }, base: null, out: [] }))).toBeNull();
     expect(parseSavedInventory(JSON.stringify({ config, base: null, out: [] }))?.config.cellar).toBeUndefined();
+  });
+});
+
+describe("sharing the cellar after Pantry was set up", () => {
+  const saved = {
+    config: {
+      house: { id: 7, name: "Home" },
+      locations: { fridge: { id: 1, name: "Fridge", canEdit: true }, cupboard: { id: 2, name: "Cupboard", canEdit: true }, freezer: { id: 3, name: "Freezer", canEdit: true } },
+    },
+    base: null,
+    out: [],
+    lastSync: null,
+  };
+
+  it("recognises an inventory named like a cellar in every language", () => {
+    expect(findCellarInventory([{ name: "Courses" }, { name: "Cave à vin" }])?.name).toBe("Cave à vin");
+    expect(findCellarInventory([{ name: "Weinkeller" }, { name: "Keller" }])?.name).toBe("Keller");
+    expect(findCellarInventory([{ name: "Cantina" }])?.name).toBe("Cantina");
+    expect(findCellarInventory([{ name: "Fridge" }, { name: "Cavern of snacks" }])).toBeUndefined();
+  });
+
+  it("reuses the household's cellar inventory instead of creating another", async () => {
+    vi.mocked(AsyncStorage.getItem).mockResolvedValue(JSON.stringify(saved));
+    const inventories = vi.spyOn(PantryClient.prototype, "inventories").mockResolvedValue([{ id: 9, name: "Cave", canEdit: true }] as never);
+    const create = vi.spyOn(PantryClient.prototype, "createInventory");
+    await setCellarInPantry("acct", { serverUrl: "https://cloud.test", username: "u", appPassword: "p" } as never, true, "Cave");
+    expect(inventories).toHaveBeenCalledWith(7);
+    expect(create).not.toHaveBeenCalled();
+    const written = JSON.parse(String(vi.mocked(AsyncStorage.setItem).mock.calls.at(-1)?.[1]));
+    expect(written.config.cellar).toEqual({ id: 9, name: "Cave", canEdit: true });
+  });
+
+  it("creates the cellar inventory when the household has none, and can stop sharing it", async () => {
+    vi.mocked(AsyncStorage.getItem).mockResolvedValue(JSON.stringify(saved));
+    vi.spyOn(PantryClient.prototype, "inventories").mockResolvedValue([{ id: 1, name: "Fridge" }] as never);
+    const create = vi.spyOn(PantryClient.prototype, "createInventory").mockResolvedValue({ id: 12, name: "Cave", canEdit: true } as never);
+    await setCellarInPantry("acct", { serverUrl: "https://cloud.test", username: "u", appPassword: "p" } as never, true, "Cave");
+    expect(create).toHaveBeenCalledWith(7, "Cave");
+    vi.mocked(AsyncStorage.getItem).mockResolvedValue(String(vi.mocked(AsyncStorage.setItem).mock.calls.at(-1)?.[1]));
+    await setCellarInPantry("acct", {} as never, false, "Cave");
+    const written = JSON.parse(String(vi.mocked(AsyncStorage.setItem).mock.calls.at(-1)?.[1]));
+    expect(written.config.cellar).toBeUndefined();
+    expect(written.cellarBase).toBeNull();
   });
 });

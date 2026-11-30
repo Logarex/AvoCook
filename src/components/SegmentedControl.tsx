@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({
   return (
     <Container
       accessibilityRole={buttons ? undefined : "tablist"}
-      style={buttons ? styles.buttons : [styles.rail, { borderColor: colors.border, shadowColor: colors.shadow }]}
+      style={buttons ? styles.buttons : [styles.rail, { borderColor: colors.border, shadowColor: colors.shadow }, isDark && { backgroundColor: colors.backgroundElevated }]}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({
               buttons && { flex: options.length > 3 ? undefined : 1, flexBasis: options.length > 3 ? "47%" : undefined, flexGrow: 1, minWidth: 0, borderRadius: 14, borderWidth: 1, borderColor: selected ? colors.primary : colors.border },
               buttons
                 ? { backgroundColor: selected ? colors.primary : colors.backgroundElevated }
-                : selected && [styles.selected, { backgroundColor: isDark ? colors.surfaceGlassStrong : colors.backgroundElevated, shadowColor: colors.shadow }],
+                : selected && [styles.selected, { backgroundColor: isDark ? colors.chip : colors.backgroundElevated, shadowColor: colors.shadow }, isDark && { borderWidth: 1, borderColor: colors.primary }],
               { opacity: pressed ? 0.7 : 1 },
             ]}
           >
@@ -64,7 +64,7 @@ export function SegmentedControl<T extends string>({
               variant="label"
               style={[
                 styles.optionLabel,
-                { color: buttons && selected ? colors.textInverted : colors.text, fontWeight: selected ? "700" : "500" },
+                { color: buttons && selected ? colors.textInverted : isDark && selected ? colors.primaryStrong : colors.text, fontWeight: selected ? "700" : "500" },
               ]}
             >
               {option.label}

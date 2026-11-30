@@ -22,7 +22,7 @@ const RULES: [RecipeArt, RegExp][] = [
   ["pasta", /pasta|pates|spaghet|tagliatel|penne|fusill|lasagn|nouille|noodle|nudel|macaron[ie]|gnocchi|ravioli|linguin|carbonara|bolognese/],
   ["rice", /risotto|riz\b|rice|reis|arroz|\briso\b|paella|curry|biryani|pilaf|sushi|dal\b|dahl/],
   ["fish", /saumon|salmon|lachs|salmone|laks|poisson|fish|fisch|pescado|pesce|cabillaud|\bcod\b|thon|tuna|crevette|shrimp|prawn|gamba|moule|mussel|bar\b|dorade|truite|trout|sardine|maquereau/],
-  ["gratin", /gratin|tarte|quiche|pizza|tart\b|flan\b|clafoutis|crumble|parmentier|moussaka|focaccia|galette|tortilla/],
+  ["gratin", /ratatouille|tian\b|legumes? (rotis|au four)|chou-?fleur|cauliflower|aubergine|eggplant|gratin|tarte|quiche|pizza|tart\b|flan\b|clafoutis|crumble|parmentier|moussaka|focaccia|galette|tortilla/],
   ["bread", /banana bread|pain|bread|brot|brioche|baguette|\bpan\b|pane\b|brod|loaf|scone|muffin|bagel/],
   ["dessert", /dessert|gateau|cake|kuchen|tarta|torta|kage|fondant|chocolat|chocolate|schoko|brownie|cookie|biscuit|mousse|tiramisu|creme brulee|panna cotta|cheesecake|glace|ice cream|sorbet|madeleine|financier|macaron\b|sucre/],
   ["meat", /poulet|chicken|huhn|pollo|kylling|boeuf|beef|rind|carne|manzo|steak|porc|pork|schwein|cerdo|maiale|agneau|lamb|lamm|cordero|agnello|veau|veal|canard|duck|dinde|turkey|saucisse|sausage|burger|boulette|meatball|roti|roast|chili/],

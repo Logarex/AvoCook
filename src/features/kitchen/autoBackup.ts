@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Directory, File, Paths } from "expo-file-system";
 
 export const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
-export const AUTO_BACKUP_VERSIONS = 7;
+/** Each version holds the photos stored on the phone: three keep a safety net without filling the storage. */
+export const AUTO_BACKUP_VERSIONS = 3;
 const PREFIX = "avocook-auto-";
 const ENABLED_KEY = "autoBackup.enabled.v1";
 const statusKey = (account: string) => `autoBackup.status.v1:${encodeURIComponent(account)}`;

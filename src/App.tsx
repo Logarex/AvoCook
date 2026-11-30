@@ -46,6 +46,7 @@ import { CellarScreen } from "./screens/cellar/CellarScreen";
 import { WineDetailScreen } from "./screens/cellar/WineDetailScreen";
 import { WineEditorScreen } from "./screens/cellar/WineEditorScreen";
 import { CellarImportScreen } from "./screens/cellar/CellarImportScreen";
+import { CellarHistoryScreen } from "./screens/cellar/CellarHistoryScreen";
 import { SommelierScreen } from "./screens/cellar/SommelierScreen";
 import { KitchenProvider } from "./features/kitchen/KitchenProvider";
 import { KitchenScreen } from "./screens/KitchenScreen";
@@ -214,6 +215,7 @@ function RootNavigator() {
             <Stack.Screen name="WineDetail" component={WineDetailScreen} />
             <Stack.Screen name="WineEditor" component={WineEditorScreen} />
             <Stack.Screen name="CellarImport" component={CellarImportScreen} />
+            <Stack.Screen name="CellarHistory" component={CellarHistoryScreen} />
             <Stack.Screen name="Sommelier" component={SommelierScreen} />
 
             <Stack.Screen name="Privacy" component={PrivacyScreen} />

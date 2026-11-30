@@ -5,7 +5,9 @@ import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import {
   Camera,
+  ChevronRight,
   FileSpreadsheet,
+  History,
   FileText,
   Pencil,
   Printer,
@@ -16,7 +18,7 @@ import {
 } from "lucide-react-native";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { ActionMenu } from "../../components/ActionMenu";
 import { AppSheet } from "../../components/AppSheet";
 import { AppText } from "../../components/AppText";
@@ -36,6 +38,7 @@ import { radius, spacing } from "../../theme/colors";
 import { useAppTheme } from "../../theme/ThemeProvider";
 import { STAGE_BAR, WineBottle, WineRow } from "./cellarUi";
 import { useBottomSearch } from "../../features/search/BottomSearch";
+import { useInventoryFocus } from "../../features/pantry/usePantryInventory";
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -103,6 +106,8 @@ export function CellarView() {
   const cellar = useCellar();
   const money = useMoney();
   const [query, setQuery] = useState("");
+  // Keeps the bottles shared through Pantry fresh while the cellar is on screen.
+  useInventoryFocus(true);
   const searchAtBottom = useBottomSearch({ placeholder: t("cellar.search"), value: query, onChangeText: setQuery });
   const [color, setColor] = useState<WineColor | "all">("all");
   const [adding, setAdding] = useState(false);
@@ -118,7 +123,9 @@ export function CellarView() {
   const inCellar = filtered.filter((wine) => wine.quantity > 0);
   const finished = filtered.filter((wine) => wine.quantity === 0);
   const groups = STAGE_ORDER.map((stage) => ({ stage, wines: inCellar.filter((wine) => wineStage(wine) === stage) })).filter((group) => group.wines.length);
-  const moves = wineMoves({ wines: cellar.wines, moves: cellar.moves }, undefined, 5);
+  const moves = wineMoves({ wines: cellar.wines, moves: cellar.moves }, undefined, 1);
+  const lastMove = moves[0];
+  const lastWine = lastMove ? cellar.wines.find((wine) => wine.id === lastMove.wineId) : undefined;
   const presentColors = WINE_COLORS.filter((value) => cellar.wines.some((wine) => wine.color === value));
 
   const fail = () => Alert.alert(t("common.error"), t("cellar.actionError"));
@@ -287,40 +294,28 @@ export function CellarView() {
       ) : null}
 
       {moves.length ? (
-        <View style={styles.section}>
-          <AppText variant="subtitle">{t("cellar.book")}</AppText>
-          <GlassPanel style={styles.moves}>
-            {moves.map((move) => {
-              const wine = cellar.wines.find((row) => row.id === move.wineId);
-              return (
-                <View key={move.id} style={styles.move}>
-                  <View style={[styles.delta, { backgroundColor: move.delta > 0 ? "#DCEFE3" : "#F3E2E6" }]}>
-                    <AppText variant="caption" style={{ color: move.delta > 0 ? "#1E6B3F" : "#7A2335", fontWeight: "700" }}>
-                      {move.delta > 0 ? `+${move.delta}` : move.delta}
-                    </AppText>
-                  </View>
-                  <AppText style={styles.grow} numberOfLines={1}>{wine ? wineTitle(wine) : "—"}</AppText>
-                  <AppText muted variant="caption">{t(`cellar.reason_${move.reason}`)}</AppText>
-                </View>
-              );
-            })}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate("CellarHistory")}
+          style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+        >
+          <GlassPanel style={styles.historyLink}>
+            <View style={[styles.historyIcon, { backgroundColor: colors.chip }]}>
+              <History size={20} color={colors.primaryStrong} />
+            </View>
+            <View style={styles.grow}>
+              <AppText variant="label">{t("cellar.historyTitle")}</AppText>
+              {lastMove ? (
+                <AppText muted variant="caption" numberOfLines={1}>
+                  {t("cellar.historyLast", { delta: lastMove.delta > 0 ? `+${lastMove.delta}` : `−${-lastMove.delta}`, name: lastWine ? wineTitle(lastWine) : "" })}
+                </AppText>
+              ) : null}
+            </View>
+            <ChevronRight size={18} color={colors.textMuted} />
           </GlassPanel>
-        </View>
+        </Pressable>
       ) : null}
 
-      <GlassPanel style={styles.reminders}>
-        <View style={styles.grow}>
-          <AppText variant="label">{t("cellar.reminders")}</AppText>
-          <AppText muted variant="caption">{t("cellar.remindersHelp")}</AppText>
-        </View>
-        <Switch
-          accessibilityLabel={t("cellar.reminders")}
-          value={cellar.remindersEnabled}
-          onValueChange={(value) => void cellar.setRemindersEnabled(value).catch(fail)}
-          thumbColor={Platform.OS === "android" ? (cellar.remindersEnabled ? colors.primary : colors.textMuted) : undefined}
-          trackColor={{ false: colors.border, true: Platform.OS === "android" ? colors.chip : colors.primary }}
-        />
-      </GlassPanel>
       <AppText muted variant="caption">{t("cellar.dataNote")}</AppText>
 
       <AddWineSheet visible={adding} onClose={() => setAdding(false)} />
@@ -349,9 +344,8 @@ const styles = StyleSheet.create({
   chips: { gap: spacing.xs },
   chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: "center", borderWidth: StyleSheet.hairlineWidth },
   list: { padding: 0, overflow: "hidden" },
-  moves: { gap: spacing.sm, padding: spacing.md },
-  move: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  delta: { minWidth: 36, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  historyLink: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.md },
+  historyIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   reminders: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md },
   sheetList: { gap: spacing.sm },
   sheetOption: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, minHeight: 64 },

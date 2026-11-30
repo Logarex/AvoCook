@@ -1,6 +1,6 @@
 import { Check, Cloud, Plus, RefreshCw, Smartphone } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AppSheet } from "../components/AppSheet";
 import { AppText } from "../components/AppText";
@@ -26,13 +26,14 @@ type Choice = number | "new";
 const icons: Partial<Record<InventoryLocation, string>> = { fridge: "basket", cupboard: "package" };
 
 
-type Props = { visible: boolean; onClose: () => void; remindersBusy: boolean; onToggleReminders: () => void };
+/** Reminders live in Settings › Stores and cellar, next to this sheet. */
+type Props = { visible: boolean; onClose: () => void };
 
 export function InventorySyncSheet({ visible, ...props }: Props) {
   return visible ? <SyncSheet {...props} /> : null;
 }
 
-function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "visible">) {
+function SyncSheet({ onClose }: Omit<Props, "visible">) {
   const { t, i18n } = useTranslation();
   const { colors } = useAppTheme();
   const { credentials, isLocalMode } = useAuth();
@@ -251,14 +252,6 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
           <DisclosureSection title={t("inventorySync.howTitle")}>
             <AppText muted variant="caption">{t("inventorySync.howBody")}</AppText>
           </DisclosureSection>
-          <View style={[styles.card, styles.switchRow, { borderColor: colors.border, backgroundColor: colors.backgroundElevated }]}>
-            <View style={styles.flex}>
-              <AppText variant="label">{t("kitchen.stockReminders")}</AppText>
-              <AppText muted variant="caption">{t("kitchen.reminderSchedule")}</AppText>
-            </View>
-            <Switch accessibilityLabel={t("kitchen.stockReminders")} value={Boolean(kitchen.data.remindersEnabled)} disabled={busy || remindersBusy || !kitchen.ready}
-              onValueChange={onToggleReminders} trackColor={{ true: colors.primary }} />
-          </View>
         </View>
       ) : (
         <View style={styles.stack}>

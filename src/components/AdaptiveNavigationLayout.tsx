@@ -1,11 +1,10 @@
 import React from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions , Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ContentViewportContext } from "../hooks/contentViewport";
 import { getNavigationLayout } from "../utils/adaptiveLayout";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { BottomNavigation, type BottomNavigationTab } from "./BottomNavigation";
-import { Platform } from "react-native";
 import { BottomSearchProvider } from "../features/search/BottomSearch";
 
 export function AdaptiveNavigationLayout({ children, current, onNavigate }: {

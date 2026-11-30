@@ -81,6 +81,8 @@ export const styles = StyleSheet.create({
     height: 40,
     width: 40,
   },
+  activeFilterRow: { flexDirection: "row", paddingHorizontal: spacing.md },
+  activeFilter: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 18, maxWidth: "100%" },
   listContent: {
     gap: spacing.xs,
     paddingBottom: spacing.sm,

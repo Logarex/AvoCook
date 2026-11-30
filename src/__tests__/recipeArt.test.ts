@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { recipeArt, RECIPE_ART_BACKGROUND } from "../features/recipes/recipeArt";
+import { pickWeekRecipes } from "../components/CommunityWeekStrip";
+import type { CommunityRecipe } from "../features/community/communityClient";
+
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassSurface", () => ({ GlassSurface: "Glass" }));
 vi.mock("expo-image", () => ({ Image: "Image" }));
@@ -10,10 +14,6 @@ vi.mock("../features/community/communityClient", () => ({ isRemoteUrl: () => fal
 vi.mock("../theme/ThemeProvider", () => ({ useAppTheme: () => ({ colors: {}, isDark: false }) }));
 vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable", ScrollView: "Scroll", StyleSheet: { create: (value: unknown) => value, hairlineWidth: 1 } }));
 vi.mock("react-native-svg", () => ({ default: "Svg", Circle: "Circle", Ellipse: "Ellipse", G: "G", Path: "Path", Rect: "Rect" }));
-
-import { recipeArt, RECIPE_ART_BACKGROUND } from "../features/recipes/recipeArt";
-import { pickWeekRecipes } from "../components/CommunityWeekStrip";
-import type { CommunityRecipe } from "../features/community/communityClient";
 
 describe("recipe illustrations", () => {
   it.each([

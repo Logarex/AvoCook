@@ -294,6 +294,32 @@ describe("sommelier", () => {
     expect(parseSommelierAnswer("Just open the Chablis.", references)).toEqual({ answer: "Just open the Chablis.", wines: [] });
     expect(() => parseSommelierAnswer('{"wines":[]}', references)).toThrow();
   });
+
+  it("keeps the conversation and puts the wine being discussed first", () => {
+    const many = [...Array.from({ length: 5 }, (_, index) => wine({ id: `x${index}`, name: `Wine ${index}`, quantity: 1 })), ...wines];
+    const { prompt, references } = buildSommelierPrompt({
+      question: "Et si je veux un rouge ?",
+      wines: many,
+      focusWineId: "a",
+      history: [
+        { question: "Q1", answer: "A1" },
+        { question: "Q2", answer: "A2" },
+        { question: "Q3", answer: "A3" },
+        { question: "Q4", answer: "A4" },
+        { question: "Q5", answer: "A5" },
+      ],
+      options: DEFAULT_SOMMELIER_CONTEXT,
+      locale: "fr",
+      currentYear: 2026,
+    });
+    expect(references.get("w1")?.id).toBe("a");
+    expect(prompt).toContain("Wine being discussed: w1");
+    // Only the last four exchanges travel with the question.
+    expect(prompt).not.toContain("Q1");
+    expect(prompt).toContain("Person: Q5\nSommelier: A5");
+    expect(prompt).toContain("serving temperature");
+    expect(prompt).toContain("never as a measured fact about this bottle");
+  });
 });
 
 describe("reminders and stickers", () => {

@@ -161,7 +161,7 @@ export function WineDetailScreen({ navigation, route }: Props) {
         </View>
       ) : null}
       <PrimaryButton label={t("cellar.askAboutWine")} icon={Sparkles} variant="ghost"
-        onPress={() => navigation.navigate("Sommelier", { question: t("cellar.askAboutWineQuestion", { name: wineTitle(wine) }) })} />
+        onPress={() => navigation.navigate("Sommelier", { wineId: wine.id })} />
 
       {wine.tastings?.length ? (
         <View style={styles.section}>

@@ -6,6 +6,7 @@ export type SettingsSection =
   | "appearance"
   | "account"
   | "shopping"
+  | "stores"
   | "backup"
   | "advanced"
   | "assistant"
@@ -94,8 +95,9 @@ export type RootStackParamList = {
       }
     | undefined;
   WineDetail: { id: string };
+  CellarHistory: undefined;
   WineEditor: { id?: string; draft?: WineDraft } | undefined;
   CellarImport: { mode: CellarImportMode };
-  Sommelier: { recipeId?: string; mealTitle?: string; question?: string } | undefined;
+  Sommelier: { recipeId?: string; mealTitle?: string; question?: string; wineId?: string } | undefined;
   Privacy: undefined;
 };

@@ -18,6 +18,7 @@ import {
   LogOut,
   Mail,
   RefreshCw,
+  Refrigerator,
   Save,
   ShoppingCart,
   Sparkles,
@@ -57,6 +58,8 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { SegmentedControl } from "../components/SegmentedControl";
 import { SettingsRow } from "../components/SettingsRow";
 import { ShoppingModeButton } from "../components/ShoppingModeButton";
+import { StoresSettings } from "./settings/StoresSettings";
+import { SommelierSettings } from "./settings/SommelierSettings";
 import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/AuthProvider";
 import {
@@ -535,6 +538,8 @@ export function SettingsScreen({ navigation, route }: Props) {
         ? t("ui.account")
         : section === "shopping"
           ? t("ui.shopping")
+          : section === "stores"
+            ? t("storesSettings.title")
           : section === "backup"
             ? t("ui.backup")
             : section === "advanced"
@@ -589,6 +594,12 @@ export function SettingsScreen({ navigation, route }: Props) {
               title={t("ui.shopping")}
               value={t("ui.shoppingSummary")}
               onPress={() => openSection("shopping")}
+            />
+            <SettingsRow
+              icon={Refrigerator}
+              title={t("storesSettings.title")}
+              value={t("storesSettings.summary")}
+              onPress={() => openSection("stores")}
             />
             <SettingsRow
               icon={Sparkles}
@@ -1055,6 +1066,7 @@ export function SettingsScreen({ navigation, route }: Props) {
           </GlassPanel>
         </>
       ) : null}
+      {section === "stores" ? <StoresSettings /> : null}
       {section === "backup" ? (
         <>
           <GlassPanel style={styles.section}>
@@ -1311,6 +1323,7 @@ export function SettingsScreen({ navigation, route }: Props) {
           </GlassPanel>
         </>
       ) : null}
+      {section === "assistant" ? <SommelierSettings /> : null}
       {section === "maintenance" ? (
         <>
           <GlassPanel style={styles.section}>

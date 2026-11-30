@@ -30,7 +30,7 @@ export function pickWeekRecipes(recipes: CommunityRecipe[], now = Date.now(), li
   return (recent.length >= 3 ? recent : recipes).slice(0, limit);
 }
 
-/** "From the community this week": a light strip of the newest shared recipes. Hidden when offline or empty. */
+/** "From the community this week": the newest shared recipes, and the way into Community from Recipes. */
 export function CommunityWeekStrip() {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -60,7 +60,6 @@ export function CommunityWeekStrip() {
   }, []);
 
   const shown = pickWeekRecipes(withoutBlockedAuthors(recipes, blocked));
-  if (!shown.length) return null;
 
   return (
     <View style={styles.wrap}>
@@ -70,7 +69,7 @@ export function CommunityWeekStrip() {
           <AppText variant="label" style={{ color: colors.primaryStrong }}>{t("home.seeAll")}</AppText>
         </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      {shown.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {shown.map((recipe) => {
           const title = markdownToPlainText(recipe.title);
           const time = humanDuration(recipe.cookTime) ?? humanDuration(recipe.prepTime);
@@ -99,7 +98,7 @@ export function CommunityWeekStrip() {
             </Pressable>
           );
         })}
-      </ScrollView>
+      </ScrollView> : null}
     </View>
   );
 }

@@ -41,7 +41,6 @@ import { EmptyState } from "../components/EmptyState";
 import { IconButton } from "../components/IconButton";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { Screen } from "../components/Screen";
-import { ShoppingModeButton } from "../components/ShoppingModeButton";
 import { TextField } from "../components/TextField";
 import { selectionFeedback } from "../features/accessibility/haptics";
 import { PantryError, type PantryItem } from "../features/pantry/pantryClient";
@@ -357,38 +356,34 @@ export function ShoppingListScreen({ navigation }: Props) {
               </AppText>
 
             </View>
-            <View style={styles.modeControl}>
-              <ShoppingModeButton
-                compact
-                disabled={mutating}
-                onPress={() => setShowModes(true)}
+            {/* Where the list lives, and whether it is in sync; a tap changes it (also in Settings › Shopping). */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("shoppingModes.choose")}
+              disabled={mutating}
+              hitSlop={8}
+              onPress={() => setShowModes(true)}
+              style={styles.modeControl}
+            >
+              <ConnectionStatus
+                neutral={mode.kind === "local" && !(sync.linked || sharedList.active)}
+                connected={
+                  mode.kind === "pantry"
+                    ? Boolean(pantry?.fresh)
+                    : sharedList.active
+                      ? !sharedList.error
+                      : mode.kind !== "local" || (Platform.OS === "ios" && sync.linked)
+                }
+                label={
+                  mode.kind === "pantry"
+                    ? `${t("shoppingModes.pantry")} · ${mode.selection.list.name} · ${t(pantry?.fresh ? "pantry.upToDate" : "pantry.cachedStatus")}`
+                    : sharedList.active || (Platform.OS === "ios" && sync.linked)
+                      ? `${t(`shoppingModes.${mode.kind}`)} · ${t("shoppingList.syncActiveInfo")}`
+                      : t(`shoppingModes.${mode.kind}`)
+                }
+                loading={sync.syncing || pantry?.busy}
               />
-              {mode.kind === "pantry" || sync.linked || sharedList.active ? (
-                <ConnectionStatus
-                  compact
-                  connected={
-                    mode.kind === "pantry"
-                      ? Boolean(pantry?.fresh)
-                      : sharedList.active
-                        ? !sharedList.error
-                        : Platform.OS === "ios" && sync.linked
-                  }
-                  label={
-                    mode.kind === "pantry"
-                      ? t(
-                          pantry?.fresh
-                            ? "pantry.upToDate"
-                            : "pantry.cachedStatus",
-                        )
-                      : sharedList.active ||
-                          (Platform.OS === "ios" && sync.linked)
-                        ? t("shoppingList.syncActiveInfo")
-                        : t("shoppingList.syncEnable")
-                  }
-                  loading={sync.syncing || pantry?.busy}
-                />
-              ) : null}
-            </View>
+            </Pressable>
           </View>
           <View style={styles.headerActions}>
             {mode.kind === "pantry" ? (

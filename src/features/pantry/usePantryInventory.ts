@@ -115,6 +115,42 @@ export async function disablePantryInventory(account: string, update: (change: (
   await update((data) => ({ ...data, stock: data.stock.map(({ pantry: _pantry, ...item }) => item) }));
 }
 
+/** An inventory whose name says it holds wine, in any of the app languages. */
+export function findCellarInventory<T extends { name: string }>(inventories: T[]): T | undefined {
+  return inventories.find((inventory) => /\b(cave|cellar|keller|bodega|cantina|kælder|vinkælder|wine|vin|vino|wein)\b/i.test(inventory.name));
+}
+
+/**
+ * Shares the cellar through the household's Pantry, or stops sharing it.
+ * Uses an inventory already named like a cellar, or creates one.
+ */
+export async function setCellarInPantry(
+  account: string,
+  credentials: ConstructorParameters<typeof PantryClient>[0],
+  enabled: boolean,
+  name: string,
+) {
+  const saved = await load(account);
+  if (!saved) throw new PantryError("invalid");
+  if (!enabled) {
+    const { cellar: _cellar, ...config } = saved.config;
+    await enablePantryInventory(account, config);
+    return;
+  }
+  const client = new PantryClient(credentials);
+  try {
+    const inventories = await client.inventories(saved.config.house.id);
+    const existing = findCellarInventory(inventories);
+    const inventory = existing ?? (await client.createInventory(saved.config.house.id, name));
+    await enablePantryInventory(account, {
+      ...saved.config,
+      cellar: { id: inventory.id, name: inventory.name, canEdit: inventory.canEdit !== false },
+    });
+  } finally {
+    client.dispose();
+  }
+}
+
 export function syncInventoryNow() {
   return requestSync?.() ?? Promise.resolve();
 }
@@ -157,6 +193,15 @@ type Store = {
   data: KitchenData;
   update: (change: (data: KitchenData) => KitchenData) => Promise<void>;
 };
+
+/**
+ * What a sync sends: the stock and, when the cellar is shared, each wine's
+ * name and count (so a renamed wine or a corrected count is sent too).
+ */
+function inventorySignature(data: KitchenData, cellar: boolean) {
+  const wines = cellar ? (data.wines ?? []).map((wine) => [wine.id, wine.name, wine.vintage ?? "", wine.quantity]) : [];
+  return JSON.stringify([data.stock, wines]);
+}
 
 /** Two-way sync between My kitchen's inventory and the chosen Nextcloud Pantry inventories. */
 export function usePantryInventorySync(store: Store) {
@@ -208,8 +253,7 @@ export function usePantryInventorySync(store: Store) {
           if (disposed || !now || now.config.house.id !== saved.config.house.id) return;
           await latest.current.update((current) => {
             const stock = applyInventorySync(sent, current.stock, result.stock);
-            syncedSignature = JSON.stringify(stock);
-            return syncedSignature === JSON.stringify(current.stock) ? current : { ...current, stock };
+            return JSON.stringify(stock) === JSON.stringify(current.stock) ? current : { ...current, stock };
           });
           // The cellar, when it has its own Pantry inventory.
           let cellarBase = now.cellarBase ?? null;
@@ -228,6 +272,7 @@ export function usePantryInventorySync(store: Store) {
             cellarBase = cellarResult.base;
             cellarRejected = cellarResult.rejected;
           }
+          syncedSignature = inventorySignature(latest.current.data, Boolean(now.config.cellar));
           const lastSync = new Date().toISOString();
           // Keep a configuration changed while the round ran.
           const latestSaved = await load(account);
@@ -273,7 +318,7 @@ export function usePantryInventorySync(store: Store) {
   }, [available, config, credentials, account]);
 
   // Local edits are sent shortly after they are made.
-  const signature = available && config ? JSON.stringify(data.stock) + (config.cellar ? JSON.stringify(data.wineMoves ?? []) : "") : "";
+  const signature = available && config ? inventorySignature(data, Boolean(config.cellar)) : "";
   const first = useRef(true);
   useEffect(() => {
     if (!signature) {
