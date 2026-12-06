@@ -656,3 +656,20 @@ describe("HTTP failure recovery", () => {
     expect(String(fetchMock.mock.lastCall?.[0])).toContain("/dav/files/real-user-id/");
   });
 });
+
+describe("versioned WebDAV JSON", () => {
+  afterEach(() => vi.restoreAllMocks());
+  it("returns the response ETag and sends exact version preconditions for updates and creates", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response('{"hello":"world"}', { headers: { ETag: '"version-1"' } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(null, { status: 201 }));
+    const client = new CookbookClient({ serverUrl: "https://cloud.example", username: "alice", userId: "alice", appPassword: "secret" });
+    const result = await client.getJsonWebDavVersioned("AvoCook/kitchen.json");
+    expect(result).toEqual({ data: { hello: "world" }, etag: '"version-1"' });
+    await client.putJsonWebDav("AvoCook/kitchen.json", {}, result.etag);
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("If-Match")).toBe('"version-1"');
+    await client.putJsonWebDav("AvoCook/new.json", {}, null);
+    expect(new Headers(fetchMock.mock.calls[2][1]?.headers).get("If-None-Match")).toBe("*");
+  });
+});

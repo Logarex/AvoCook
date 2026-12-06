@@ -2,6 +2,30 @@ import v6, { updateDa } from "./v6/da";
 
 export default {
   translation: {
+    feedback: {
+      title: "Giv feedback",
+      topic: "Emne",
+      design: "Design og navigation",
+      features: "Funktioner",
+      problem: "Et problem",
+      message: "Din feedback",
+      help: "Beskeden indeholder app- og systemversioner. Du kan læse den før afsendelse. GitHub-sager er offentlige.",
+      email: "Åbn e-mail",
+      github: "Åbn på GitHub",
+      failed: "Kunne ikke åbne",
+      failedHelp: "Prøv igen eller skriv til avocook@nephoos.com.",
+    },
+    recipeSync: {
+      pending: "Afventer synkronisering",
+      failed: "Synkronisering ikke fuldført",
+      failedHint: "Nogle data mangler at blive synkroniseret. Se diagnosen.",
+    },
+    diagnostics: {
+      privacy: "Udvidet privatliv",
+      help: "Op til 500 poster, kun for denne session. Adgangskoder og tokens er altid skjult. Denne tilstand skjuler også URL’er, e-mails og IP-adresser. Gennemgå før deling. E-mail og GitHub kopierer rapporten: indsæt den i beskeden. Deling giver mulighed for at vedhæfte filen.",
+      email: "E-mail",
+      issue: "GitHub-sag",
+    },
     ...v6,
     kitchen: {
       "quantityExample": "fx 500 g, 1 l, 6",
@@ -678,8 +702,8 @@ export default {
       localSubtitle: "Gratis lokal tilstand: Dine opskrifter forbliver kun på denne enhed.",
       values: "Gratis, open-source, ingen annoncer og ingen trackere.",
       badCredentials: "Forkert brugernavn eller app-adgangskode. Opret en dedikeret Nextcloud app-adgangskode.",
-      debugLogsTitle: "Logfiler & Fejlfinding",
-      shareLogs: "Forbindelseslogfiler & Fejlfinding",
+      debugLogsTitle: "Diagnose",
+      shareLogs: "Diagnose",
       copied: "Kopieret!",
       logCount: "{{count}} registrerede logposter",
       noLogsYet: "Ingen logfiler registreret endnu.",
@@ -1446,7 +1470,7 @@ export default {
     support: {
       emailLabel: "E-mail",
       emailFailedTitle: "Ingen e-mail-app fundet",
-      emailFailedBody: "Kunne ikke åbne en e-mail-app. Du kan skrive til mig på contact@nephoos.com.",
+      emailFailedBody: "Kunne ikke åbne en e-mail-app. Du kan skrive til mig på avocook@nephoos.com.",
       github: "Rapporter et problem på GitHub",
       website: "Hjemmeside",
       email: "Kontakt udvikleren via E-mail",

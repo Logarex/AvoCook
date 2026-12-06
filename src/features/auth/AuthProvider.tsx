@@ -40,9 +40,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     async function loadAuth() {
+      const localModePromise = reinstallStorage.getItem(LOCAL_MODE_KEY);
       const tryLoadCredentials = async (attempt: number): Promise<string | null> => {
         const stored = await SecureStore.getItemAsync(CREDENTIALS_KEY);
-        if (stored === null && attempt < 2) {
+        if (stored === null && attempt < 2 && (await localModePromise) !== "true") {
           await new Promise((resolve) => setTimeout(resolve, 350));
           return tryLoadCredentials(attempt + 1);
         }
@@ -52,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const [stored, localMode] = await Promise.all([
           tryLoadCredentials(0),
-          reinstallStorage.getItem(LOCAL_MODE_KEY)
+          localModePromise
         ]);
         if (stored) {
           const parsed = JSON.parse(stored) as NextcloudCredentials | null;

@@ -2,6 +2,30 @@ import v6, { updateEs } from "./v6/es";
 
 export default {
   translation: {
+    feedback: {
+      title: "Dar mi opinión",
+      topic: "Tema",
+      design: "Diseño y navegación",
+      features: "Funciones",
+      problem: "Un problema",
+      message: "Tu opinión",
+      help: "El mensaje incluye las versiones de la app y del sistema. Puedes revisarlo antes de enviarlo. Las incidencias de GitHub son públicas.",
+      email: "Abrir correo",
+      github: "Abrir en GitHub",
+      failed: "No se pudo abrir",
+      failedHelp: "Inténtalo de nuevo o escribe a avocook@nephoos.com.",
+    },
+    recipeSync: {
+      pending: "Pendiente de sincronizar",
+      failed: "Sincronización incompleta",
+      failedHint: "Quedan datos por sincronizar. Ver diagnóstico.",
+    },
+    diagnostics: {
+      privacy: "Privacidad reforzada",
+      help: "Hasta 500 entradas, solo para esta sesión. Las contraseñas y los tokens siempre se ocultan. Este modo también oculta URL, correos e IP. Revisa antes de compartir. Correo y GitHub copian el informe: pégalo en el mensaje. Compartir permite adjuntar el archivo.",
+      email: "Correo",
+      issue: "Incidencia GitHub",
+    },
     ...v6,
     kitchen: {
       "quantityExample": "p. ej. 500 g, 1 l, 6",
@@ -686,8 +710,8 @@ export default {
       values: "Gratis, código abierto, sin anuncios ni rastreadores.",
       badCredentials:
         "Usuario o contraseña de aplicación incorrectos. Crea una contraseña de app dedicada en Nextcloud.",
-      debugLogsTitle: "Registros y Depuración",
-      shareLogs: "Registros de Conexión y Depuración",
+      debugLogsTitle: "Diagnóstico",
+      shareLogs: "Diagnóstico",
       copied: "¡Copiado!",
       logCount: "{{count}} entradas registradas",
       noLogsYet: "Aún no hay registros.",
@@ -1517,7 +1541,7 @@ export default {
     support: {
       emailLabel: "Correo",
       emailFailedTitle: "No se encontró aplicación de correo electrónico",
-      emailFailedBody: "No se pudo abrir una app de correo. Puedes escribirme a contact@nephoos.com.",
+      emailFailedBody: "No se pudo abrir una app de correo. Puedes escribirme a avocook@nephoos.com.",
 
       github: "Reportar un problema en GitHub",
       website: "Sitio Web",

@@ -82,3 +82,30 @@ export function getRecipeAlphabetLetter(name: string): string {
   const letter = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return letter >= "A" && letter <= "Z" ? letter : "#";
 }
+
+
+export type RecipeSearchEntry = { recipe: Recipe; name: string; title: string; text: string };
+
+/** Normalize Markdown and accents once per recipe change, rather than on every keystroke. */
+export function createRecipeSearchIndex(recipes: Recipe[]): RecipeSearchEntry[] {
+  return recipes.map((recipe) => ({
+    recipe,
+    name: normalizeSearchText(recipe.name),
+    title: markdownToPlainText(recipe.name),
+    text: normalizeSearchText(getRecipeSearchText(recipe)),
+  })).sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
+}
+
+export function searchRecipeIndex(index: RecipeSearchEntry[], query: string, category: string | null): Recipe[] {
+  const normalizedQuery = normalizeSearchText(query);
+  const matches = index.filter(({ recipe, text }) => {
+    const recipeCategory = recipe.recipeCategory.trim();
+    return (category === null || (category === "" ? !recipeCategory : recipeCategory === category)) &&
+      (!normalizedQuery || text.includes(normalizedQuery));
+  });
+  if (normalizedQuery) {
+    const score = (name: string) => name === normalizedQuery ? 0 : name.startsWith(normalizedQuery) ? 1 : name.includes(normalizedQuery) ? 2 : 3;
+    matches.sort((a, b) => score(a.name) - score(b.name));
+  }
+  return matches.map(({ recipe }) => recipe);
+}

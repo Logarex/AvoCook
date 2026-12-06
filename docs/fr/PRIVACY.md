@@ -1,6 +1,6 @@
 # Confidentialité et données
 
-Mise à jour : 29 novembre 2026. AvoCook ne contient ni publicité ni outil d’analyse. Certaines fonctions utilisent les services réseau décrits ci-dessous.
+Mise à jour : 6 décembre 2026. AvoCook ne contient ni publicité ni outil d’analyse. Certaines fonctions utilisent les services réseau décrits ci-dessous.
 
 ## Ma cuisine, voix et rappels locaux
 
@@ -56,7 +56,7 @@ Si vous l’activez, la synchronisation des courses lit et écrit dans Rappels. 
 
 Les installations Android par APK recherchent les versions sur GitHub. Les installations issues d’une boutique utilisent cette boutique pour les mises à jour. Ouvrir un lien de recette, d’assistance ou de fournisseur contacte le site concerné.
 
-Les journaux de diagnostic sont locaux. Les secrets sont masqués, mais des informations personnelles peuvent rester dans un rapport. Vérifiez-le avant de le copier ou de le partager. Aucun rapport n’est envoyé automatiquement.
+Les diagnostics gardent jusqu'à 500 entrées en mémoire pour la session en cours. Les secrets connus sont masqués. La confidentialité renforcée masque aussi les URL et les adresses, mais du texte libre peut contenir des informations personnelles. Relisez le rapport avant de le partager. Rien n'est envoyé automatiquement.
 
 ## Recherche par code-barres
 
@@ -71,3 +71,9 @@ Les messages génériques passent par Expo Push puis Apple ou Google, même lors
 ## Contact
 
 Utilisez [le dépôt GitHub](https://github.com/Logarex/AvoCook) ou le bouton de contact dans l’application.
+
+## Visites du site et retours
+
+Le site utilise GoatCounter sur stats.nephoos.com pour mesurer les visites. Les données collectées sont décrites dans sa [politique de confidentialité](https://www.goatcounter.com/help/privacy). Ce compteur concerne le site ; aucune statistique d'utilisation n'est intégrée à l'application.
+
+Donner mon avis, dans les réglages, ouvre un e-mail ou une issue GitHub avec votre message et les versions de l'app et du système. Vous relisez avant d'envoyer. Les issues GitHub sont publiques. Aucun diagnostic n'est joint automatiquement.

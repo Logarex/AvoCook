@@ -60,7 +60,8 @@ vi.mock("expo-sqlite", async () => {
 
 vi.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
 vi.mock("../features/recipes/recipeImages", () => ({
-  persistRecipeImage: vi.fn(async (uri: string) => uri),
+  recipeImageExists: vi.fn((uri: string) => uri.startsWith("file://")),
+  persistRecipeImage: vi.fn(async (uri: string) => `file:///cache/${encodeURIComponent(uri)}.jpg`),
   pruneRecipeImageCache: vi.fn(),
   restoreRecipeImageFromBackup: vi.fn()
 }));
@@ -468,7 +469,8 @@ describe("sync conflict preservation", () => {
     recipes.set("42", { ...local, image: "https://images.example/new.jpg", localMeta: undefined });
     const synced = (await syncRecipes(client))[0];
     expect(synced.image).toBe("https://images.example/new.jpg");
-    expect(synced.localMeta?.cachedImage).toBeUndefined();
+    expect(synced.localMeta?.cachedImage).toContain(encodeURIComponent("https://images.example/new.jpg"));
+    expect(synced.localMeta?.cachedImage).not.toBe("file:///photo.jpg");
     expect(synced.localMeta?.hideServings).toBe(true);
   });
 

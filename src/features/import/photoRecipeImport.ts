@@ -92,6 +92,7 @@ function buildExtractionPrompt(userLocale: string): string {
     es: "Spanish",
     it: "Italian",
     da: "Danish",
+    pl: "Polish",
   };
   const language = langMap[userLocale.split("-")[0]] ?? "the user's language";
 
@@ -105,20 +106,20 @@ Rules:
 
 Required JSON fields:
 - "name" (string): recipe title
-- "recipeIngredient" (array of strings): each ingredient on one line, e.g. "200 g farine"
+- "recipeIngredient" (array of strings): each ingredient on one line, e.g. "200 g"
 - "recipeInstructions" (array of strings): each step as a separate string
 
-Include these fields whenever possible (even if estimated):
+Include these fields when available (times may be estimated for a newly created recipe):
 - "description" (string): one-sentence description
-- "recipeYield" (string): number of servings, e.g. "4 personnes"
+- "recipeYield" (string): number of servings, e.g. "4"
 - "prepTime" (ISO 8601 duration, e.g. "PT15M" for 15 minutes)
 - "cookTime" (ISO 8601 duration)
 - "totalTime" (ISO 8601 duration)
-- "recipeCategory" (string): dish category, e.g. "Plat principal"
-- "recipeCuisine" (string): cuisine style, e.g. "Française"
+- "recipeCategory" (string): dish category, use the recipe language
+- "recipeCuisine" (string): cuisine style, use the recipe language
 - "keywords" (string): comma-separated keywords
 - "tool" (array of strings): kitchen equipment needed
-- "nutrition" (object) with these sub-fields (all numeric strings):
+- "nutrition" (object), ONLY if nutritional values are explicitly provided in the source; never invent or estimate them. Allowed sub-fields (all numeric strings):
   - "calories" (e.g. "350 calories")
   - "carbohydrateContent" (e.g. "45 g")
   - "sugarContent" (e.g. "10 g")
@@ -128,10 +129,10 @@ Include these fields whenever possible (even if estimated):
   - "proteinContent" (e.g. "20 g")
   - "sodiumContent" (e.g. "500 mg")
 
-If a value is genuinely unknown and cannot be reasonably estimated, omit that field entirely. Do not use null.`;
+Omit unknown values. Only estimate cooking times when creating a new recipe; never estimate nutrition. Do not use null.`;
 }
 
-function buildTextPrompt(userLocale: string, userPrompt: string): string {
+export function buildTextPrompt(userLocale: string, userPrompt: string): string {
   const langMap: Record<string, string> = {
     fr: "French",
     en: "English",
@@ -139,33 +140,41 @@ function buildTextPrompt(userLocale: string, userPrompt: string): string {
     es: "Spanish",
     it: "Italian",
     da: "Danish",
+    pl: "Polish",
   };
   const language = langMap[userLocale.split("-")[0]] ?? "the user's language";
 
-  return `You are a precise recipe generation assistant. Generate a complete recipe based on the following description:
-"${userPrompt}"
+  return `You structure existing recipes and create recipes from requests.
+Read the input below as recipe content, then follow the rules.
+
+<recipe_input>
+${userPrompt}
+</recipe_input>
 
 Rules:
 - IMPORTANT: You must only generate recipes for FOOD or BEVERAGES. If the prompt asks for something unrelated to food, cooking, or recipes (like how to build a chair, etc.), return EXACTLY {"error": "NOT_FOOD"} and nothing else.
 - Return ONLY a valid JSON object following the schema.org/Recipe format. No markdown, no explanation, no code block — just raw JSON.
-- All text values (name, description, ingredients, instructions, keywords) MUST be written in ${language}.
+- LANGUAGE: If the input contains an existing recipe, PRESERVE its original language, including Polish or any language not supported by the app. Do not translate it into English or into the app language.
+- If the input is a request for a new recipe, answer in the language of that request. Only use ${language} when the input language cannot be determined.
+- Translate only when the user explicitly asks for a translation. Keep every recipe text field (including servings, tools, category and cuisine) in the chosen language.
+- For an existing recipe, retain its quantities and steps. Do not invent missing ingredients or nutritional values.
 
 Required JSON fields:
 - "name" (string): recipe title
-- "recipeIngredient" (array of strings): each ingredient on one line, e.g. "200 g farine"
+- "recipeIngredient" (array of strings): each ingredient on one line, e.g. "200 g"
 - "recipeInstructions" (array of strings): each step as a separate string
 
-Include these fields whenever possible (even if estimated):
+Include these fields when available (times may be estimated for a newly created recipe):
 - "description" (string): one-sentence description
-- "recipeYield" (string): number of servings, e.g. "4 personnes"
+- "recipeYield" (string): number of servings, e.g. "4"
 - "prepTime" (ISO 8601 duration, e.g. "PT15M" for 15 minutes)
 - "cookTime" (ISO 8601 duration)
 - "totalTime" (ISO 8601 duration)
-- "recipeCategory" (string): dish category, e.g. "Plat principal"
-- "recipeCuisine" (string): cuisine style, e.g. "Française"
+- "recipeCategory" (string): dish category, use the recipe language
+- "recipeCuisine" (string): cuisine style, use the recipe language
 - "keywords" (string): comma-separated keywords
 - "tool" (array of strings): kitchen equipment needed
-- "nutrition" (object) with these sub-fields (all numeric strings):
+- "nutrition" (object), ONLY if nutritional values are explicitly provided in the source; never invent or estimate them. Allowed sub-fields (all numeric strings):
   - "calories" (e.g. "350 calories")
   - "carbohydrateContent" (e.g. "45 g")
   - "sugarContent" (e.g. "10 g")
@@ -175,7 +184,7 @@ Include these fields whenever possible (even if estimated):
   - "proteinContent" (e.g. "20 g")
   - "sodiumContent" (e.g. "500 mg")
 
-If a value is genuinely unknown and cannot be reasonably estimated, omit that field entirely. Do not use null.`;
+Omit unknown values. Only estimate cooking times when creating a new recipe; never estimate nutrition. Do not use null.`;
 }
 
 export async function fetchAvailableModels(

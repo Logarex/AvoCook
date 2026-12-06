@@ -17,7 +17,8 @@ export type KitchenSyncDocument = {
 
 type Remote = {
   getJsonWebDav(path: string): Promise<unknown>;
-  putJsonWebDav(path: string, data: unknown): Promise<void>;
+  getJsonWebDavVersioned?(path: string): Promise<{ data: unknown; etag: string | null }>;
+  putJsonWebDav(path: string, data: unknown, expectedEtag?: string | null): Promise<void>;
 };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -152,18 +153,31 @@ export async function syncKitchenWithRemote(
   now = new Date(),
   path = KITCHEN_SYNC_PATH,
 ): Promise<KitchenSyncResult> {
-  const raw = await remote.getJsonWebDav(path);
-  const remoteKitchen = raw === null || raw === undefined ? null : parseKitchenSyncDocument(raw);
-  const merged = remoteKitchen ? mergeSyncedKitchen(base, local, remoteKitchen) : local;
-  const uploaded = !remoteKitchen || !same(merged, remoteKitchen);
-  if (uploaded) {
-    const document: KitchenSyncDocument = {
-      app: "AvoCook",
-      schema: KITCHEN_SYNC_SCHEMA,
-      updatedAt: now.toISOString(),
-      kitchen: merged,
-    };
-    await remote.putJsonWebDav(path, document);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const version = remote.getJsonWebDavVersioned ? await remote.getJsonWebDavVersioned(path) : null;
+    const raw = version ? version.data : await remote.getJsonWebDav(path);
+    const remoteKitchen = raw === null || raw === undefined ? null : parseKitchenSyncDocument(raw);
+    const merged = remoteKitchen ? mergeSyncedKitchen(base, local, remoteKitchen) : local;
+    const uploaded = !remoteKitchen || !same(merged, remoteKitchen);
+    if (uploaded) {
+      if (version && remoteKitchen && (!version.etag || /^W\//i.test(version.etag))) {
+        throw new Error("Nextcloud did not return a strong ETag; kitchen changes remain on this device to avoid overwriting another device.");
+      }
+      const document: KitchenSyncDocument = {
+        app: "AvoCook",
+        schema: KITCHEN_SYNC_SCHEMA,
+        updatedAt: now.toISOString(),
+        kitchen: merged,
+      };
+      try {
+        if (version) await remote.putJsonWebDav(path, document, version.etag);
+        else await remote.putJsonWebDav(path, document);
+      } catch (error) {
+        if (attempt < 2 && error && typeof error === "object" && "status" in error && error.status === 412) continue;
+        throw error;
+      }
+    }
+    return { merged, uploaded, downloaded: Boolean(remoteKitchen) && !same(merged, local) };
   }
-  return { merged, uploaded, downloaded: Boolean(remoteKitchen) && !same(merged, local) };
+  throw new Error("Kitchen synchronization could not obtain a stable version");
 }

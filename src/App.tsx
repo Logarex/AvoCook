@@ -53,7 +53,7 @@ import { KitchenScreen } from "./screens/KitchenScreen";
 import { FridgeRecipeScreen } from "./screens/FridgeRecipeScreen";
 import { CookingScreen } from "./screens/CookingScreen";
 import { RecipeJournalScreen } from "./screens/RecipeJournalScreen";
-import { RecipesProvider } from "./features/recipes/RecipesProvider";
+import { RecipesProvider, useRecipes } from "./features/recipes/RecipesProvider";
 import {
   ShoppingListProvider,
   useShoppingList,
@@ -89,6 +89,8 @@ export default function App() {
       startedAt: new Date().toISOString(),
     });
     initFirebaseAuth();
+    const subscription = AppState.addEventListener("change", (state) => logService.info("app", "App state changed", { state }));
+    return () => subscription.remove();
   }, []);
 
   return (
@@ -129,11 +131,12 @@ function RootNavigator() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [currentRoute, setCurrentRoute] = useState<string>();
   const lastTab = useLastMainTab();
+  const { hydrated: recipesHydrated } = useRecipes();
   const onStartupLayout = React.useCallback(() => {
     void SplashScreen.hideAsync().catch(() => undefined);
   }, []);
 
-  if (!hydrated || !onboardingHydrated || !lastTab.hydrated) {
+  if (!hydrated || !onboardingHydrated || !lastTab.hydrated || ((credentials || isLocalMode) && !recipesHydrated)) {
     return (
       <View onLayout={onStartupLayout} style={[styles.loading, { backgroundColor: colors.background }]}>
         <AppLogo style={styles.loadingLogo} />

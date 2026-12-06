@@ -1,6 +1,6 @@
 # Privacy e dati
 
-Aggiornamento: 29 novembre 2026. AvoCook non contiene pubblicità né strumenti di analisi. Alcune funzioni usano i servizi di rete descritti qui sotto.
+Aggiornamento: 6 dicembre 2026. AvoCook non contiene pubblicità né strumenti di analisi. Alcune funzioni usano i servizi di rete descritti qui sotto.
 
 ## La mia cucina, voce e promemoria locali
 
@@ -56,7 +56,7 @@ Se attivata, la sincronizzazione della spesa legge e scrive in Promemoria. Apple
 
 Le installazioni Android tramite APK cercano le versioni su GitHub. Quelle da uno store ricevono gli aggiornamenti dallo store. Aprire un link di ricetta, assistenza o fornitore contatta la relativa destinazione.
 
-I registri diagnostici restano locali. I dati di accesso vengono mascherati, ma possono rimanere informazioni personali. Controlla i rapporti prima di copiarli o condividerli. Non vengono inviati automaticamente.
+La diagnosi conserva fino a 500 voci in memoria per la sessione attuale. I segreti noti sono nascosti. La privacy avanzata nasconde anche URL e indirizzi, ma il testo libero può contenere dati personali. Controlla prima di condividere. Nulla viene inviato automaticamente.
 
 ## Ricerca tramite codice a barre
 
@@ -71,3 +71,9 @@ I messaggi generici passano tramite Expo Push e Apple o Google, anche con l’ap
 ## Contatti
 
 Usa [il repository GitHub](https://github.com/Logarex/AvoCook) o il pulsante di contatto nell’app.
+
+## Visite al sito e commenti
+
+Il sito usa GoatCounter su stats.nephoos.com per misurare le visite. I dati raccolti sono descritti nella sua [informativa sulla privacy](https://www.goatcounter.com/help/privacy). Il contatore riguarda solo il sito; l'app non include statistiche di utilizzo.
+
+Lascia un commento nelle impostazioni apre un'email o una issue GitHub con il tuo messaggio e le versioni dell'app e del sistema. Puoi controllarlo prima di inviarlo. Le issue di GitHub sono pubbliche. La diagnosi non viene allegata automaticamente.

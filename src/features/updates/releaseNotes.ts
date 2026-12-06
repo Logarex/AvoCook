@@ -4,4 +4,6 @@ export const RELEASE_NOTE_KEYS = [
   "cellarFill",
   "sommelier",
   "freeAi",
+  "reliability",
+  "imports",
 ] as const;

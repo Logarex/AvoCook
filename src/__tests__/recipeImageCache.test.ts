@@ -45,3 +45,12 @@ describe("Authenticated recipe photo cache", () => {
     expect(downloads).toHaveBeenCalledTimes(1);
   });
 });
+
+it("refreshes a photo when its server version changes, even at the same URL", async () => {
+  const url = "https://images.example.com/soup.jpg";
+  const first = await persistRecipeImage(url, { cacheVersion: "2026-12-01" });
+  const changed = await persistRecipeImage(url, { cacheVersion: "2026-12-06" });
+  expect(changed).not.toBe(first);
+  expect(await persistRecipeImage(url, { cacheVersion: "2026-12-06" })).toBe(changed);
+  expect(downloads).toHaveBeenCalledTimes(2);
+});

@@ -1,6 +1,6 @@
 # Privatliv og data
 
-Opdateret: 29. november 2026. AvoCook indeholder ikke reklamer eller analyseværktøjer. Nogle funktioner bruger de netværkstjenester, der er beskrevet her.
+Opdateret: 6. december 2026. AvoCook indeholder ikke reklamer eller analyseværktøjer. Nogle funktioner bruger de netværkstjenester, der er beskrevet her.
 
 ## Mit køkken, stemme og lokale påmindelser
 
@@ -56,7 +56,7 @@ Hvis du aktiverer indkøbssynkronisering, læser og skriver den i Apple Påminde
 
 Android-installationer via APK tjekker GitHub for nye versioner. Installationer fra en appbutik opdateres via butikken. Åbning af opskrifts-, support- eller udbyderlinks kontakter den valgte destination.
 
-Diagnoselogfiler gemmes lokalt. Adgangskoder og nøgler skjules, men personlige oplysninger kan stadig indgå. Gennemgå rapporter, før du kopierer eller deler dem. De sendes ikke automatisk.
+Diagnosen gemmer op til 500 poster i hukommelsen under den aktuelle session. Kendte hemmeligheder skjules. Udvidet privatliv skjuler også URL’er og adresser, men fritekst kan stadig indeholde personlige oplysninger. Læs før deling. Intet sendes automatisk.
 
 ## Stregkodesøgning
 
@@ -71,3 +71,9 @@ Generelle beskeder sendes gennem Expo Push og Apple eller Google, også når app
 ## Kontakt
 
 Brug [GitHub-projektet](https://github.com/Logarex/AvoCook) eller kontaktknappen i appen.
+
+## Webstedsbesøg og feedback
+
+Webstedet bruger GoatCounter på stats.nephoos.com til at måle besøg. De indsamlede data er beskrevet i dets [privatlivspolitik](https://www.goatcounter.com/help/privacy). Tælleren gælder kun webstedet; appen indeholder ikke brugsstatistik.
+
+Giv feedback i indstillingerne åbner en e-mail eller GitHub-sag med din besked og app- og systemversioner. Du kan læse den før afsendelse. GitHub-sager er offentlige. Diagnoser vedhæftes ikke automatisk.

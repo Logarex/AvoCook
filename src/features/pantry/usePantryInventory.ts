@@ -209,7 +209,8 @@ export function usePantryInventorySync(store: Store) {
   const latest = useRef(store);
   latest.current = store;
   const { account, ready, data } = store;
-  const config = usePantryInventoryState().config;
+  const inventoryState = usePantryInventoryState();
+  const config = inventoryState.account === account && inventoryState.loaded ? inventoryState.config : null;
   const available = Boolean(credentials) && !isLocalMode && ready && !["loading", "signed-out", "local"].includes(account);
 
   useEffect(() => {
@@ -237,6 +238,7 @@ export function usePantryInventorySync(store: Store) {
     let again = false;
     let disposed = false;
     const run = (): Promise<void> => {
+      if (disposed) return Promise.resolve();
       if (running) {
         again = true;
         return running;
@@ -250,8 +252,9 @@ export function usePantryInventorySync(store: Store) {
           const result = await syncInventory(client, saved.config, sent, saved.base);
           // Stopped, or switched to another household, while the round ran: drop its result.
           const now = await load(account);
-          if (disposed || !now || now.config.house.id !== saved.config.house.id) return;
+          if (disposed || !now || JSON.stringify(now.config) !== JSON.stringify(saved.config)) return;
           await latest.current.update((current) => {
+            if (disposed) return current;
             const stock = applyInventorySync(sent, current.stock, result.stock);
             return JSON.stringify(stock) === JSON.stringify(current.stock) ? current : { ...current, stock };
           });
@@ -264,6 +267,7 @@ export function usePantryInventorySync(store: Store) {
             const cellarResult = await syncCellarWithPantry(client, now.config.house.id, now.config.cellar.id, sentCellar, cellarBase, now.config.cellar.canEdit);
             if (disposed) return;
             await latest.current.update((current) => {
+              if (disposed) return current;
               const merged = applyCellarSync(sentCellar, { wines: current.wines ?? [], moves: current.wineMoves ?? [] }, cellarResult.cellar);
               return JSON.stringify(merged) === JSON.stringify({ wines: current.wines ?? [], moves: current.wineMoves ?? [] })
                 ? current
@@ -276,7 +280,7 @@ export function usePantryInventorySync(store: Store) {
           const lastSync = new Date().toISOString();
           // Keep a configuration changed while the round ran.
           const latestSaved = await load(account);
-          if (disposed || !latestSaved) return;
+          if (disposed || !latestSaved || JSON.stringify(latestSaved.config) !== JSON.stringify(saved.config)) return;
           await save(account, { config: latestSaved.config, base: result.base, out: result.out, lastSync, cellarBase: latestSaved.config.cellar ? cellarBase : null });
           publish({ lastSync, out: result.out, error: null, rejected: result.rejected + cellarRejected });
         } catch (error) {
@@ -284,7 +288,7 @@ export function usePantryInventorySync(store: Store) {
           console.warn("[PantryInventory] Sync failed", error instanceof PantryError ? error.code : error);
           publish({ error: error instanceof PantryError ? error.code : "server" });
         } finally {
-          publish({ syncing: false });
+          if (!disposed) publish({ syncing: false });
           running = null;
         }
         if (again && !disposed) {

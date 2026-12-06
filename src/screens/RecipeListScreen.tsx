@@ -1,3 +1,4 @@
+import { DebugLogModal } from "../components/DebugLogModal";
 import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
 import { useKitchen } from "../features/kitchen/KitchenProvider";
 import { matchesDietPreference, matchesFoodPreferences } from "../features/kitchen/kitchen";
@@ -10,7 +11,7 @@ import {
   Settings,
   X,
 } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +23,6 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { markdownToPlainText } from "../features/markdown/markdown";
 import { spacing } from "../theme/colors";
 import { useNavigationContentInset } from "../hooks/useNavigationContentInset";
 import { AddRecipeModal } from "./recipeList/AddRecipeModal";
@@ -31,10 +31,9 @@ import { CategoryPickerModal } from "./recipeList/CategoryPickerModal";
 import { RecipeActionsModal } from "./recipeList/RecipeActionsModal";
 import {
   getPrintLabels,
-  getRecipeSearchScore,
-  getRecipeSearchText,
+  createRecipeSearchIndex,
+  searchRecipeIndex,
   isUserDismissedShareOrPrint,
-  normalizeSearchText,
   safeTranslation,
 } from "./recipeList/recipeListHelpers";
 import { styles } from "./recipeList/recipeListStyles";
@@ -101,6 +100,7 @@ export function RecipeListScreen({ navigation }: Props) {
     renameCategory,
     loading,
     syncing,
+    lastError,
     sync,
     exportBackup,
     favoriteCategories,
@@ -112,6 +112,7 @@ export function RecipeListScreen({ navigation }: Props) {
     recordBackupDone,
     manualTriggerStoreReview,
   } = useMilestoneReminders(recipes.length, isLocalMode);
+  const [showLogs, setShowLogs] = useState(false);
   const [pullRefreshing, setPullRefreshing] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
@@ -192,50 +193,25 @@ export function RecipeListScreen({ navigation }: Props) {
     return [...result, ...options];
   }, [customCategories, recipes, t]);
 
-  const filteredRecipes = useMemo(() => {
-    const normalizedQuery = normalizeSearchText(query);
-    const matchingRecipes = recipes.filter((recipe) => {
-      if (!matchesDietPreference(recipe.id, kitchen.data) || !matchesFoodPreferences(recipe, kitchen.data.excludedWords)) return false;
-      const recipeCategory = recipe.recipeCategory.trim();
-      const matchesCategory =
-        category === null ||
-        (category === "" ? !recipeCategory : recipeCategory === category);
-      const searchable = normalizeSearchText(getRecipeSearchText(recipe));
-      return matchesCategory && searchable.includes(normalizedQuery);
-    });
+  const deferredQuery = useDeferredValue(query);
+  const searchIndex = useMemo(() => createRecipeSearchIndex(recipes), [recipes]);
 
-    if (!normalizedQuery) {
-      return matchingRecipes.sort((left, right) =>
-        markdownToPlainText(left.name).localeCompare(
-          markdownToPlainText(right.name),
-          undefined,
-          { sensitivity: "base" },
-        ),
-      );
-    }
+  const eligibleSearchIndex = useMemo(() => searchIndex.filter(({ recipe }) =>
+    matchesDietPreference(recipe.id, kitchen.data) && matchesFoodPreferences(recipe, kitchen.data.excludedWords)
+  ), [searchIndex, kitchen.data]);
 
-    return matchingRecipes.sort((left, right) => {
-      const leftScore = getRecipeSearchScore(left, normalizedQuery);
-      const rightScore = getRecipeSearchScore(right, normalizedQuery);
-      return (
-        leftScore - rightScore ||
-        markdownToPlainText(left.name).localeCompare(
-          markdownToPlainText(right.name),
-          undefined,
-          { sensitivity: "base" },
-        )
-      );
-    });
-  }, [category, query, recipes, kitchen.data]);
+  const filteredRecipes = useMemo(
+    () => searchRecipeIndex(eligibleSearchIndex, deferredQuery, category),
+    [category, deferredQuery, eligibleSearchIndex],
+  );
 
   const connected = Boolean(credentials || isLocalMode);
   const imageClient = credentials ? getClient() : null;
   const statusLabel = isLocalMode
     ? t("settings.localMode")
     : credentials
-      ? t("common.online")
+      ? lastError ? t("recipeSync.failed") : syncing ? t("recipes.syncingRecipesShort") : recipes.some((recipe) => recipe.id?.startsWith("local-")) ? t("recipeSync.pending") : "Nextcloud"
       : t("common.offline");
-  const statusDetail = loading ? t("recipes.loadingRecipes") : undefined;
 
   async function handleSaveCategory(name: string, isFavorite: boolean) {
     const normalized = name.replace(/\s+/g, " ").trim();
@@ -450,7 +426,7 @@ export function RecipeListScreen({ navigation }: Props) {
               {t("recipes.title")}
             </AppText>
             {isLocalMode ? (
-              <ConnectionStatus connected={connected} detail={statusDetail} label={statusLabel} loading={loading || syncing} neutral />
+              <ConnectionStatus connected={connected && !lastError} label={statusLabel} loading={loading || syncing} neutral />
             ) : (
               // Tapping the status syncs now (pull to refresh does too): no extra button in the header.
               <Pressable
@@ -460,7 +436,7 @@ export function RecipeListScreen({ navigation }: Props) {
                 onPress={() => void sync()}
                 hitSlop={8}
               >
-                <ConnectionStatus connected={connected} detail={statusDetail} label={statusLabel} loading={loading || syncing} />
+                <ConnectionStatus connected={connected && !lastError} label={statusLabel} loading={loading || syncing} />
               </Pressable>
             )}
           </View>
@@ -486,6 +462,13 @@ export function RecipeListScreen({ navigation }: Props) {
             />
           </View>
         </View>
+
+        <DebugLogModal visible={showLogs} onClose={() => setShowLogs(false)} serverUrl={credentials?.serverUrl} />
+        {lastError ? (
+          <Pressable accessibilityRole="button" onPress={() => setShowLogs(true)} style={{ paddingVertical: spacing.xs }}>
+            <AppText variant="caption" style={{ color: colors.danger }}>{t("recipeSync.failedHint")}</AppText>
+          </Pressable>
+        ) : null}
 
         {(!!kitchen.data.excludedWords || !!kitchen.data.dietaryPreference) && <PrimaryButton label={t("kitchen.profileActive")} variant="ghost" onPress={() => navigation.navigate("Kitchen", { section: "profiles" })} />}
         {searchAtBottom ? null : (
@@ -633,7 +616,7 @@ export function RecipeListScreen({ navigation }: Props) {
           </GlassPanel>
         ) : null}
 
-        {loading && !syncing ? (
+        {loading && recipes.length === 0 ? (
           <View style={styles.loading}>
             <ActivityIndicator color={colors.primary} />
           </View>

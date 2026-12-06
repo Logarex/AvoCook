@@ -43,6 +43,7 @@ type RecipesContextValue = {
   customCategories: string[];
   favoriteCategories: string[];
   loading: boolean;
+  hydrated: boolean;
   syncing: boolean;
   lastError: string | null;
   getRecipe: (id: string) => Recipe | undefined;
@@ -88,6 +89,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
     updateRecipeFromSource: updateRecipeFromSourceInRepository, syncRecipes,
     exportRecipeBackup, importRecipeBackup, importRecipeBackupFile
   } = useMemo(() => createRecipeRepository(accountKey), [accountKey]);
+  const firstSyncKey = `${FIRST_SYNC_KEY}:${encodeURIComponent(accountKey ?? "signed-out")}`;
   const { t } = useTranslation();
   const { credentials, getClient, isLocalMode } = useAuth();
   const { keepRecipesLocal, recipeAutoRefresh, showDefaultCategories, nextcloudImageFolder, hydrated: preferencesHydrated } = usePreferences();
@@ -97,6 +99,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
   const [favoriteCategories, setFavoriteCategories] = useState<string[]>([]);
   const effectiveShowDefaultCategories = showDefaultCategories ?? isLocalMode;
   const [loading, setLoading] = useState(true);
+  const [localHydrated, setLocalHydrated] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
   const syncInFlightRef = useRef(false);
@@ -140,15 +143,22 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
   );
 
   const reloadLocal = useCallback(async () => {
-    if (!accountKey) { setLoading(false); return; }
+    if (!accountKey) { setLoading(false); setLocalHydrated(true); return; }
     setLoading(true);
+    const started = Date.now();
     try {
-      setRecipes(await initialiseRecipeStore());
+      const restored = await initialiseRecipeStore();
+      if (!mounted.current) return;
+      setRecipes(restored);
+      console.info("startup", "Local recipes restored", { count: restored.length, durationMs: Date.now() - started });
       setLastError(null);
     } catch (error) {
+      console.error("startup", "Local recipe restoration failed", error);
+      if (!mounted.current) return;
       setLastError(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
+      setLocalHydrated(true);
     }
   }, [accountKey, initialiseRecipeStore]);
 
@@ -178,7 +188,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
     let stopLongActionNotice = () => {};
     setSyncing(true);
     try {
-      const firstSyncCompleted = await AsyncStorage.getItem(FIRST_SYNC_KEY)
+      const firstSyncCompleted = await AsyncStorage.getItem(firstSyncKey)
         .catch(() => null);
       const isFirstSync = firstSyncCompleted !== "true";
       if (isFirstSync) {
@@ -189,7 +199,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       setRecipes(synced);
 
       if (isFirstSync) {
-        await AsyncStorage.setItem(FIRST_SYNC_KEY, "true")
+        await AsyncStorage.setItem(firstSyncKey, "true")
           .catch((error: unknown) => console.warn("local", "Could not save first sync status", error));
       }
       
@@ -207,7 +217,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       setSyncing(false);
       stopLongActionNotice();
     }
-  }, [accountKey, getClient, keepRecipesLocal, watchLongAction, syncRecipes, initialiseRecipeStore]);
+  }, [accountKey, firstSyncKey, getClient, keepRecipesLocal, watchLongAction, syncRecipes, initialiseRecipeStore]);
 
   useEffect(() => {
     const client = getClient();
@@ -228,7 +238,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
         return;
       }
       let cancelled = false;
-      void AsyncStorage.getItem(FIRST_SYNC_KEY)
+      void AsyncStorage.getItem(firstSyncKey)
         .then((done) => { if (!cancelled && done !== "true") void sync(); })
         .catch(() => undefined);
       return () => { cancelled = true; };
@@ -244,7 +254,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       subscription.remove();
       clearInterval(interval);
     };
-  }, [credentials, keepRecipesLocal, preferencesHydrated, recipeAutoRefresh, sync]);
+  }, [credentials, firstSyncKey, keepRecipesLocal, preferencesHydrated, recipeAutoRefresh, sync]);
 
   useEffect(() => {
     if (accountKey && credentials && !keepRecipesLocal && !isLocalMode) {
@@ -490,6 +500,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       customCategories,
       favoriteCategories,
       loading,
+      hydrated: localHydrated,
       syncing,
       lastError,
       getRecipe,
@@ -516,6 +527,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       customCategories,
       favoriteCategories,
       loading,
+      localHydrated,
       syncing,
       lastError,
       getRecipe,

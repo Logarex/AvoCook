@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something doesn't work as expected
+about: Report something that does not work
 title: '[Bug] '
 labels: bug
 assignees: ''
@@ -8,35 +8,25 @@ assignees: ''
 
 ## What happened?
 
-<!-- Describe the bug clearly. What did you do, what did you expect, what happened instead? -->
+What did you do, and what did you expect?
 
-## Steps to reproduce
+## How can I reproduce it?
 
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
-## Expected behaviour
+## App and device
 
-<!-- What should have happened? -->
+- AvoCook version (Settings > About):
+- Device and OS version:
+- Running the iPad app on a Mac: yes / no
+- Local mode or Nextcloud:
+- Nextcloud and Cookbook versions, if relevant:
 
-## App version
+## Diagnostics or screenshots
 
-<!-- Visible in Settings → About. Example: 5.1.0 -->
-
-## Platform
-
-- [ ] iOS
-- [ ] Android
-
-OS version: <!-- e.g. iOS 18.2, Android 15 -->
-Device: <!-- e.g. iPhone 15 Pro, Pixel 8 -->
-
-## Nextcloud sync enabled?
-
-- [ ] Yes (server version: )
-- [ ] No — local mode only
-
-## Screenshots / recordings (if helpful)
-
-<!-- Drag and drop here. -->
+Logs are available on the Nextcloud login screen and in Settings > Account or Maintenance.
+Reproduce the problem, then copy or share the report before closing the app.
+Keep enhanced privacy enabled and check the report before posting: this issue is public.
+Do not include passwords, API keys or private server details.

@@ -11,7 +11,8 @@ export type LogEntry = {
   details?: string;
 };
 
-const MAX_LOGS = 500;
+export const MAX_LOGS = 500;
+export const MAX_LOG_FIELD_LENGTH = 4000;
 
 function safeGetClipboard() {
   try {
@@ -43,6 +44,18 @@ function safeGetFileSystem() {
 class LogService {
   private logs: LogEntry[] = [];
   private idCounter = 0;
+  private privateMode = true;
+
+  public setPrivateMode(enabled: boolean) { this.privateMode = enabled; }
+  public getPrivateMode() { return this.privateMode; }
+
+  private protectPrivacy(value: string): string {
+    if (!this.privateMode) return value;
+    return value.replace(/("(?:username|userId|name|payloadName|notes)"\s*:\s*")[^"]*(")/gi, '$1***$2')
+      .replace(/https?:\/\/[^\s<>"\x27)]+/gi, "[private URL]")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[private email]")
+      .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[private IP]");
+  }
 
   constructor() {
     this.initConsoleHooks();
@@ -166,7 +179,7 @@ class LogService {
   private captureConsole(level: LogLevel, args: unknown[]) {
     if (args.length === 0) return;
     const tag = typeof args[0] === "string" ? args[0] : "app";
-    const message = args.slice(1).map((a) => this.formatArg(a)).join(" ");
+    const message = (typeof args[0] === "string" ? args.slice(1) : args).map((a) => this.formatArg(a)).join(" ");
     this.addLog(level, tag, message || (typeof args[0] === "string" ? args[0] : this.formatArg(args[0])));
   }
 
@@ -188,8 +201,20 @@ class LogService {
   public sanitizeString(str: string): string {
     if (!str) return str;
     return str
+      .replace(/https?:\/\/[^\s<>"\x27)]+/gi, (raw) => {
+        try {
+          const url = new URL(raw);
+          url.username = "";
+          url.password = "";
+          url.hash = "";
+          for (const key of [...url.searchParams.keys()]) url.searchParams.set(key, "***");
+          url.pathname = url.pathname.replace(/(\/login\/v2\/(?:poll|flow)\/)[^/]+/gi, "$1***");
+          return url.toString();
+        } catch { return "[invalid URL]"; }
+      })
+      .replace(/((?:["']?)(?:app[-_]?password|password|token|authorization|auth|secret|api[-_]?key|x-api-key|cookie|set-cookie)["']?\s*[:=]\s*)(["'])(.*?)\2/gi, "$1$2***$2")
       .replace(/(Basic\s+)[A-Za-z0-9+/=]+/gi, "$1***")
-      .replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, "$1***")
+      .replace(/(Bearer\s+)[A-Za-z0-9._~+/-]+=*/gi, "$1***")
       .replace(/("?(?:appPassword|password|token|authorization|auth|secret|api[-_]?key|x-api-key)"?\s*[:=]\s*")[^"]+(")/gi, '$1***$2')
       .replace(/("?(?:appPassword|password|token|authorization|auth|secret|api[-_]?key|x-api-key)"?\s*[:=]\s*)[^\s&,;]+/gi, '$1***')
       .replace(/(password\s+is\s+)[^\s&,;]+/gi, '$1***')
@@ -197,24 +222,28 @@ class LogService {
       .replace(/(https?:\/\/[^:]+:)[^@]+(@)/gi, "$1***$2");
   }
 
-  public sanitizeObject(obj: unknown): unknown {
+  public sanitizeObject(obj: unknown, seen = new WeakSet<object>()): unknown {
     if (!obj || typeof obj !== "object") return obj;
+    if (seen.has(obj)) return "[circular]";
+    seen.add(obj);
     if (Array.isArray(obj)) {
-      return obj.map((item) => this.sanitizeObject(item));
+      return obj.map((item) => this.sanitizeObject(item, seen));
     }
     const sanitized: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(obj as Record<string, unknown>)) {
+    const fields = obj instanceof Error ? { ...obj, name: obj.name, message: obj.message, stack: obj.stack } : obj;
+    for (const [key, value] of Object.entries(fields as Record<string, unknown>)) {
       const lowerKey = key.toLowerCase();
       if (
         lowerKey.includes("password") ||
         lowerKey.includes("token") ||
         lowerKey.includes("authorization") ||
         lowerKey.includes("secret") ||
+        lowerKey.includes("cookie") ||
         lowerKey.replace(/[-_]/g, "").includes("apikey")
       ) {
         sanitized[key] = "***";
       } else if (typeof value === "object" && value !== null) {
-        sanitized[key] = this.sanitizeObject(value);
+        sanitized[key] = this.sanitizeObject(value, seen);
       } else if (typeof value === "string") {
         sanitized[key] = this.sanitizeString(value);
       } else {
@@ -230,9 +259,9 @@ class LogService {
       id: `${Date.now()}-${++this.idCounter}`,
       timestamp: new Date().toISOString(),
       level,
-      tag: this.sanitizeString(tag),
-      message: this.sanitizeString(message),
-      details: formattedDetails
+      tag: this.sanitizeString(tag).slice(0, 200),
+      message: this.sanitizeString(message).slice(0, MAX_LOG_FIELD_LENGTH),
+      details: formattedDetails?.slice(0, MAX_LOG_FIELD_LENGTH)
     };
 
     this.logs.push(entry);
@@ -258,7 +287,7 @@ class LogService {
   }
 
   public getLogs(): LogEntry[] {
-    return [...this.logs];
+    return this.logs.map((entry) => ({ ...entry, tag: this.protectPrivacy(entry.tag), message: this.protectPrivacy(entry.message), details: entry.details ? this.protectPrivacy(entry.details) : undefined }));
   }
 
   public clearLogs() {
@@ -267,7 +296,7 @@ class LogService {
 
   public isLikelySelfSignedSslError(errorMsg?: string): boolean {
     const logsText = (errorMsg || "") + " " + this.logs.map((l) => `${l.message} ${l.details || ""}`).join(" ");
-    return /certificate|cert|ssl|tls|trust anchor|network request failed|handshake|self-signed/i.test(logsText);
+    return /certificate|cert|ssl|tls|trust anchor|handshake|self-signed/i.test(logsText);
   }
 
   private getPlatformInfo() {
@@ -292,7 +321,9 @@ class LogService {
       `Date: ${new Date().toISOString()}`,
       `App Version: ${appVersion}`,
       `Platform: ${osName} (OS Version: ${osVersion})`,
-      serverUrl ? `Target Server: ${this.sanitizeString(serverUrl)}` : null,
+      serverUrl ? `Target Server: ${this.protectPrivacy(this.sanitizeString(serverUrl))}` : null,
+      `History: last ${MAX_LOGS} entries in this session; fields capped at ${MAX_LOG_FIELD_LENGTH} characters.`,
+      `Privacy mode: ${this.privateMode ? "on" : "off"}. Secrets are always redacted. Review before sharing.`,
       "==========================================",
       ""
     ]
@@ -301,7 +332,7 @@ class LogService {
 
     const diagnosis = hasSslIssue
       ? [
-          "⚠️ DIAGNOSIS WARNING: SSL / TLS Certificate Issue Detected!",
+          "⚠️ DIAGNOSIS WARNING: Possible SSL / TLS Certificate Issue Detected",
           "--------------------------------------------------",
           "Android's native network stack rejects self-signed certificates by default.",
           "Because TLS handshake aborts before HTTP data is sent, NO logs will appear in Apache/Nextcloud server logs.",
@@ -313,7 +344,7 @@ class LogService {
         ].join("\n")
       : "";
 
-    const logLines = this.logs
+    const logLines = this.getLogs()
       .map((log) => {
         const line = `[${log.timestamp}] [${log.level}] [${log.tag}] ${log.message}`;
         return log.details ? `${line}\n  Details: ${log.details}` : line;
@@ -339,12 +370,12 @@ class LogService {
       const fs = safeGetFileSystem();
       const Sharing = safeGetSharing();
 
-      if (fs && Sharing) {
-        const filename = `avocook-logs-${Date.now()}.txt`;
-        const fileUri = `${fs.Paths?.cache?.uri || ""}/${filename}`;
-        const file = new fs.File(fileUri);
-        if (file.create) file.create();
-        if (file.write) file.write(report);
+      if (fs?.Paths?.cache && fs.File && Sharing) {
+        // Reuse a single cache file so repeated exports cannot accumulate reports.
+        const file = new fs.File(fs.Paths.cache, "avocook-diagnostics.txt");
+        file.create({ overwrite: true });
+        file.write(report);
+        const fileUri = file.uri;
 
         const available = Sharing.isAvailableAsync ? await Sharing.isAvailableAsync() : false;
         if (available) {

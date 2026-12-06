@@ -2,6 +2,30 @@ import v6, { updateDe } from "./v6/de";
 
 export default {
   translation: {
+    feedback: {
+      title: "Feedback geben",
+      topic: "Thema",
+      design: "Design und Navigation",
+      features: "Funktionen",
+      problem: "Ein Problem",
+      message: "Dein Feedback",
+      help: "Die Nachricht enthält App- und Betriebssystemversion. Du kannst sie vor dem Senden prüfen. GitHub-Issues sind öffentlich.",
+      email: "E-Mail öffnen",
+      github: "Auf GitHub öffnen",
+      failed: "Öffnen fehlgeschlagen",
+      failedHelp: "Versuche es erneut oder schreibe an avocook@nephoos.com.",
+    },
+    recipeSync: {
+      pending: "Synchronisierung ausstehend",
+      failed: "Synchronisierung unvollständig",
+      failedHint: "Einige Daten sind noch nicht synchronisiert. Diagnose ansehen.",
+    },
+    diagnostics: {
+      privacy: "Erweiterter Datenschutz",
+      help: "Maximal 500 Einträge, nur für diese Sitzung. Passwörter und Token bleiben verborgen. Dieser Modus verbirgt auch URLs, E-Mail- und IP-Adressen. Vor dem Teilen prüfen. E-Mail und GitHub kopieren den Bericht: in die Nachricht einfügen. Teilen ermöglicht einen Dateianhang.",
+      email: "E-Mail",
+      issue: "GitHub-Issue",
+    },
     ...v6,
     kitchen: {
       "quantityExample": "z. B. 500 g, 1 l, 6",
@@ -685,8 +709,8 @@ export default {
       values: "Kostenlos, Open-Source, ohne Werbung und Tracker.",
       badCredentials:
         "Falscher Benutzername oder App-Passwort. Erstelle ein dediziertes Nextcloud-App-Passwort.",
-      debugLogsTitle: "Logs & Fehlerbehebung",
-      shareLogs: "Verbindungs-Logs & Fehlerbehebung",
+      debugLogsTitle: "Diagnose",
+      shareLogs: "Diagnose",
       copied: "Kopiert!",
       logCount: "{{count}} aufgezeichnete Einträge",
       noLogsYet: "Noch keine Logs aufgezeichnet.",
@@ -1520,7 +1544,7 @@ export default {
     support: {
       emailLabel: "E-Mail",
       emailFailedTitle: "Keine E-Mail-App gefunden",
-      emailFailedBody: "Es konnte keine E-Mail-App geöffnet werden. Du erreichst mich unter contact@nephoos.com.",
+      emailFailedBody: "Es konnte keine E-Mail-App geöffnet werden. Du erreichst mich unter avocook@nephoos.com.",
 
       github: "Problem auf GitHub melden",
       website: "Webseite",

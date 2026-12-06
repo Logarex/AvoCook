@@ -10,7 +10,7 @@ export function useSupportActions() {
       if (url.startsWith("mailto:")) {
         Alert.alert(
           t("support.emailFailedTitle", "No email app found"),
-          t("support.emailFailedBody", "No email app could be opened. You can write to me at contact@nephoos.com.")
+          t("support.emailFailedBody", "No email app could be opened. You can write to me at avocook@nephoos.com.")
         );
       }
     });
@@ -21,7 +21,7 @@ export function useSupportActions() {
   }
 
   function contactByEmail() {
-    openUrlSafe("mailto:contact@nephoos.com?subject=AvoCook%20Support");
+    openUrlSafe("mailto:avocook@nephoos.com?subject=AvoCook%20Support");
   }
 
   return { openGithubIssue, contactByEmail };

@@ -4,9 +4,9 @@ AvoCook funciona sin IA: recetas, bodega, maridajes, lectura de etiquetas y fact
 
 AvoCook no tiene cuenta de IA propia: usas **tu** clave, del proveedor que elijas. Varios proveedores tienen un plan gratuito.
 
-## En 2 minutos
+## Configurar una clave
 
-1. Abre **Ajustes › Asistente de recetas** y despliega **Añade una IA gratuita en 2 minutos**.
+1. Abre **Ajustes › Asistente de recetas** y despliega **Configurar el asistente**.
 2. Elige un proveedor y toca **Crear una clave**. Inicia sesión en la web del proveedor.
 3. Crea una clave de API y cópiala.
 4. De vuelta en AvoCook, toca la tarjeta del proveedor (aparece una marca) y pega la clave en **Clave API**. Deja **Modelo** en Automático.
@@ -18,7 +18,7 @@ La clave se guarda en el almacenamiento seguro del teléfono (Llavero o Keystore
 
 | Proveedor | Plan gratuito | Conviene saber |
 | --- | --- | --- |
-| [Google Gemini](https://aistudio.google.com/apikey) | Sí, en Google AI Studio | Rápido y generoso. Tus límites aparecen en AI Studio. Lee fotos. |
+| [Google Gemini](https://aistudio.google.com/apikey) | Sí, en Google AI Studio | Crea una clave en Google AI Studio. Las cuotas dependen de tu cuenta. Lee fotos. |
 | [Mistral](https://console.mistral.ai/api-keys) | Sí, plan «Experiment» | Proveedor francés, pensado para probar. Puede pedir verificación por teléfono. |
 | [Groq](https://console.groq.com/keys) | Sí | Modelos abiertos muy rápidos. Algunos leen fotos. |
 

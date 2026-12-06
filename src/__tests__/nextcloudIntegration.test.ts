@@ -6,7 +6,7 @@ import { CookbookClient } from "../features/nextcloud/cookbookClient";
 import { createRecipeRepository, RecipeSyncError } from "../features/recipes/recipeRepository";
 import { migrateDatabase, saveRecipeForSync, selectRecipeDatabase } from "../features/recipes/offlineDatabase";
 import { normalizeRecipe, type Recipe } from "../features/recipes/types";
-import { pruneRecipeImageCache } from "../features/recipes/recipeImages";
+import { persistRecipeImage, pruneRecipeImageCache } from "../features/recipes/recipeImages";
 
 const databases = vi.hoisted(() => new Map<string, DatabaseSync>());
 vi.mock("expo-sqlite", async () => {
@@ -35,6 +35,7 @@ vi.mock("expo-crypto", async () => {
     digestStringAsync: async (algorithm: string, input: string) => createHash(algorithm).update(input).digest("hex") };
 });
 vi.mock("../features/recipes/recipeImages", () => ({
+  recipeImageExists: vi.fn((uri: string) => uri.startsWith("file://")),
   persistRecipeImage: vi.fn(async (uri: string) => uri), pruneRecipeImageCache: vi.fn(), restoreRecipeImageFromBackup: vi.fn()
 }));
 vi.mock("../features/recipes/recipeBackup", () => ({ createRecipeBackup: vi.fn(), readRecipeBackupFile: vi.fn() }));
@@ -127,6 +128,7 @@ beforeEach(() => {
   failDelete = false; indexStatus = 0; onlyIndex = false; omitFromList = false;
   failRead = false; failList = false; failPost = false; loseCreateResponse = false; activeReads = 0; maxActiveReads = 0;
   vi.mocked(pruneRecipeImageCache).mockClear();
+  vi.mocked(persistRecipeImage).mockReset().mockImplementation(async (uri) => uri);
   for (const database of databases.values()) {
     for (const table of ["recipes", "sync_queue", "recipe_id_aliases", "recipe_accounts"]) {
       if (database.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(table)) database.exec(`DELETE FROM ${table}`);
@@ -296,5 +298,65 @@ describe("Cookbook synchronization over HTTP with SQLite", () => {
       expect((error as RecipeSyncError).failures).toHaveLength(2);
       expect((error as RecipeSyncError).recipes).toHaveLength(3);
     }
+  });
+});
+
+
+describe("reported assistant imports and offline photos", () => {
+  it("keeps 40 failed connected imports queued, uploads them after recovery and never duplicates them", async () => {
+    const { store, client } = session("daniel");
+    failPost = true;
+    for (let i = 0; i < 40; i++) {
+      const saved = await store.createRecipe(normalizeRecipe({ name: `Assistant recipe ${i}`, recipeIngredient: ["1 egg"], recipeInstructions: ["Cook."] }), client);
+      expect(saved.id).toMatch(/^local-/);
+    }
+    expect(await store.initialiseRecipeStore()).toHaveLength(40);
+    await expect(store.syncRecipes(client)).rejects.toBeInstanceOf(RecipeSyncError);
+    expect(await store.initialiseRecipeStore()).toHaveLength(40);
+    failPost = false;
+    const synced = await store.syncRecipes(client);
+    expect(synced).toHaveLength(40);
+    expect(synced.every((recipe) => !recipe.id?.startsWith("local-"))).toBe(true);
+    expect(accounts.get("daniel")?.size).toBe(40);
+    await store.syncRecipes(client);
+    expect(accounts.get("daniel")?.size).toBe(40);
+  });
+
+  it("downloads authenticated photos, exposes partial failures and retries missing photos", async () => {
+    const { store, client } = session("daniel");
+    accounts.set("daniel", new Map(["1", "2"].map((id) => [id, normalizeRecipe({ id, name: `Photo ${id}`, image: client.getRecipeImageUrl(id, "full"), dateModified: "2026-12-06T10:00:00Z" })])));
+    let failed = true;
+    vi.mocked(persistRecipeImage).mockImplementation(async (uri, options) => {
+      expect(options?.headers?.Authorization).toContain("Basic ");
+      if (uri.includes("/2/image") && failed) throw new Error("Photo temporarily unavailable");
+      return `file:///cache/photo-${uri.includes("/2/image") ? "2" : "1"}.jpg`;
+    });
+    await expect(store.syncRecipes(client)).rejects.toBeInstanceOf(RecipeSyncError);
+    const cached = await store.initialiseRecipeStore();
+    expect(cached.find((recipe) => recipe.id === "1")?.localMeta?.cachedImage).toBe("file:///cache/photo-1.jpg");
+    expect(cached.find((recipe) => recipe.id === "2")?.localMeta?.cachedImage).toBeFalsy();
+    failed = false;
+    const restored = await store.syncRecipes(client);
+    expect(restored.every((recipe) => recipe.localMeta?.cachedImage?.startsWith("file://"))).toBe(true);
+  });
+
+  it("bounds offline photo downloads to three and skips them when local copies are disabled", async () => {
+    const { store, client } = session();
+    accounts.set("lukas", new Map(Array.from({ length: 10 }, (_, i) => {
+      const id = String(i + 1);
+      return [id, normalizeRecipe({ id, name: `Photo ${id}`, image: client.getRecipeImageUrl(id, "full") })];
+    })));
+    let active = 0, maximum = 0;
+    vi.mocked(persistRecipeImage).mockImplementation(async (uri) => {
+      active++; maximum = Math.max(maximum, active);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      active--;
+      return uri;
+    });
+    await store.syncRecipes(client);
+    expect(maximum).toBe(3);
+    vi.mocked(persistRecipeImage).mockClear();
+    await store.syncRecipes(client, false);
+    expect(persistRecipeImage).not.toHaveBeenCalled();
   });
 });

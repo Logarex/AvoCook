@@ -4,6 +4,7 @@ import { logService } from "../features/logging/logService";
 describe("logService", () => {
   beforeEach(() => {
     logService.clearLogs();
+    logService.setPrivateMode(false);
   });
 
   it("sanitizes sensitive fields like passwords and auth tokens", () => {
@@ -46,7 +47,7 @@ describe("logService", () => {
 
   it("correctly identifies SSL self-signed certificate errors", () => {
     expect(logService.isLikelySelfSignedSslError("SSLHandshakeException: Trust anchor for certification path not found")).toBe(true);
-    expect(logService.isLikelySelfSignedSslError("TypeError: Network request failed")).toBe(true);
+    expect(logService.isLikelySelfSignedSslError("TypeError: Network request failed")).toBe(false);
     expect(logService.isLikelySelfSignedSslError("HTTP 401 Unauthorized")).toBe(false);
   });
 
@@ -73,4 +74,54 @@ describe("logService", () => {
     );
     expect(networkLog).toBeDefined();
   });
+});
+
+
+it("bounds history and field lengths and handles circular console details", () => {
+  logService.clearLogs();
+  const cyclic: Record<string, unknown> = { password: "never-export" };
+  cyclic.self = cyclic;
+  logService.info("test", "cyclic", cyclic);
+  expect(logService.getLogs()[0].details).toContain("[circular]");
+  expect(logService.getLogs()[0].details).not.toContain("never-export");
+  for (let i = 0; i < 510; i++) logService.info("test", `${i}:` + "a".repeat(8000));
+  expect(logService.getLogs()).toHaveLength(500);
+  expect(logService.getLogs()[0].message).toMatch(/^10:/);
+  expect(logService.getLogs().every((log) => log.message.length <= 4000)).toBe(true);
+});
+
+it("always strips URL credentials, query secrets and fragments, even without privacy", () => {
+  logService.clearLogs();
+  logService.setPrivateMode(false);
+  logService.info("test", "https://alice:secret-password@cloud.example/login?custom_key=secret-value#private-fragment");
+  const report = logService.generateReport();
+  for (const secret of ["alice", "secret-password", "secret-value", "private-fragment"]) expect(report).not.toContain(secret);
+  expect(report).toContain("cloud.example");
+});
+
+it("masks private URLs and addresses in preview and report by default mode", () => {
+  logService.clearLogs();
+  logService.setPrivateMode(true);
+  logService.info("test", "https://private.example/remote.php/dav/files/alice alice@example.com 192.168.1.1");
+  const report = logService.generateReport("https://private.example");
+  expect(report).not.toMatch(/private.example|alice|192.168.1.1/);
+  expect(JSON.stringify(logService.getLogs())).not.toMatch(/private.example|alice|192.168.1.1/);
+  const copy = logService.getLogs();
+  copy[0].message = "mutated";
+  expect(logService.getLogs()[0].message).not.toBe("mutated");
+});
+
+
+it("retains nested error messages and stacks in connection diagnostics", () => {
+  logService.clearLogs();
+  logService.error("login", "Login failed", { error: new Error("HTTP 503 unavailable") });
+  const details = logService.getLogs()[0].details;
+  expect(details).toContain("HTTP 503 unavailable");
+  expect(details).toContain("stack");
+});
+
+
+it("redacts quoted secrets with spaces and bearer tokens containing base64 characters", () => {
+  expect(logService.sanitizeString("password='secret with spaces' cookie=\"private session\" Bearer abc+def/ghi=="))
+    .not.toMatch(/secret|with spaces|private session|abc|def|ghi/);
 });

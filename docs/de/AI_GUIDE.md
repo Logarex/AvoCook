@@ -4,9 +4,9 @@ AvoCook funktioniert ohne KI: Rezepte, Weinkeller, Wein zum Essen, das Lesen von
 
 AvoCook hat kein eigenes KI-Konto: Du nutzt **deinen** Schlüssel beim Anbieter deiner Wahl. Mehrere Anbieter haben einen kostenlosen Tarif.
 
-## In 2 Minuten
+## Schlüssel einrichten
 
-1. Öffne **Einstellungen › Rezeptassistent** und klappe **Kostenlose KI in 2 Minuten hinzufügen** auf.
+1. Öffne **Einstellungen › Rezeptassistent** und klappe **Assistent einrichten** auf.
 2. Wähle einen Anbieter und tippe auf **Schlüssel erstellen**. Melde dich auf der Seite des Anbieters an.
 3. Erstelle einen API-Schlüssel und kopiere ihn.
 4. Zurück in AvoCook tippst du auf die Karte des Anbieters (ein Häkchen erscheint) und fügst den Schlüssel unter **API-Schlüssel** ein. Lass **Modell** auf Automatisch.
@@ -18,7 +18,7 @@ Der Schlüssel liegt im sicheren Speicher des Telefons (Schlüsselbund oder Keys
 
 | Anbieter | Kostenloser Tarif | Gut zu wissen |
 | --- | --- | --- |
-| [Google Gemini](https://aistudio.google.com/apikey) | Ja, in Google AI Studio | Schnell und großzügig. Deine Limits stehen in AI Studio. Liest Fotos. |
+| [Google Gemini](https://aistudio.google.com/apikey) | Ja, in Google AI Studio | Die Limits hängen von deinem Konto ab. Liest Fotos. |
 | [Mistral](https://console.mistral.ai/api-keys) | Ja, Tarif „Experiment“ | Französischer Anbieter, zum Ausprobieren gedacht. Eine Telefonbestätigung kann verlangt werden. |
 | [Groq](https://console.groq.com/keys) | Ja | Sehr schnelle offene Modelle. Manche lesen Fotos. |
 

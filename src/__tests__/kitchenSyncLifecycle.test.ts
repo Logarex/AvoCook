@@ -6,7 +6,7 @@ import { emptyKitchen } from "../features/kitchen/kitchen";
 import { syncedPart } from "../features/kitchen/kitchenSync";
 
 const mocks = vi.hoisted(() => ({ getItem: vi.fn(), setItem: vi.fn(async () => {}), removeItem: vi.fn(async () => {}),
-  sync: vi.fn(), client: {}, inventory: { account: "first", loaded: true, config: null } }));
+  sync: vi.fn(), client: {}, inventory: { account: "first", loaded: true, config: null as null | { cellar?: { id: number } } } }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: mocks }));
 vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove() {} }) } }));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => ({ getClient: () => mocks.client, isLocalMode: false }) }));
@@ -26,6 +26,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.clearAllMocks();
   mocks.inventory.account = "first";
+  mocks.inventory.config = null;
   mocks.inventory.loaded = true;
   mocks.getItem.mockImplementation(async (key: string) => key.includes("enabled") ? "true" : null);
   mocks.sync.mockResolvedValue({ merged: syncedPart(emptyKitchen()) });
@@ -70,4 +71,22 @@ it("waits for Pantry configuration before sending stock to the kitchen file", as
   mocks.inventory.loaded = true;
   await act(async () => { screen!.update(React.createElement(Probe, { store })); });
   expect(mocks.sync).toHaveBeenCalledTimes(1);
+});
+
+
+it("lets Pantry own the cellar and prevents the kitchen file from restoring stale bottles", async () => {
+  mocks.inventory.config = { cellar: { id: 2 } };
+  const store = makeStore("first");
+  store.data.wines = [{ id: "pantry", name: "Pantry bottle", color: "red", quantity: 2, size: 75, addedAt: "2026-12-06" }];
+  store.data.wineMoves = [];
+  const remote = { ...syncedPart(emptyKitchen()), wines: [{ ...store.data.wines![0], id: "stale", name: "Old bottle" }] };
+  mocks.sync.mockResolvedValueOnce({ merged: remote });
+  let after = store.data;
+  store.update = vi.fn(async (change) => { after = change(store.data); });
+  await act(async () => { screen = create(React.createElement(Probe, { store })); });
+  const sent = mocks.sync.mock.calls[0][1];
+  expect(sent.wines).toEqual([]);
+  expect(sent.wineMoves).toEqual([]);
+  expect(after.wines).toEqual(store.data.wines);
+  expect(after.wineMoves).toEqual([]);
 });

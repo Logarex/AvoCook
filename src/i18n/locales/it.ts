@@ -2,6 +2,30 @@ import v6, { updateIt } from "./v6/it";
 
 export default {
   translation: {
+    feedback: {
+      title: "Lascia un commento",
+      topic: "Argomento",
+      design: "Design e navigazione",
+      features: "Funzioni",
+      problem: "Un problema",
+      message: "Il tuo commento",
+      help: "Il messaggio include le versioni dell'app e del sistema. Puoi controllarlo prima di inviarlo. Le issue di GitHub sono pubbliche.",
+      email: "Apri email",
+      github: "Apri su GitHub",
+      failed: "Impossibile aprire",
+      failedHelp: "Riprova o scrivi a avocook@nephoos.com.",
+    },
+    recipeSync: {
+      pending: "Da sincronizzare",
+      failed: "Sincronizzazione incompleta",
+      failedHint: "Alcuni dati devono ancora essere sincronizzati. Vedi la diagnosi.",
+    },
+    diagnostics: {
+      privacy: "Privacy avanzata",
+      help: "Fino a 500 voci, solo per questa sessione. Password e token sono sempre nascosti. Questa modalità nasconde anche URL, email e IP. Controlla prima di condividere. Email e GitHub copiano il rapporto: incollalo nel messaggio. Condividi consente di allegare il file.",
+      email: "Email",
+      issue: "Issue GitHub",
+    },
     ...v6,
     kitchen: {
       "quantityExample": "es. 500 g, 1 l, 6",
@@ -686,8 +710,8 @@ export default {
       values: "Gratuito, open-source, senza pubblicità o tracciatori.",
       badCredentials:
         "Nome utente o password dell'app errati. Crea una password app dedicata in Nextcloud.",
-      debugLogsTitle: "Log e Debug",
-      shareLogs: "Log di Connessione e Debug",
+      debugLogsTitle: "Diagnosi",
+      shareLogs: "Diagnosi",
       copied: "Copiato!",
       logCount: "{{count}} voci registrate",
       noLogsYet: "Nessun log ancora registrato.",
@@ -1518,7 +1542,7 @@ export default {
     support: {
       emailLabel: "E-mail",
       emailFailedTitle: "Nessuna app email trovata",
-      emailFailedBody: "Non è stato possibile aprire un'app di posta. Puoi scrivermi a contact@nephoos.com.",
+      emailFailedBody: "Non è stato possibile aprire un'app di posta. Puoi scrivermi a avocook@nephoos.com.",
 
       github: "Segnala un problema su GitHub",
       website: "Sito Web",

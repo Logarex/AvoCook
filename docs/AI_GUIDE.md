@@ -4,9 +4,9 @@ AvoCook works without AI: recipes, the cellar, food and wine pairings, label and
 
 AvoCook has no AI account of its own: you use **your** key, from the provider you choose. Several providers have a free plan.
 
-## In 2 minutes
+## Set up a key
 
-1. Open **Settings › Recipe assistant** and expand **Add a free AI in 2 minutes**.
+1. Open **Settings › Recipe assistant** and expand **Set up the assistant**.
 2. Choose a provider and tap **Create a key**. Sign in on the provider’s site.
 3. Create an API key and copy it.
 4. Back in AvoCook, tap the provider’s card (a check mark appears), then paste the key in **API key**. Leave **Model** on Automatic.
@@ -18,7 +18,7 @@ The key is stored in the phone’s secure storage (Keychain or Keystore). It is 
 
 | Provider | Free plan | Good to know |
 | --- | --- | --- |
-| [Google Gemini](https://aistudio.google.com/apikey) | Yes, in Google AI Studio | Fast and generous. Your limits are shown in AI Studio. Reads photos. |
+| [Google Gemini](https://aistudio.google.com/apikey) | Yes, in Google AI Studio | Create a key in Google AI Studio. Quotas depend on your account. Reads photos. |
 | [Mistral](https://console.mistral.ai/api-keys) | Yes, “Experiment” plan | French provider, meant for trying things out. Phone verification may be asked. |
 | [Groq](https://console.groq.com/keys) | Yes | Very fast open models. Some read photos. |
 

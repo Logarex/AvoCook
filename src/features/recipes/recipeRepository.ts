@@ -41,6 +41,7 @@ import {
 } from "./offlineDatabase";
 import {
   persistRecipeImage,
+  recipeImageExists,
   pruneRecipeImageCache,
   restoreRecipeImageFromBackup
 } from "./recipeImages";
@@ -866,6 +867,30 @@ async function syncRecipes(
     failures
   );
 
+  if (persistLocal) {
+    recipes = await mapWithConcurrency(recipes, 3, async (recipe) => {
+      if (!recipe.id || dirtyRecipeIds.has(recipe.id) || !hasRecipeImageReference(recipe) || hasRecipeImageRemovalIntent(recipe)) return recipe;
+      const fallback = client.getRecipeImageUrl(recipe.id, "full");
+      const source = getRemoteRecipeImage(recipe) || getLocalRecipeImage(recipe) || fallback;
+      let imageError: unknown;
+      let cached = await cacheRecipePhoto(recipe, {
+        source, headers: client.getImageHeaders(source), cacheVersion: recipe.dateModified,
+      }, (error) => { imageError = error; });
+      if (imageError && source !== fallback) {
+        imageError = undefined;
+        cached = await cacheRecipePhoto(recipe, {
+          source: fallback, headers: client.getImageHeaders(fallback), cacheVersion: recipe.dateModified,
+        }, (error) => { imageError = error; });
+      }
+      if (imageError) {
+        failures.push(new Error(`Could not download photo for recipe ${recipe.id}`));
+        console.warn("sync", "Recipe photo remains unavailable offline", { recipeId: recipe.id, error: imageError });
+        return recipe;
+      }
+      return cached === recipe ? recipe : saveLocalRecipe(cached, false, false);
+    });
+  }
+
   rawExistingRecipes = await loadLocalRecipes();
   const dirtyLocalRecipes = replaceLocalRecipeImageReferences(
     (await loadDirtyLocalRecipes()).map((recipe) =>
@@ -1619,21 +1644,25 @@ function logWarnRecipeImageSourceMissing(recipe: Recipe) {
 
 export async function cacheRecipePhoto(
   recipe: Recipe,
-  options?: { headers?: Record<string, string> }
+  options?: { headers?: Record<string, string>; source?: string; cacheVersion?: string },
+  onError?: (error: unknown) => void
 ) {
   if (hasRecipeImageRemovalIntent(recipe)) {
     return withoutRecipeImages(recipe);
   }
 
-  const image = recipe.image || recipe.imageUrl || recipe.imagePlaceholderUrl;
+  if (recipeImageExists(getCachedRecipeImage(recipe))) return recipe;
+
+  const image = options?.source || recipe.image || recipe.imageUrl || recipe.imagePlaceholderUrl;
   if (!image) {
     return recipe;
   }
 
   try {
-    const localImage = await persistRecipeImage(image, options);
+    const localImage = await persistRecipeImage(image, { headers: options?.headers, cacheVersion: options?.cacheVersion });
     return withCachedRecipeImage(recipe, localImage);
-  } catch {
+  } catch (error) {
+    onError?.(error);
     return recipe;
   }
 }

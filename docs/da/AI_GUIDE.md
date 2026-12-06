@@ -4,9 +4,9 @@ AvoCook virker uden AI: Opskrifter, vinkælder, mad og vin samt læsning af etik
 
 AvoCook har ingen egen AI-konto: Du bruger **din** nøgle hos den udbyder, du vælger. Flere udbydere har en gratis plan.
 
-## På 2 minutter
+## Opsæt en nøgle
 
-1. Åbn **Indstillinger › Opskriftsassistent**, og fold **Tilføj en gratis AI på 2 minutter** ud.
+1. Åbn **Indstillinger › Opskriftsassistent**, og fold **Opsæt assistenten** ud.
 2. Vælg en udbyder, og tryk på **Opret en nøgle**. Log ind på udbyderens side.
 3. Opret en API-nøgle, og kopiér den.
 4. Tilbage i AvoCook trykker du på udbyderens kort (et flueben vises) og indsætter nøglen i **API-nøgle**. Lad **Model** stå på Automatisk.
@@ -18,7 +18,7 @@ Nøglen gemmes i telefonens sikre lager (Nøglering eller Keystore). Den synkron
 
 | Udbyder | Gratis plan | Godt at vide |
 | --- | --- | --- |
-| [Google Gemini](https://aistudio.google.com/apikey) | Ja, i Google AI Studio | Hurtig og generøs. Dine grænser står i AI Studio. Læser billeder. |
+| [Google Gemini](https://aistudio.google.com/apikey) | Ja, i Google AI Studio | Opret en nøgle i Google AI Studio. Kvoterne afhænger af din konto. Læser billeder. |
 | [Mistral](https://console.mistral.ai/api-keys) | Ja, planen “Experiment” | Fransk udbyder, beregnet til at prøve ting af. Telefonbekræftelse kan kræves. |
 | [Groq](https://console.groq.com/keys) | Ja | Meget hurtige åbne modeller. Nogle læser billeder. |
 

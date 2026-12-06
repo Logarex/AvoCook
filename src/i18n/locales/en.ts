@@ -2,6 +2,30 @@ import v6, { updateEn } from "./v6/en";
 
 export default {
   translation: {
+    feedback: {
+      title: "Give feedback",
+      topic: "Topic",
+      design: "Design and navigation",
+      features: "Features",
+      problem: "A problem",
+      message: "Your feedback",
+      help: "The message includes app and OS versions. You can review it before sending. GitHub issues are public.",
+      email: "Open email",
+      github: "Open on GitHub",
+      failed: "Could not open",
+      failedHelp: "Try again or write to avocook@nephoos.com.",
+    },
+    recipeSync: {
+      pending: "Pending sync",
+      failed: "Sync incomplete",
+      failedHint: "Some data still needs syncing. View diagnostics.",
+    },
+    diagnostics: {
+      privacy: "Enhanced privacy",
+      help: "Up to 500 entries, for this session only. Passwords and tokens are always hidden. This mode also hides URLs, emails and IP addresses. Review before sharing. Email and GitHub copy the report: paste it into your message. Share lets you attach the file.",
+      email: "Email",
+      issue: "GitHub issue",
+    },
     ...v6,
     kitchen: {
       "quantityExample": "e.g. 500 g, 1 l, 6",
@@ -684,8 +708,8 @@ export default {
       values: "Free, open-source, no ads and no trackers.",
       badCredentials:
         "Wrong username or app password. Create a dedicated Nextcloud app password.",
-      debugLogsTitle: "Logs & Debug",
-      shareLogs: "Connection Logs & Debug",
+      debugLogsTitle: "Diagnostics",
+      shareLogs: "Diagnostics",
       copied: "Copied!",
       logCount: "{{count}} recorded entries",
       noLogsYet: "No logs recorded yet.",
@@ -1511,7 +1535,7 @@ export default {
     support: {
       emailLabel: "Email",
       emailFailedTitle: "No email app found",
-      emailFailedBody: "No email app could be opened. You can write to me at contact@nephoos.com.",
+      emailFailedBody: "No email app could be opened. You can write to me at avocook@nephoos.com.",
 
       github: "Report an issue on GitHub",
       website: "Website",

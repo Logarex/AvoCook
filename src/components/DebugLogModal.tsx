@@ -3,6 +3,8 @@ import {
   Check,
   Copy,
   FileText,
+  Mail,
+  Bug,
   RefreshCw,
   Share2,
   Trash2,
@@ -16,9 +18,12 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSupportActions } from "../features/support/useSupportActions";
+import { DisclosureSection } from "./DisclosureSection";
 import { AppText } from "./AppText";
 import { GlassPanel } from "./GlassPanel";
 import { IconButton } from "./IconButton";
@@ -36,11 +41,14 @@ type Props = {
 export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const { openGithubIssue, contactByEmail } = useSupportActions();
+  const [privateMode, setPrivateMode] = useState(logService.getPrivateMode());
   const [copied, setCopied] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>(() => logService.getLogs());
 
   useEffect(() => {
     if (visible) {
+      setPrivateMode(logService.getPrivateMode());
       setLogs(logService.getLogs());
       setCopied(false);
     }
@@ -64,11 +72,13 @@ export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
     try {
       if (!(await logService.copyLogsToClipboard(serverUrl))) {
         Alert.alert(t("logs.exportFailedTitle"), t("logs.exportFailed"));
-        return;
+        return false;
       }
       setCopied(true);
+      return true;
     } catch {
       Alert.alert(t("logs.exportFailedTitle"), t("logs.exportFailed"));
+      return false;
     }
   };
 
@@ -99,7 +109,7 @@ export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <FileText color={colors.primary} size={22} />
-              <AppText variant="subtitle">
+              <AppText variant="subtitle" style={{ flexShrink: 1 }}>
                 {t("auth.debugLogsTitle", "Logs & Débogage")}
               </AppText>
             </View>
@@ -116,6 +126,21 @@ export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
               style={styles.closeBtn}
             />
           </View>
+
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.sm }} nestedScrollEnabled>
+          <View style={styles.subHeader}>
+            <AppText style={{ flex: 1 }}>{t("diagnostics.privacy")}</AppText>
+            <Switch
+              accessibilityLabel={t("diagnostics.privacy")}
+              value={privateMode}
+              onValueChange={(enabled) => {
+                logService.setPrivateMode(enabled);
+                setPrivateMode(enabled);
+                setLogs(logService.getLogs());
+              }}
+            />
+          </View>
+          <DisclosureSection title={t("ui.details")}><AppText muted variant="caption">{t("diagnostics.help")}</AppText></DisclosureSection>
 
           {isSelfSigned ? (
             <View style={[styles.sslBanner, { backgroundColor: colors.danger + "15", borderColor: colors.danger + "40" }]}>
@@ -195,6 +220,12 @@ export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
           </ScrollView>
 
           <View style={styles.actions}>
+            <PrimaryButton icon={Mail} label={t("diagnostics.email")} variant="ghost" style={{ flex: 1 }}
+              onPress={() => void (async () => { if (await handleCopy()) contactByEmail(); })()} />
+            <PrimaryButton icon={Bug} label={t("diagnostics.issue")} variant="ghost" style={{ flex: 1 }}
+              onPress={() => void (async () => { if (await handleCopy()) openGithubIssue(); })()} />
+          </View>
+          <View style={styles.actions}>
             <PrimaryButton
               icon={copied ? Check : Copy}
               label={copied ? t("auth.copied", "Copié !") : t("common.copy", "Copier")}
@@ -209,6 +240,7 @@ export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
               style={{ flex: 1 }}
             />
           </View>
+          </ScrollView>
         </GlassPanel>
       </View>
     </Modal>
@@ -239,7 +271,9 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xs
+    gap: spacing.xs,
+    flex: 1,
+    minWidth: 0
   },
   closeBtn: {
     height: 36,

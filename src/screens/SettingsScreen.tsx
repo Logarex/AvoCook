@@ -40,6 +40,8 @@ import {
   Switch,
   View,
 } from "react-native";
+import { FeedbackModal } from "../components/FeedbackModal";
+import { DebugLogModal } from "../components/DebugLogModal";
 import { AppIconPicker } from "../components/AppIconPicker";
 import { AiFreeGuide } from "../components/AiFreeGuide";
 import { fridgeErrorKey } from "../features/kitchen/fridgeAssistant";
@@ -113,6 +115,8 @@ export function SettingsScreen({ navigation, route }: Props) {
     recipes,
     sync: recipeSync,
   } = useRecipes();
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [showLogs, setShowLogs] = useState(false);
   const [showShoppingModes, setShowShoppingModes] = useState(false);
   const {
     keepRecipesLocal,
@@ -1324,6 +1328,12 @@ export function SettingsScreen({ navigation, route }: Props) {
         </>
       ) : null}
       {section === "assistant" ? <SommelierSettings /> : null}
+      <FeedbackModal visible={showFeedback} onClose={() => setShowFeedback(false)} />
+      {(!section || section === "about") ? <SettingsRow icon={Mail} title={t("feedback.title")} onPress={() => setShowFeedback(true)} /> : null}
+      <DebugLogModal visible={showLogs} onClose={() => setShowLogs(false)} serverUrl={credentials?.serverUrl} />
+      {section === "maintenance" || section === "account" ? (
+        <PrimaryButton icon={Bug} label={t("auth.debugLogsTitle")} onPress={() => setShowLogs(true)} variant="secondary" />
+      ) : null}
       {section === "maintenance" ? (
         <>
           <GlassPanel style={styles.section}>

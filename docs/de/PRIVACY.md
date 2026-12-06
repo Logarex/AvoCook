@@ -1,6 +1,6 @@
 # Datenschutz und Daten
 
-Stand: 29. November 2026. AvoCook enthält keine Werbung oder Analysewerkzeuge. Einige Funktionen nutzen die folgenden Netzwerkdienste.
+Stand: 6. Dezember 2026. AvoCook enthält keine Werbung oder Analysewerkzeuge. Einige Funktionen nutzen die folgenden Netzwerkdienste.
 
 ## Meine Küche, Sprache und lokale Erinnerungen
 
@@ -56,7 +56,7 @@ Wenn aktiviert, liest und schreibt die Einkaufssynchronisierung Apple Erinnerung
 
 Android-Installationen per APK suchen auf GitHub nach Updates. Store-Installationen erhalten Updates über ihren Store. Geöffnete Rezept-, Support- und Anbieterlinks kontaktieren das jeweilige Ziel.
 
-Diagnoseprotokolle bleiben lokal. Geheimnisse werden maskiert, persönliche Informationen können jedoch enthalten sein. Prüfe Berichte vor dem Kopieren oder Teilen. Sie werden nicht automatisch gesendet.
+Diagnoseprotokolle enthalten bis zu 500 Einträge im Arbeitsspeicher der aktuellen Sitzung. Bekannte Geheimnisse werden maskiert. Erweiterter Datenschutz verbirgt auch URLs und Adressen; Freitext kann dennoch persönliche Daten enthalten. Vor dem Teilen prüfen. Es wird nichts automatisch gesendet.
 
 ## Strichcodesuche
 
@@ -71,3 +71,9 @@ Allgemeine Mitteilungen werden über Expo Push und Apple oder Google zugestellt,
 ## Kontakt
 
 Nutze [das GitHub-Repository](https://github.com/Logarex/AvoCook) oder die Kontaktfunktion der App.
+
+## Website-Besuche und Feedback
+
+Die Website nutzt GoatCounter unter stats.nephoos.com zur Besuchsmessung. Die erfassten Daten stehen in der [Datenschutzerklärung](https://www.goatcounter.com/help/privacy). Dieser Zähler betrifft nur die Website; die App enthält keine Nutzungsanalyse.
+
+Feedback geben in den Einstellungen öffnet eine E-Mail oder ein GitHub-Issue mit deiner Nachricht sowie App- und Betriebssystemversion. Du kannst alles vor dem Senden prüfen. GitHub-Issues sind öffentlich. Diagnoseprotokolle werden nicht automatisch angehängt.

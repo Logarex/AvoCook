@@ -120,11 +120,11 @@ Las pull requests son bienvenidas. Consulta [CONTRIBUTING.md](../../.github/CONT
 
 ---
 
-## Apoyar el proyecto ☕
+## Apoyar el proyecto
 
 Si AvoCook te resulta útil, puedes ayudar a cubrir los costes:
 
-**[→ Donar vía Revolut](https://revolut.me/logarex)** · **[→ Donar vía PayPal](https://paypal.me/logarex31)**
+**[Donar vía Revolut](https://revolut.me/logarex)** · **[Donar vía PayPal](https://paypal.me/logarex31)**
 
 ---
 

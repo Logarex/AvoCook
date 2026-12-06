@@ -91,3 +91,44 @@ describe("Nextcloud round trip", () => {
     expect(server.putJsonWebDav).not.toHaveBeenCalled();
   });
 });
+
+describe("conditional kitchen writes", () => {
+  const base = syncedPart(emptyKitchen());
+  const local = { ...base, meals: [meal("local")] };
+  const document = (value: typeof base) => ({ app: "AvoCook", schema: 1, updatedAt: "2026-12-06T12:00:00Z", kitchen: value });
+
+  it("re-reads after a concurrent write and keeps both devices' meals", async () => {
+    const other = { ...base, meals: [meal("other")] };
+    const remote = {
+      getJsonWebDav: vi.fn(),
+      getJsonWebDavVersioned: vi.fn().mockResolvedValueOnce({ data: document(base), etag: '"v1"' })
+        .mockResolvedValueOnce({ data: document(other), etag: '"v2"' }),
+      putJsonWebDav: vi.fn().mockRejectedValueOnce({ status: 412 }).mockResolvedValueOnce(undefined),
+    };
+    const result = await syncKitchenWithRemote(remote, local, base);
+    expect(result.merged.meals.map((entry) => entry.id)).toEqual(["local", "other"]);
+    expect(remote.putJsonWebDav.mock.calls.map((call) => call[2])).toEqual(['"v1"', '"v2"']);
+    expect(remote.getJsonWebDav).not.toHaveBeenCalled();
+  });
+
+  it("creates a missing document only if another device has not created it", async () => {
+    const remote = { getJsonWebDav: vi.fn(), getJsonWebDavVersioned: vi.fn(async () => ({ data: null, etag: null })), putJsonWebDav: vi.fn(async () => {}) };
+    await syncKitchenWithRemote(remote, local, null);
+    expect(remote.putJsonWebDav).toHaveBeenCalledWith(KITCHEN_SYNC_PATH, expect.any(Object), null);
+  });
+
+  it.each([null, 'W/"weak"'])("keeps local changes when the server cannot provide a strong version: %s", async (etag) => {
+    const remote = { getJsonWebDav: vi.fn(), getJsonWebDavVersioned: vi.fn(async () => ({ data: document(base), etag })), putJsonWebDav: vi.fn() };
+    await expect(syncKitchenWithRemote(remote, local, base)).rejects.toThrow("strong ETag");
+    expect(remote.putJsonWebDav).not.toHaveBeenCalled();
+  });
+
+  it("bounds conflict retries and does not retry permissions errors", async () => {
+    const remote = { getJsonWebDav: vi.fn(), getJsonWebDavVersioned: vi.fn(async () => ({ data: document(base), etag: '"v1"' })), putJsonWebDav: vi.fn().mockRejectedValue({ status: 412 }) };
+    await expect(syncKitchenWithRemote(remote, local, base)).rejects.toMatchObject({ status: 412 });
+    expect(remote.putJsonWebDav).toHaveBeenCalledTimes(3);
+    remote.putJsonWebDav.mockClear().mockRejectedValue({ status: 403 });
+    await expect(syncKitchenWithRemote(remote, local, base)).rejects.toMatchObject({ status: 403 });
+    expect(remote.putJsonWebDav).toHaveBeenCalledOnce();
+  });
+});

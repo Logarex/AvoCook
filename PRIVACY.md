@@ -1,6 +1,6 @@
 # Privacy and data
 
-Updated: 29 November 2026. AvoCook has no advertising or analytics tools. Some features use network services as described below.
+Updated: 6 December 2026. AvoCook has no advertising or analytics tools. Some features use network services as described below.
 
 ## My kitchen, voice and local reminders
 
@@ -56,7 +56,7 @@ If enabled, shopping sync reads and writes Apple Reminders. Apple may sync those
 
 Sideloaded Android installations check GitHub for releases. Store installations use their app store for updates. Opening a source, support or provider link contacts that destination.
 
-Diagnostic logs are stored locally. Secrets are masked, but a report may still contain personal details. Review reports before copying or sharing them; they are not sent automatically.
+Diagnostic logs keep up to 500 entries in memory for the current session. Known secrets are masked. Enhanced privacy also hides URLs and addresses, but free text may still contain personal details. Review the report before sharing. Nothing is sent automatically.
 
 ## Barcode lookup
 
@@ -71,3 +71,9 @@ The relay sends generic list-change notifications through Expo Push Service and 
 ## Contact
 
 For questions, use [the GitHub repository](https://github.com/Logarex/AvoCook) or the contact button in the app.
+
+## Website visits and feedback
+
+The website uses GoatCounter at stats.nephoos.com to measure visits. GoatCounter documents the information it collects in its [privacy policy](https://www.goatcounter.com/help/privacy). This website counter is separate from the app; the app has no usage analytics.
+
+Give feedback in Settings opens an email or a GitHub issue with your message and app and OS versions. You can review it before sending. GitHub issues are public. Diagnostics are not attached automatically.
