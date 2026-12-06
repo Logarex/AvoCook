@@ -5,17 +5,17 @@ import { RecipesProvider, useRecipes } from "../features/recipes/RecipesProvider
 import { normalizeRecipe } from "../features/recipes/types";
 
 const mocks = vi.hoisted(() => ({
-  credentials: {}, getItem: vi.fn(), account: "local", local: true, initialise: vi.fn(), sync: vi.fn(),
+  appState: "active", autoRefresh: "off", credentials: {}, getItem: vi.fn(), account: "local", local: true, initialise: vi.fn(), sync: vi.fn(),
   getClient: vi.fn(), watch: vi.fn(() => () => {}),
 }));
-vi.mock("react-native", () => ({ Alert: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
+vi.mock("react-native", () => ({ Alert: {}, AppState: { get currentState() { return mocks.appState; }, addEventListener: () => ({ remove() {} }) } }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: mocks.getItem, setItem: vi.fn(async () => {}) } }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("../components/LongActionToast", () => ({ useLongActionToast: () => ({ watchLongAction: mocks.watch }) }));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => ({
   hydrated: true, isLocalMode: mocks.local, credentials: mocks.local ? null : mocks.credentials, getClient: mocks.getClient,
 }) }));
-vi.mock("../features/preferences/PreferencesProvider", () => ({ usePreferences: () => ({ hydrated: true, keepRecipesLocal: true, recipeAutoRefresh: "off" }) }));
+vi.mock("../features/preferences/PreferencesProvider", () => ({ usePreferences: () => ({ hydrated: true, keepRecipesLocal: true, recipeAutoRefresh: mocks.autoRefresh }) }));
 vi.mock("../features/recipes/recipeRepository", () => ({ RecipeSyncError: class extends Error {}, createRecipeRepository: () => ({
   initialiseRecipeStore: mocks.initialise, syncRecipes: mocks.sync,
 }) }));
@@ -32,6 +32,8 @@ const render = () => React.createElement(RecipesProvider, null, React.createElem
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.clearAllMocks();
+  mocks.appState = "active";
+  mocks.autoRefresh = "off";
   mocks.getItem.mockResolvedValue("true");
   mocks.sync.mockResolvedValue([]);
   mocks.local = true;
@@ -93,4 +95,34 @@ it("performs the first manual-mode sync separately for each Nextcloud account", 
   await act(async () => { screen!.update(render()); });
   expect(mocks.sync).toHaveBeenCalledOnce();
   expect(mocks.getItem).toHaveBeenCalledWith("recipes.firstSyncCompleted:second");
+});
+
+
+it("keeps scheduled syncs non-blocking, retries after a failure and waits while the app is in the background", async () => {
+  vi.useFakeTimers();
+  try {
+    mocks.local = false;
+    mocks.account = "first";
+    mocks.autoRefresh = "1";
+    mocks.getItem.mockResolvedValue(null);
+    mocks.initialise.mockResolvedValue([]);
+    mocks.sync.mockRejectedValueOnce(new Error("Offline")).mockResolvedValue([]);
+    await act(async () => { screen = create(render()); });
+    expect(state.lastError).toBe("Offline");
+    expect(mocks.watch).not.toHaveBeenCalled();
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(mocks.sync).toHaveBeenCalledTimes(2);
+    expect(state.lastError).toBeNull();
+    mocks.appState = "background";
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(mocks.sync).toHaveBeenCalledTimes(2);
+    mocks.appState = "active";
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(mocks.sync).toHaveBeenCalledTimes(3);
+    expect(mocks.watch).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => screen?.unmount());
+    screen = undefined;
+    vi.useRealTimers();
+  }
 });

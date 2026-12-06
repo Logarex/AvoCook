@@ -97,6 +97,8 @@ export default {
     open: "Opsæt en AI-nøgle",
   },
   cellar: {
+    moreWines: "Vis flere vine",
+    invalidNumbers: "Kontrollér antal, årstal, flaskestørrelser og priser.",
     historyTitle: "Kælderens historik",
     historyIn: "Ind {{year}}",
     historyOut: "Ud {{year}}",
@@ -347,7 +349,7 @@ export const updateDa = {
   freeAiTitle: "Opsæt assistenten",
   freeAiBody: "En trin-for-trin-guide under Indstillinger > Opskriftsassistent viser, hvordan du får en gratis nøgle fra Gemini, Mistral eller Groq, og hvad hvert valg betyder for dit privatliv.",
   reliabilityTitle: "Opstart og synkronisering",
-  reliabilityBody: "Lokale opskrifter er klar, når siden åbnes, søgning er mere flydende, og Nextcloud håndterer konflikter bedre. Diagnosen findes i indstillingerne og på loginskærmen.",
+  reliabilityBody: "Lokale opskrifter er klar, når siden åbnes, søgning er mere flydende, og Nextcloud håndterer konflikter bedre. Diagnosen findes i indstillingerne og på loginskærmen. Synkronisering forbliver diskret, loggen viser lokal tid, og tilføjelse af flasker forhindrer dobbelte gemninger og ugyldige antal. Søgning i store vinkældre er lettere.",
   importsTitle: "Import og offlinebilleder",
   importsBody: "Importerede tekster beholder opskriftens sprog. Nextcloud-billeder hentes, når lokale kopier er slået til. Synkroniseringsfejl vises og kan prøves igen.",
 };

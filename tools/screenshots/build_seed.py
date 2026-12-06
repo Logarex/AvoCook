@@ -83,6 +83,37 @@ for lang, text in T.items():
         "journals": journals,
         "menus": [{"id": "menu1", "title": text["menu"], "recipeIds": [rid("pumpkin_soup"), rid("risotto"), rid("tiramisu")]}],
     }
+    # Fictional cellar for screenshots; it contains no account or personal data.
+    notes = {
+        "fr": "Frais, avec des notes d'agrumes. À servir avec du poisson.",
+        "en": "Fresh, with citrus notes. Serve with fish.",
+        "de": "Frisch, mit Zitrusnoten. Passt zu Fisch.",
+        "es": "Fresco, con notas cítricas. Para acompañar pescado.",
+        "it": "Fresco, con note agrumate. Da abbinare al pesce.",
+        "da": "Frisk med citrusnoter. Server til fisk.",
+    }
+    wine_rows = [
+        ("chablis", "Chablis", "white", 2022, 6, 22, (2023, 2025, 2028, 2031), "Bourgogne", ["Chardonnay"]),
+        ("saint-emilion", "Saint-Émilion", "red", 2019, 4, 29, (2022, 2025, 2030, 2034), "Bordeaux", ["Merlot", "Cabernet franc"]),
+        ("gigondas", "Gigondas", "red", 2020, 3, 24, (2023, 2026, 2031, 2035), "Vallée du Rhône", ["Grenache", "Syrah"]),
+        ("sancerre", "Sancerre", "white", 2023, 3, 21, (2024, 2025, 2027, 2029), "Loire", ["Sauvignon blanc"]),
+        ("champagne", "Champagne brut", "sparkling", None, 2, 35, None, "Champagne", ["Chardonnay", "Pinot noir"]),
+        ("cotes-de-provence", "Côtes de Provence", "rose", 2024, 2, 14, (2024, 2025, 2026, 2027), "Provence", ["Grenache", "Cinsault"]),
+    ]
+    kitchen["wines"] = []
+    kitchen["wineMoves"] = []
+    for i, (key, name, color, vintage, qty, price, window, region, grapes) in enumerate(wine_rows):
+        wid = f"demo-{key}"
+        wine = {"id": wid, "name": name, "appellation": name, "region": region, "country": "FR", "color": color,
+                "quantity": qty, "size": 75, "purchasePrice": price, "location": f"A{i + 1}", "grapes": grapes, "addedAt": "2026-11-15"}
+        if vintage: wine["vintage"] = vintage
+        if window: wine["window"] = dict(zip(["from", "peakFrom", "peakUntil", "until"], window), source="user")
+        if key == "chablis":
+            wine["notes"] = notes[lang]
+            wine["tastings"] = [{"id": "demo-tasting", "date": "2026-11-20", "rating": 4, "notes": notes[lang]}]
+        kitchen["wines"].append(wine)
+        kitchen["wineMoves"].append({"id": f"demo-move-{key}", "wineId": wid, "date": "2026-11-15", "delta": qty, "reason": "purchase", "price": price})
+    kitchen["cellarRemindersEnabled"] = False
     shopping = [{"label": label, "checked": checked} for label, checked in text["shopping"]]
     backup = {
         "app": "AvoCook",

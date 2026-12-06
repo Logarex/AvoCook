@@ -109,12 +109,13 @@ export function ScreenshotHarness() {
         [SEEDED_KEY, lang],
       ]);
       console.info("screenshots", `Seeded ${result.recipes.length} recipes (${lang})`);
+      await fetch(`${SCREENSHOT_HOST}/capture-state`, { method: "POST", body: JSON.stringify({ lang, status: "ready" }) });
     })().catch((error: unknown) => console.warn("screenshots", "Seed failed", error));
     // Runs once, when every store is ready.
   }, [auth.isLocalMode, recipes.loading, kitchen.ready, shopping.loading, recipes, kitchen, shopping]);
 
   useEffect(() => {
-    const handle = async (url: string | null) => {
+    const handle = async (url: string | null, command?: string) => {
       const match = url?.match(/^avocook:\/\/shot\/([A-Za-z]+)(?:\?(.*))?$/);
       if (!match) return;
       const screen = match[1] as keyof RootStackParamList;
@@ -133,6 +134,8 @@ export function ScreenshotHarness() {
         ? [{ name: screen, params }]
         : [{ name: "Recipes" }, { name: screen, params }];
       state.current.navigation.reset({ index: routes.length - 1, routes } as never);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      await fetch(`${SCREENSHOT_HOST}/capture-state`, { method: "POST", body: JSON.stringify({ lang: i18n.language, status: "screen", command, screen }) }).catch(() => undefined);
     };
     const subscription = Linking.addEventListener("url", ({ url }) => void handle(url));
     // iOS asks before opening links from simctl, so the capture script can
@@ -146,7 +149,7 @@ export function ScreenshotHarness() {
           const stale = last === null;
           if (line === last) return;
           last = line;
-          if (!stale && line) void handle(line.split(" ")[1] ?? null);
+          if (!stale && line) void handle(line.split(" ")[1] ?? null, line.split(" ")[0]);
         })
         .catch(() => undefined);
     }, 700);

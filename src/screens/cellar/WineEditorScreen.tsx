@@ -1,6 +1,7 @@
+import { parseWineNumber } from "./wineEditorNumbers";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RefreshCw } from "lucide-react-native";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "../../components/AppText";
@@ -45,10 +46,7 @@ type Form = {
 };
 
 const asText = (value: number | undefined) => (value === undefined ? "" : String(value));
-const number = (value: string) => {
-  const parsed = Number(value.replace(",", ".").replace(/[^\d.]/g, ""));
-  return value.trim() && Number.isFinite(parsed) ? parsed : undefined;
-};
+const number = parseWineNumber;
 const year = (value: string) => {
   const parsed = number(value);
   return parsed !== undefined && Number.isInteger(parsed) && parsed >= 1800 && parsed <= 2200 ? parsed : undefined;
@@ -89,6 +87,7 @@ export function WineEditorScreen({ navigation, route }: Props) {
   const [windowSource, setWindowSource] = useState<DrinkingWindow["source"]>(existing?.window?.source ?? draft?.window?.source ?? "user");
   const [suggesting, setSuggesting] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saveInFlight = useRef(false);
   const uncertain = new Set(draft?.uncertain ?? []);
   const suggestions = useMemo(() => (suggesting ? searchAppellations(form.appellation || form.name) : []), [suggesting, form.appellation, form.name]);
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => ({ ...current, [key]: value }));
@@ -120,9 +119,21 @@ export function WineEditorScreen({ navigation, route }: Props) {
   };
 
   const save = async () => {
+    if (saveInFlight.current) return;
     const name = form.name.trim() || form.appellation.trim();
     if (!name) {
       Alert.alert(t("cellar.nameRequiredTitle"), t("cellar.nameRequired"));
+      return;
+    }
+    const numericFields = [form.price, form.value, form.size, form.vintage, form.from, form.peakFrom, form.peakUntil, form.until, ...(!existing ? [form.quantity] : [])];
+    const quantity = number(form.quantity);
+    const size = number(form.size);
+    const invalid = numericFields.some((value) => value.trim() && number(value) === undefined) ||
+      [form.vintage, form.from, form.peakFrom, form.peakUntil, form.until].some((value) => value.trim() && year(value) === undefined) ||
+      (!existing && (quantity === undefined || !Number.isInteger(quantity) || quantity < 1 || quantity > 100_000)) ||
+      (form.size.trim() && (size === undefined || !Number.isInteger(size) || size <= 0 || size > 3000));
+    if (invalid) {
+      Alert.alert(t("common.error"), t("cellar.invalidNumbers"));
       return;
     }
     const window: DrinkingWindow | undefined =
@@ -156,6 +167,7 @@ export function WineEditorScreen({ navigation, route }: Props) {
       ...(form.notes.trim() ? { notes: form.notes.trim().slice(0, 4000) } : {}),
       ...(form.barcode ? { barcode: form.barcode } : {}),
     };
+    saveInFlight.current = true;
     setSaving(true);
     try {
       if (existing) {
@@ -169,6 +181,7 @@ export function WineEditorScreen({ navigation, route }: Props) {
     } catch {
       Alert.alert(t("common.error"), t("cellar.actionError"));
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   };

@@ -97,6 +97,8 @@ export default {
     open: "Set up an AI key",
   },
   cellar: {
+    moreWines: "Show more wines",
+    invalidNumbers: "Check the quantities, years, bottle sizes and prices entered.",
     historyTitle: "Cellar history",
     historyIn: "In {{year}}",
     historyOut: "Out {{year}}",
@@ -347,7 +349,7 @@ export const updateEn = {
   freeAiTitle: "Set up the assistant",
   freeAiBody: "A step-by-step guide in Settings > Recipe assistant shows how to get a free key from Gemini, Mistral or Groq, and what each choice means for your privacy.",
   reliabilityTitle: "Startup and sync",
-  reliabilityBody: "Local recipes are ready when the page opens, search is smoother and Nextcloud sync has stronger conflict protection. Diagnostics are available in Settings and on the login screen.",
+  reliabilityBody: "Local recipes are ready when the page opens, search is smoother and Nextcloud sync has stronger conflict protection. Diagnostics are available in Settings and on the login screen. Sync stays discreet, logs use local time and bottle entry prevents duplicate saves and invalid quantities. Searching large cellars is lighter.",
   importsTitle: "Imports and offline photos",
   importsBody: "Text imports keep the recipe's language. Nextcloud photos are downloaded when local copies are enabled. Sync failures are visible and can be retried.",
 };

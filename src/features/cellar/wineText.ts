@@ -164,15 +164,25 @@ export async function lookupWineBarcode(barcode: string, language: string, signa
   if (!/^\d{8,14}$/.test(barcode)) throw new Error("invalidBarcode");
   const lang = language.split("-")[0].replace(/[^a-z]/g, "");
   const fields = `product_name,product_name_${lang},brands,quantity`;
-  const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}?fields=${fields}`, {
-    signal,
-    headers: { "User-Agent": `AvoCook/${APP_VERSION} (https://github.com/Logarex/AvoCook)` },
-  });
-  if (response.status === 404) return { name: "", color: "red", barcode, uncertain: ["name", "color", "vintage"] };
-  if (!response.ok) throw new Error("productNetworkError");
-  const product = parseWineProduct(barcode, await response.json(), lang);
-  if (!product) return { name: "", color: "red", barcode, uncertain: ["name", "color", "vintage"] };
-  return draftFromProduct(product);
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  if (signal?.aborted) controller.abort();
+  const timeout = setTimeout(abort, 15_000);
+  try {
+    const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}?fields=${fields}`, {
+      signal: controller.signal,
+      headers: { "User-Agent": `AvoCook/${APP_VERSION} (https://github.com/Logarex/AvoCook)` },
+    });
+    if (response.status === 404) return { name: "", color: "red", barcode, uncertain: ["name", "color", "vintage"] };
+    if (!response.ok) throw new Error("productNetworkError");
+    const product = parseWineProduct(barcode, await response.json(), lang);
+    if (!product) return { name: "", color: "red", barcode, uncertain: ["name", "color", "vintage"] };
+    return draftFromProduct(product);
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
+  }
 }
 
 export function draftFromProduct(product: WineProduct): WineDraft {

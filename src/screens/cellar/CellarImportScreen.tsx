@@ -43,18 +43,22 @@ export function CellarImportScreen({ navigation, route }: Props) {
   const { colors } = useAppTheme();
   const cellar = useCellar();
   const mode = route.params.mode;
+  const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState<Review | null>(null);
   const [manualCode, setManualCode] = useState("");
   const scanAvailable = isDeviceScanAvailable();
 
   const run = async (task: () => Promise<void>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     try {
       await task();
     } catch (error) {
       if (!isCancel(error)) Alert.alert(t("common.error"), t("cellar.importError"));
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };

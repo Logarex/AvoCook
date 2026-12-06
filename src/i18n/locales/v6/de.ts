@@ -97,6 +97,8 @@ export default {
     open: "KI-Schlüssel einrichten",
   },
   cellar: {
+    moreWines: "Mehr Weine anzeigen",
+    invalidNumbers: "Prüfe Mengen, Jahre, Flaschengrößen und Preise.",
     historyTitle: "Kellerverlauf",
     historyIn: "Zugänge {{year}}",
     historyOut: "Abgänge {{year}}",
@@ -347,7 +349,7 @@ export const updateDe = {
   freeAiTitle: "Assistent einrichten",
   freeAiBody: "Eine Schritt-für-Schritt-Anleitung unter Einstellungen > Rezeptassistent zeigt, wie du einen kostenlosen Schlüssel bei Gemini, Mistral oder Groq bekommst und was jede Wahl für deine Privatsphäre bedeutet.",
   reliabilityTitle: "Start und Synchronisierung",
-  reliabilityBody: "Lokale Rezepte sind beim Öffnen der Seite bereit, die Suche ist flüssiger und Nextcloud-Konflikte werden besser abgefangen. Die Diagnose ist in den Einstellungen und bei der Anmeldung verfügbar.",
+  reliabilityBody: "Lokale Rezepte sind beim Öffnen der Seite bereit, die Suche ist flüssiger und Nextcloud-Konflikte werden besser abgefangen. Die Diagnose ist in den Einstellungen und bei der Anmeldung verfügbar. Die Synchronisierung bleibt unaufdringlich, das Protokoll zeigt die Ortszeit und die Flascheneingabe verhindert doppelte Einträge und ungültige Mengen. Die Suche in großen Kellern wurde entlastet.",
   importsTitle: "Importe und Offline-Fotos",
   importsBody: "Textimporte behalten die Sprache des Rezepts. Nextcloud-Fotos werden bei aktivierter lokaler Kopie heruntergeladen. Synchronisierungsfehler sind sichtbar und können erneut versucht werden.",
 };

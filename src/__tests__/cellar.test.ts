@@ -20,7 +20,7 @@ import { dishFeatures, pairWines, recipesForWine, scoreWine } from "../features/
 import { qrLabelsHtml, qrSvg, wineIdFromQr, wineLink } from "../features/cellar/qrLabels";
 import { buildSommelierPrompt, parseSommelierAnswer, DEFAULT_SOMMELIER_CONTEXT } from "../features/cellar/sommelier";
 import type { Wine } from "../features/cellar/types";
-import { draftFromProduct, invoiceDrafts, invoiceRows, parseWineProduct, wineDraftFromText } from "../features/cellar/wineText";
+import { draftFromProduct, lookupWineBarcode, invoiceDrafts, invoiceRows, parseWineProduct, wineDraftFromText } from "../features/cellar/wineText";
 import { emptyKitchen, parseKitchenData } from "../features/kitchen/kitchen";
 import { applySyncedKitchen, mergeSyncedKitchen, syncedPart } from "../features/kitchen/kitchenSync";
 import { adjacentMainTab, normalizeMainTabs, parseStoredMainTabs, toggleMainTab } from "../features/preferences/mainTabs";
@@ -369,5 +369,42 @@ describe("tab choice", () => {
     expect(adjacentMainTab([...full], "kitchen", 1)).toBe("shoppingList");
     expect(adjacentMainTab([...full], "recipes", -1)).toBeUndefined();
     expect(adjacentMainTab([...full], "community", 1)).toBeUndefined();
+  });
+});
+
+
+describe("wine barcode requests", () => {
+  it("keeps an unknown barcode editable instead of inventing wine details", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ status: 404 }));
+    try {
+      await expect(lookupWineBarcode("1234567890123", "fr-FR")).resolves.toMatchObject({
+        name: "", barcode: "1234567890123", uncertain: ["name", "color", "vintage"],
+      });
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("stops a barcode lookup after 15 seconds and relays cancellation", async () => {
+    vi.useFakeTimers();
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal("fetch", vi.fn((_url: string, options: { signal: AbortSignal }) => {
+      signals.push(options.signal);
+      return new Promise((_resolve, reject) => {
+        const abort = () => reject(new DOMException("Aborted", "AbortError"));
+        if (options.signal.aborted) abort();
+        else options.signal.addEventListener("abort", abort, { once: true });
+      });
+    }));
+    try {
+      const timed = expect(lookupWineBarcode("1234567890123", "fr")).rejects.toMatchObject({ name: "AbortError" });
+      await vi.advanceTimersByTimeAsync(15_000);
+      await timed;
+      expect(signals[0].aborted).toBe(true);
+      const controller = new AbortController();
+      const cancelled = expect(lookupWineBarcode("1234567890123", "fr", controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+      controller.abort();
+      await cancelled;
+      expect(signals[1].aborted).toBe(true);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
   });
 });

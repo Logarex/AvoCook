@@ -185,15 +185,11 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
     }
 
     syncInFlightRef.current = true;
-    let stopLongActionNotice = () => {};
     setSyncing(true);
     try {
       const firstSyncCompleted = await AsyncStorage.getItem(firstSyncKey)
         .catch(() => null);
       const isFirstSync = firstSyncCompleted !== "true";
-      if (isFirstSync) {
-        stopLongActionNotice = watchLongAction("longActions.sync");
-      }
       const synced = await syncRecipes(client, keepRecipesLocal);
       if (!mounted.current) return;
       setRecipes(synced);
@@ -215,9 +211,8 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
     } finally {
       syncInFlightRef.current = false;
       setSyncing(false);
-      stopLongActionNotice();
     }
-  }, [accountKey, firstSyncKey, getClient, keepRecipesLocal, watchLongAction, syncRecipes, initialiseRecipeStore]);
+  }, [accountKey, firstSyncKey, getClient, keepRecipesLocal, syncRecipes, initialiseRecipeStore]);
 
   useEffect(() => {
     const client = getClient();

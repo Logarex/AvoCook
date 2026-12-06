@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("react-native", () => ({ Switch: "Switch", Modal: "Modal", Pressable: "Pressable", ScrollView: "ScrollView", View: "View", Platform: { select: () => "monospace" }, StyleSheet: { create: (styles: unknown) => styles }, Alert: { alert: mocks.alert } }));
 vi.mock("lucide-react-native", () => ({ ChevronDown: "ChevronDown", Mail: "Mail", Bug: "Bug", AlertTriangle: "Warning", Check: "Check", Copy: "Copy", FileText: "File", RefreshCw: "Refresh", Share2: "Share", Trash2: "Trash", X: "Close" }));
 vi.mock("../features/support/useSupportActions", () => ({ useSupportActions: () => ({ openGithubIssue: mocks.github, contactByEmail: mocks.email }) }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "fr" } }) }));
 vi.mock("../theme/ThemeProvider", () => ({ useAppTheme: () => ({ colors: { primary: "green", background: "white", border: "grey" } }) }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassPanel", () => ({ GlassPanel: "Panel" }));
@@ -66,4 +66,16 @@ it("updates the preview when privacy is changed", async () => {
   const privacy = screen.root.findByType("Switch" as never);
   await act(async () => privacy.props.onValueChange(false));
   expect(mocks.privateMode).toBe(false);
+});
+
+
+it("displays each entry using the device's local time instead of slicing UTC", async () => {
+  mocks.logs = [{ id: "local-time", timestamp: "2026-12-06T13:00:13Z", level: "NETWORK", tag: "network", message: "Request completed" }];
+  const localTime = vi.spyOn(Date.prototype, "toLocaleTimeString").mockReturnValue("14:00:13");
+  try {
+    await render();
+    expect(JSON.stringify(screen.toJSON())).toContain("14:00:13");
+    expect(localTime).toHaveBeenCalledWith("fr", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    expect(localTime.mock.instances[0]).toEqual(new Date("2026-12-06T13:00:13Z"));
+  } finally { localTime.mockRestore(); }
 });

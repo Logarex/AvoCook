@@ -13,6 +13,7 @@ AvoCook ist eine kostenlose Open-Source-App für iOS und Android. Ich entwickle 
   <img src="../../assets/screenshots/de/recipe.png" width="200" alt="Rezeptdetails" />
   <img src="../../assets/screenshots/de/planning.png" width="200" alt="Wochenplan" />
   <img src="../../assets/screenshots/de/stock.png" width="200" alt="Vorrat" />
+  <img src="../../assets/screenshots/de/cellar.png" width="200" alt="Weinkeller" />
 </p>
 
 ## Funktionen

@@ -319,6 +319,8 @@ class LogService {
       "AvoCook Debug & Connection Log Report",
       "==========================================",
       `Date: ${new Date().toISOString()}`,
+      `Device local time: ${new Date().toString()}`,
+      "Log timestamps: UTC (ISO 8601). The in-app viewer uses device local time.",
       `App Version: ${appVersion}`,
       `Platform: ${osName} (OS Version: ${osVersion})`,
       serverUrl ? `Target Server: ${this.protectPrivacy(this.sanitizeString(serverUrl))}` : null,

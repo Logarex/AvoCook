@@ -39,7 +39,7 @@ type Props = {
 };
 
 export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useAppTheme();
   const { openGithubIssue, contactByEmail } = useSupportActions();
   const [privateMode, setPrivateMode] = useState(logService.getPrivateMode());
@@ -205,7 +205,7 @@ export function DebugLogModal({ visible, onClose, serverUrl }: Props) {
                       [{log.level}] [{log.tag}]
                     </AppText>
                     <AppText muted variant="caption" style={styles.logTime}>
-                      {log.timestamp.slice(11, 19)}
+                      {new Date(log.timestamp).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}
                     </AppText>
                   </View>
                   <AppText style={styles.logMessage}>{log.message}</AppText>

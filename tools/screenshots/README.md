@@ -1,8 +1,8 @@
 # Store screenshots
 
-Builds a demo kitchen (10 recipes with photos, planning, stock, shopping list) in every app language, captures the same 8 screens on each device and exports them for the App Store, Google Play, the README and the website.
+Builds a demo kitchen (10 recipes with photos, planning, stock, shopping list and six fictional wines) in every app language, captures the same 10 screens on each device and exports them for the App Store, Google Play, the README and the website.
 
-Screens: `recipe_list`, `recipe`, `today`, `planning`, `cooking`, `stock`, `shopping`, `seasonal`.
+Screens: `recipe_list`, `recipe`, `today`, `planning`, `cooking`, `stock`, `shopping`, `cellar`, `wine`, `seasonal`.
 
 | Target | Device | Size |
 | --- | --- | --- |
@@ -15,14 +15,14 @@ Screens: `recipe_list`, `recipe`, `today`, `planning`, `cooking`, `stock`, `shop
 
 ```sh
 python3 tools/screenshots/build_seed.py          # writes tools/screenshots/.out/seed-<lang>.json
-cd tools/screenshots/.out && python3 -m http.server 8765 --bind 127.0.0.1
+python3 tools/screenshots/serve.py
 ```
 
 Texts live in `content.py`; photos in `photos/` (Unsplash License, free to use without attribution).
 
 ## 2. Screenshot build
 
-`EXPO_PUBLIC_SCREENSHOT_HOST` turns on `src/features/screenshots/ScreenshotHarness.tsx`. Without it the harness is not mounted. With it, the first launch switches to local mode and imports the demo kitchen; the capture script then opens each screen through `avocook://shot/...` links (Android) or `.out/nav.txt` (iOS, which asks before opening links from `simctl`). Never ship this build.
+`EXPO_PUBLIC_SCREENSHOT_HOST` turns on `src/features/screenshots/ScreenshotHarness.tsx`. Without it the harness is not mounted. With it, the first launch switches to local mode and imports the demo kitchen; the capture script then opens each screen through `avocook://shot/...` links (Android) or `.out/nav.txt` (used by the capture script on both platforms). Never ship this build.
 
 ```sh
 export EXPO_PUBLIC_SCREENSHOT_HOST=http://localhost:8765
@@ -35,7 +35,7 @@ xcodebuild -workspace ios/AvoCook.xcworkspace -scheme AvoCook -configuration Rel
 adb reverse tcp:8765 tcp:8765
 ```
 
-Set a clean status bar first: `xcrun simctl status_bar <udid> override --time 9:41 …` on iOS, System UI demo mode on Android.
+The capture script sets 9:41, full Wi-Fi and a full battery that is not charging. Use dedicated disposable simulators: the script clears the installed app’s local data. Capture one device at a time; the helper acknowledges each screen before it is saved. Each navigation command has its own identifier and is retried if startup takes longer.
 
 ## 3. Capture and export
 
@@ -45,7 +45,11 @@ tools/screenshots/capture.sh <ios-udid|android> <lang> <raw-dir>/<device>/<lang>
 python3 tools/screenshots/export.py <raw-dir>
 ```
 
-`export.py` writes `store/screenshots/ios/<locale>/{iphone,ipad,duo-int,duo-out}/` and `store/screenshots/android/<locale>/phoneScreenshots/` (ignored by Git, upload them by hand or with Fastlane) and replaces `assets/screenshots/<lang>/` used by the README and the website.
+Capture all ten screens in all six languages on iPhone, iPad and Android before exporting. Duo captures are optional; previous Duo assets are removed when they are not recaptured.
+
+`export.py` adds a background and a short localized caption to store images. iPhone images and Apple banners share a frame with rounded display corners, side buttons and the Dynamic Island. App Store sets contain ten images; Google Play sets contain eight and a 1024 × 500 feature graphic. Raw captures remain in `store/screenshots/raw/`. The exporter keeps a rollback copy next to the raw capture directory and checks every source before replacing assets.
+
+`export.py` writes `store/screenshots/ios/<locale>/{iphone,ipad,duo-int,duo-out}/` and `store/screenshots/android/<locale>/phoneScreenshots/` (ignored by Git, upload them by hand or with Fastlane) and replaces `assets/screenshots/<lang>/` used by the README and the website. These images use the same iPhone frame without the store background or captions; transparent corners work on both light and dark pages.
 
 ## 4. App Store creative assets (iOS 27)
 

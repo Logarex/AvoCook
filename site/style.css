@@ -239,9 +239,8 @@ figure {
 .intro-shot img,
 .shot img {
   width: 100%;
-  border-radius: 18px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  display: block;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .12));
 }
 
 .shot-placeholder {

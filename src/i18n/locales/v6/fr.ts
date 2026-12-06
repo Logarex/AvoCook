@@ -97,6 +97,8 @@ export default {
     open: "Configurer une clé d’IA",
   },
   cellar: {
+    moreWines: "Afficher plus de vins",
+    invalidNumbers: "Vérifiez les quantités, années, contenances et prix saisis.",
     historyTitle: "Historique de la cave",
     historyIn: "Entrées {{year}}",
     historyOut: "Sorties {{year}}",
@@ -347,7 +349,7 @@ export const updateFr = {
   freeAiTitle: "Configurer l'assistant",
   freeAiBody: "Un guide pas à pas dans Réglages > Assistant de recettes montre comment obtenir une clé gratuite chez Gemini, Mistral ou Groq, et ce que chaque choix implique pour votre vie privée.",
   reliabilityTitle: "Démarrage et synchronisation",
-  reliabilityBody: "Les recettes locales s'affichent dès l'ouverture de la page, la recherche est plus fluide et les synchronisations Nextcloud sont mieux protégées. Les diagnostics sont accessibles depuis les réglages et la connexion.",
+  reliabilityBody: "Les recettes locales s'affichent dès l'ouverture de la page, la recherche est plus fluide et les synchronisations Nextcloud sont mieux protégées. Les diagnostics sont accessibles depuis les réglages et la connexion. La synchronisation reste discrète, le journal affiche l'heure locale et l'ajout de bouteilles évite les doubles enregistrements et les quantités invalides. La recherche dans les grandes caves a été allégée.",
   importsTitle: "Imports et photos hors ligne",
   importsBody: "Les imports de texte gardent la langue de la recette. Les photos Nextcloud sont téléchargées si la copie locale est activée. Les échecs de synchronisation sont visibles et peuvent être réessayés.",
 };

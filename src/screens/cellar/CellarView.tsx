@@ -16,7 +16,7 @@ import {
   Sparkles,
   Wine as WineIcon,
 } from "lucide-react-native";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { ActionMenu } from "../../components/ActionMenu";
@@ -106,24 +106,37 @@ export function CellarView() {
   const cellar = useCellar();
   const money = useMoney();
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(24);
+  const changeQuery = useCallback((value: string) => { setLimit(24); setQuery(value); }, []);
+  const deferredQuery = useDeferredValue(query);
   // Keeps the bottles shared through Pantry fresh while the cellar is on screen.
   useInventoryFocus(true);
-  const searchAtBottom = useBottomSearch({ placeholder: t("cellar.search"), value: query, onChangeText: setQuery });
+  const searchAtBottom = useBottomSearch({ placeholder: t("cellar.search"), value: query, onChangeText: changeQuery });
   const [color, setColor] = useState<WineColor | "all">("all");
   const [adding, setAdding] = useState(false);
   const summary = useMemo(() => cellarSummary(cellar.wines), [cellar.wines]);
   const toOpen = useMemo(() => winesToOpen(cellar.wines), [cellar.wines]);
+  const searchIndex = useMemo(() => cellar.wines.map((wine) => ({
+    wine,
+    text: foldAppellation([wine.name, wine.producer, wine.appellation, wine.region, wine.location, wine.vintage, wine.grapes?.join(" ")].filter(Boolean).join(" ")),
+  })), [cellar.wines]);
   const filtered = useMemo(() => {
-    const folded = foldAppellation(query);
-    return cellar.wines.filter((wine) =>
-      (color === "all" || wine.color === color) &&
-      (!folded || foldAppellation([wine.name, wine.producer, wine.appellation, wine.region, wine.location, wine.vintage, wine.grapes?.join(" ")].filter(Boolean).join(" ")).includes(folded)),
-    );
-  }, [cellar.wines, query, color]);
-  const inCellar = filtered.filter((wine) => wine.quantity > 0);
-  const finished = filtered.filter((wine) => wine.quantity === 0);
-  const groups = STAGE_ORDER.map((stage) => ({ stage, wines: inCellar.filter((wine) => wineStage(wine) === stage) })).filter((group) => group.wines.length);
-  const moves = wineMoves({ wines: cellar.wines, moves: cellar.moves }, undefined, 1);
+    const folded = foldAppellation(deferredQuery);
+    return searchIndex.filter(({ wine, text }) => (color === "all" || wine.color === color) && (!folded || text.includes(folded))).map(({ wine }) => wine);
+  }, [searchIndex, deferredQuery, color]);
+  const inCellar = useMemo(() => filtered.filter((wine) => wine.quantity > 0), [filtered]);
+  const finished = useMemo(() => filtered.filter((wine) => wine.quantity === 0), [filtered]);
+  const groups = useMemo(() => STAGE_ORDER.map((stage) => ({ stage, wines: inCellar.filter((wine) => wineStage(wine) === stage) })).filter((group) => group.wines.length), [inCellar]);
+  const visibleGroups = useMemo(() => {
+    let remaining = limit;
+    return groups.flatMap((group) => {
+      const wines = group.wines.slice(0, remaining);
+      remaining -= wines.length;
+      return wines.length ? [{ ...group, wines }] : [];
+    });
+  }, [groups, limit]);
+  const visibleFinished = finished.slice(0, limit);
+  const moves = useMemo(() => wineMoves({ wines: cellar.wines, moves: cellar.moves }, undefined, 1), [cellar.wines, cellar.moves]);
   const lastMove = moves[0];
   const lastWine = lastMove ? cellar.wines.find((wine) => wine.id === lastMove.wineId) : undefined;
   const presentColors = WINE_COLORS.filter((value) => cellar.wines.some((wine) => wine.color === value));
@@ -248,7 +261,7 @@ export function CellarView() {
       ) : null}
 
       <View style={styles.section}>
-        {searchAtBottom ? null : <SearchField value={query} onChangeText={setQuery} placeholder={t("cellar.search")} />}
+        {searchAtBottom ? null : <SearchField value={query} onChangeText={changeQuery} placeholder={t("cellar.search")} />}
         {presentColors.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {(["all", ...presentColors] as (WineColor | "all")[]).map((value) => {
@@ -258,7 +271,7 @@ export function CellarView() {
                   key={value}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  onPress={() => setColor(value)}
+                  onPress={() => { setLimit(24); setColor(value); }}
                   style={[styles.chip, { backgroundColor: selected ? colors.text : colors.surfaceGlassStrong, borderColor: colors.border }]}
                 >
                   <AppText variant="caption" style={{ color: selected ? colors.background : colors.text, fontWeight: selected ? "700" : "500" }}>
@@ -271,7 +284,7 @@ export function CellarView() {
         ) : null}
       </View>
 
-      {groups.map(({ stage, wines }) => (
+      {visibleGroups.map(({ stage, wines }) => (
         <View key={stage} style={styles.section}>
           <AppText variant="label" muted>{t(`cellar.stage_${stage}`)}</AppText>
           <GlassPanel style={styles.list}>
@@ -281,15 +294,18 @@ export function CellarView() {
           </GlassPanel>
         </View>
       ))}
-      {!groups.length ? <AppText muted>{t("cellar.noMatch")}</AppText> : null}
+      {!filtered.length ? <AppText muted>{t("cellar.noMatch")}</AppText> : null}
+
+      {inCellar.length > limit ? <PrimaryButton label={t("cellar.moreWines")} variant="ghost" onPress={() => setLimit((value) => value + 24)} /> : null}
 
       {finished.length ? (
         <DisclosureSection title={t("cellar.finished", { count: finished.length })}>
           <GlassPanel style={styles.list}>
-            {finished.map((wine, index) => (
-              <WineRow key={wine.id} wine={wine} last={index === finished.length - 1} onPress={() => navigation.navigate("WineDetail", { id: wine.id })} />
+            {visibleFinished.map((wine, index) => (
+              <WineRow key={wine.id} wine={wine} last={index === visibleFinished.length - 1} onPress={() => navigation.navigate("WineDetail", { id: wine.id })} />
             ))}
           </GlassPanel>
+          {finished.length > limit ? <PrimaryButton label={t("cellar.moreWines")} variant="ghost" onPress={() => setLimit((value) => value + 24)} /> : null}
         </DisclosureSection>
       ) : null}
 

@@ -97,6 +97,8 @@ export default {
     open: "Configura una chiave IA",
   },
   cellar: {
+    moreWines: "Mostra altri vini",
+    invalidNumbers: "Controlla quantità, anni, formati delle bottiglie e prezzi.",
     historyTitle: "Storico della cantina",
     historyIn: "Entrate {{year}}",
     historyOut: "Uscite {{year}}",
@@ -347,7 +349,7 @@ export const updateIt = {
   freeAiTitle: "Configura l'assistente",
   freeAiBody: "Una guida passo passo in Impostazioni > Assistente ricette spiega come ottenere una chiave gratuita da Gemini, Mistral o Groq, e cosa comporta ogni scelta per la tua privacy.",
   reliabilityTitle: "Avvio e sincronizzazione",
-  reliabilityBody: "Le ricette locali sono pronte quando apri la pagina, la ricerca è più fluida e la sincronizzazione Nextcloud protegge meglio le modifiche. La diagnosi è disponibile nelle impostazioni e nella schermata di accesso.",
+  reliabilityBody: "Le ricette locali sono pronte quando apri la pagina, la ricerca è più fluida e la sincronizzazione Nextcloud protegge meglio le modifiche. La diagnosi è disponibile nelle impostazioni e nella schermata di accesso. La sincronizzazione resta discreta, il registro usa l'ora locale e l'aggiunta di bottiglie evita salvataggi doppi e quantità non valide. La ricerca nelle cantine grandi è più leggera.",
   importsTitle: "Importazioni e foto offline",
   importsBody: "I testi importati conservano la lingua della ricetta. Le foto Nextcloud vengono scaricate se la copia locale è attiva. Gli errori di sincronizzazione sono visibili e si può riprovare.",
 };
