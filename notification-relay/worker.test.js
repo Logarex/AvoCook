@@ -69,3 +69,49 @@ test("no registered devices means no periodic Firebase reads", async () => {
   const env = { DB: database() };
   await recover(env, { changedLists: async () => { throw new Error("Should not read Firebase"); } });
 });
+
+const totalChanges = (env) => env.DB.sqlite.prepare("SELECT total_changes() AS count").get().count;
+
+test("repeated enrollments write nothing until renewal, but changed settings apply immediately", async (t) => {
+  const now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const env = { DB: database(), GOOGLE_SERVICE_ACCOUNT: "test-only" };
+  const enroll = (body = enrollment) => handleRequest(request("/subscription", body), env, context(), {
+    ...services, readList: async () => document([], new Date(now).toISOString()),
+  });
+  assert.equal((await enroll()).status, 200);
+  const initial = totalChanges(env);
+  const expiry = (await env.DB.prepare("SELECT expires_at FROM subscriptions").first()).expires_at;
+  for (let index = 0; index < 20; index++) assert.equal((await enroll()).status, 200);
+  assert.equal(totalChanges(env), initial);
+  assert.equal((await enroll({ ...enrollment, title: "Shopping" })).status, 200);
+  assert.equal((await env.DB.prepare("SELECT title FROM subscriptions").first()).title, "Shopping");
+  t.mock.method(Date, "now", () => now + 86400000);
+  assert.equal((await enroll({ ...enrollment, title: "Shopping" })).status, 200);
+  assert.equal((await env.DB.prepare("SELECT expires_at FROM subscriptions").first()).expires_at, expiry + 86400000);
+});
+
+test("enrollment preserves token transfer and immediately switches lists", async () => {
+  const env = { DB: database(), GOOGLE_SERVICE_ACCOUNT: "test-only" };
+  for (const body of [enrollment, { ...enrollment, deviceId: "replacement" }, { ...enrollment, deviceId: "replacement", code: "DEF567" }]) {
+    const response = await handleRequest(request("/subscription", body), env, context(), {
+      ...services, readList: async () => ({ ...document([]), name: `projects/test/documents/sharedLists/${body.code}` }),
+    });
+    assert.equal(response.status, 200);
+  }
+  const { results } = await env.DB.prepare("SELECT device_id, code FROM subscriptions").all();
+  assert.deepEqual(results.map((row) => ({ ...row })), [{ device_id: "replacement", code: "DEF567" }]);
+});
+
+test("idle recovery writes no rows with or without active subscriptions", async () => {
+  const env = { DB: database() };
+  const now = Date.now();
+  const idle = { dispatch: async () => {}, checkReceipts: async () => {}, changedLists: async () => [] };
+  await recover(env, idle, now);
+  assert.equal(totalChanges(env), 0);
+  await subscribe(env.DB, "receiver", "ABC234", now);
+  const initial = totalChanges(env);
+  await recover(env, idle, now);
+  await recover(env, idle, now + 60000);
+  assert.equal(totalChanges(env), initial);
+});

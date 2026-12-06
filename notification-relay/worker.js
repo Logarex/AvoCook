@@ -47,9 +47,16 @@ export async function handleRequest(request, env, context, services = {}) {
     const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM subscriptions WHERE code = ? AND expires_at > ? AND id != ?")
       .bind(body.code, now, id).first();
     if (count.count >= 100) return json({ error: "List notification capacity reached" }, 429);
+    // Foreground/token events often repeat the same enrollment. Renew at most
+    // once a day unless its contents change, avoiding table and index rewrites.
+    // Keep REPLACE semantics when a push token moves to another installation.
     await env.DB.prepare(`INSERT OR REPLACE INTO subscriptions
-      (id, uid, device_id, code, token, title, added, removed, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, uid, body.deviceId, body.code, body.token, body.title, body.added, body.removed, now + 90 * 86400000).run();
+      (id, uid, device_id, code, token, title, added, removed, expires_at)
+      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9
+      WHERE NOT EXISTS (SELECT 1 FROM subscriptions WHERE id = ?1 AND uid = ?2 AND device_id = ?3
+        AND code = ?4 AND token = ?5 AND title = ?6 AND added = ?7 AND removed = ?8 AND expires_at > ?10)`)
+      .bind(id, uid, body.deviceId, body.code, body.token, body.title, body.added, body.removed,
+        now + 90 * 86400000, now + 89 * 86400000).run();
     context.waitUntil(send(env).catch(logFailure));
     return json({ enabled: true });
   } catch (error) {

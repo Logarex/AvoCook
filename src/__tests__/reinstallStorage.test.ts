@@ -7,10 +7,15 @@ const storage = vi.hoisted(() => ({
   available: true,
   generation: 0,
   failChunk: false,
-  failLocal: false
+  failLocal: false,
+  blockedKey: "",
+  waitForRead: Promise.resolve()
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
-  getItem: async (key: string) => storage.local.get(key) ?? null,
+  getItem: async (key: string) => {
+    if (key === storage.blockedKey) await storage.waitForRead;
+    return storage.local.get(key) ?? null;
+  },
   setItem: async (key: string, value: string) => {
     if (storage.failLocal) throw new Error("Disk unavailable");
     storage.local.set(key, value);
@@ -34,9 +39,28 @@ vi.mock("expo-secure-store", () => ({
 beforeEach(() => {
   storage.local.clear(); storage.secure.clear(); storage.available = true;
   storage.failChunk = false; storage.failLocal = false;
+  storage.blockedKey = "";
 });
 
 describe("settings and community identity across reinstallations", () => {
+  it("restores the palette without waiting for an unrelated setting", async () => {
+    storage.available = false;
+    storage.blockedKey = "slow-setting";
+    let release!: () => void;
+    storage.waitForRead = new Promise<void>((resolve) => { release = resolve; });
+    const slow = reinstallStorage.getItem("slow-setting");
+    const sameKeyWrite = reinstallStorage.setItem("slow-setting", "new");
+    try {
+      storage.local.set("preferences.palette", "ocean");
+      expect(await reinstallStorage.getItem("preferences.palette")).toBe("ocean");
+      expect(storage.local.has("slow-setting")).toBe(false);
+    } finally {
+      release();
+      await Promise.all([slow, sameKeyWrite]);
+    }
+    expect(await reinstallStorage.getItem("slow-setting")).toBe("new");
+  });
+
   it("migrates existing settings without changing their values", async () => {
     storage.local.set("preferences.language", "de");
     storage.local.set("preferences.keepRecipesLocal", "false");

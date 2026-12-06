@@ -41,6 +41,10 @@ The deployment uses Firebase Spark, Workers Free, D1 Free and Expo Push. Quota e
 
 Pending messages expire after one hour. Receipts are checked after fifteen minutes, delivery records are removed after two days, and device registrations expire after 90 days without renewal. A list supports up to 100 registered devices. Recovery may combine several changes; delivery can be delayed or duplicated after a lost network response.
 
+Identical device registrations renew at most once a day; changes to the list, token or notification text apply immediately. This avoids rewriting the subscription and its indexes on every app foreground event. Idle recovery does not write rows when nothing has expired or changed. Reads still count toward the separate read quota.
+
+For a D1 quota alert, first match the account ID in the email against `npx wrangler whoami`. In that account's D1 dashboard, compare databases under Metrics > Row Metrics, then inspect query write totals with D1 Insights. The free 100,000 rows-written allowance is shared across the account and resets at 00:00 UTC. Index updates and retention deletes count as writes too; keep indexes used by the relay's queries. Do not attribute an account-wide alert to this relay without checking the database metrics.
+
 ## Checks
 
 Run `npm test --prefix notification-relay` from the repository root. On two devices sharing a list, check additions to an empty list, removals, a locked recipient, disabling notifications, and recovery after the sender closes. The sender should not receive its own notification.

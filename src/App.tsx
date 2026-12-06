@@ -89,7 +89,6 @@ export default function App() {
       startedAt: new Date().toISOString(),
     });
     initFirebaseAuth();
-    SplashScreen.hideAsync().catch(() => {});
   }, []);
 
   return (
@@ -130,10 +129,13 @@ function RootNavigator() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [currentRoute, setCurrentRoute] = useState<string>();
   const lastTab = useLastMainTab();
+  const onStartupLayout = React.useCallback(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
 
   if (!hydrated || !onboardingHydrated || !lastTab.hydrated) {
     return (
-      <View style={[styles.loading, { backgroundColor: colors.background }]}>
+      <View onLayout={onStartupLayout} style={[styles.loading, { backgroundColor: colors.background }]}>
         <AppLogo style={styles.loadingLogo} />
         <ActivityIndicator color={colors.primary} />
         <AppText muted>AvoCook</AppText>
@@ -158,7 +160,7 @@ function RootNavigator() {
   };
 
   return (
-    <>
+    <View onLayout={onStartupLayout} style={[styles.flex, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
       <NavigationContainer
         theme={navTheme}
@@ -222,7 +224,7 @@ function RootNavigator() {
           </Stack.Navigator>
         </AdaptiveNavigationLayout>
       </NavigationContainer>
-    </>
+    </View>
   );
 }
 

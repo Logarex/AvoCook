@@ -114,7 +114,7 @@ export function PreferencesProvider({
   const [nextcloudImageFolder, setNextcloudImageFolderState] = useState("");
 
   useEffect(() => {
-    void Promise.all([
+    void Promise.allSettled([
       reinstallStorage.getItem(KEEP_AWAKE_KEY),
       reinstallStorage.getItem(KEEP_RECIPES_LOCAL_KEY),
       reinstallStorage.getItem(RECIPE_AUTO_REFRESH_KEY),
@@ -130,7 +130,11 @@ export function PreferencesProvider({
       reinstallStorage.getItem(COMMUNITY_PSEUDONYM_KEY),
       reinstallStorage.getItem(NEXTCLOUD_IMAGE_FOLDER_KEY),
       reinstallStorage.getItem(COMMUNITY_TRANSLATION_LANGUAGE_KEY)
-    ]).then(
+    ]).then((results) => results.map((result) => {
+      if (result.status === "fulfilled") return result.value;
+      console.warn("preferences", "Could not restore setting", result.reason);
+      return null;
+    })).then(
       ([
         storedKeepAwake,
         storedKeepRecipesLocal,
@@ -182,11 +186,10 @@ export function PreferencesProvider({
           setLanguageState(storedLanguage);
           void i18n.changeLanguage(storedLanguage);
         }
-        const providerId = (storedProviderId as LlmSettings["providerId"]) ||
-          DEFAULT_LLM_SETTINGS.providerId;
         const preset =
-          LLM_PROVIDERS.find((p) => p.id === providerId) ??
+          LLM_PROVIDERS.find((p) => p.id === storedProviderId) ??
           LLM_PROVIDERS[0];
+        const providerId = preset.id;
         setLlmSettingsState({
           providerId,
           apiKey: storedApiKey ?? "",

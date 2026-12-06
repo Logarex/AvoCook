@@ -36,6 +36,7 @@ const AppThemeContext = createContext<AppThemeContextValue | undefined>(
 
 export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
+  const [hydrated, setHydrated] = useState(false);
   const [mode, setModeState] = useState<ThemeMode>("system");
   const [palette, setPaletteState] = useState<PaletteId>("avocado");
   const resolvedScheme = mode === "system" ? systemScheme ?? "light" : mode;
@@ -43,14 +44,25 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   const colors = useMemo(() => themeColors(isDark, palette), [isDark, palette]);
 
   useEffect(() => {
-    void reinstallStorage.getItem(STORAGE_KEY).then((stored) => {
-      if (stored === "system" || stored === "light" || stored === "dark") {
-        setModeState(stored);
+    let active = true;
+    void Promise.allSettled([
+      reinstallStorage.getItem(STORAGE_KEY),
+      reinstallStorage.getItem(PALETTE_KEY)
+    ]).then(([theme, palette]) => {
+      if (!active) return;
+      if (theme.status === "fulfilled" &&
+          (theme.value === "system" || theme.value === "light" || theme.value === "dark")) {
+        setModeState(theme.value);
       }
-    }).catch((error: unknown) => console.warn("preferences", "Could not restore theme", error));
-    void reinstallStorage.getItem(PALETTE_KEY).then((stored) => {
-      if (isPaletteId(stored)) setPaletteState(stored);
-    }).catch((error: unknown) => console.warn("preferences", "Could not restore palette", error));
+      if (palette.status === "fulfilled" && isPaletteId(palette.value)) {
+        setPaletteState(palette.value);
+      }
+      for (const result of [theme, palette]) {
+        if (result.status === "rejected") console.warn("preferences", "Could not restore theme", result.reason);
+      }
+      setHydrated(true);
+    });
+    return () => { active = false; };
   }, []);
 
   const setPalette = useCallback(async (next: PaletteId) => {
@@ -87,7 +99,7 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppThemeContext.Provider value={value}>
-      {children}
+      {hydrated ? children : null}
     </AppThemeContext.Provider>
   );
 }
