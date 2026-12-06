@@ -56,6 +56,8 @@ public class AvoCookTimerNotificationsModule: Module {
         recipeId: String,
         timerId: String,
         seconds: Double,
+        totalSeconds: Double,
+        doneLabel: String,
         promise: Promise
       ) in
       let notificationId = "timer:\(recipeId):\(timerId):\(UUID().uuidString)"
@@ -94,7 +96,9 @@ public class AvoCookTimerNotificationsModule: Module {
           recipeName: title,
           label: body,
           recipeId: recipeId,
-          seconds: seconds
+          seconds: seconds,
+          totalSeconds: totalSeconds,
+          doneLabel: doneLabel
         )
         promise.resolve(notificationId)
       }

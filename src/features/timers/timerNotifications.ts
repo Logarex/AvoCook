@@ -27,7 +27,9 @@ type NativeTimerNotificationsModule = {
     body: string,
     recipeId: string,
     timerId: string,
-    seconds: number
+    seconds: number,
+    totalSeconds: number,
+    doneLabel: string
   ) => Promise<string>;
 };
 export type TimerNotificationState = "denied" | "ready" | "unavailable";
@@ -121,13 +123,16 @@ export async function scheduleTimerNotification({
   recipeId,
   seconds,
   timerId,
-  title
+  title,
+  totalSeconds = seconds
 }: {
   body: string;
   recipeId: string;
   seconds: number;
   timerId: string;
   title: string;
+  /** Full length of the timer, for the Live Activity progress bar. */
+  totalSeconds?: number;
 }): Promise<{ notificationId: string | null; state: TimerNotificationState }> {
   const notifications = getTimerNotificationsModule();
   const state = await requestTimerNotificationPermission();
@@ -141,7 +146,9 @@ export async function scheduleTimerNotification({
       body,
       recipeId,
       timerId,
-      Math.max(1, seconds)
+      Math.max(1, seconds),
+      Math.max(seconds, totalSeconds, 1),
+      timerTranslation("kitchen.done", "Done")
     );
     return { notificationId, state };
   } catch (error) {

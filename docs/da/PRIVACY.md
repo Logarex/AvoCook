@@ -1,6 +1,6 @@
 # Privatliv og data
 
-Opdateret: 1. november 2026. AvoCook indeholder ikke reklamer eller analyseværktøjer. Nogle funktioner bruger de netværkstjenester, der er beskrevet her.
+Opdateret: 6. december 2026. AvoCook indeholder ikke reklamer eller analyseværktøjer. Nogle funktioner bruger de netværkstjenester, der er beskrevet her.
 
 ## Mit køkken, stemme og lokale påmindelser
 
@@ -44,13 +44,19 @@ Automatisk oversættelse af fællesskabsopskrifter sender teksten til Google Tra
 
 Den valgfrie køleskabsassistent sender kun et foto, når du vælger Analysér, og kun de bekræftede ingredienser og synlige ønsker, når du vælger Generér. Fotoet vedhæftes ikke opskriften og gemmes ikke i dataene for Mit køkken. At gemme det redigerbare opskriftsudkast er en separat handling og følger dine normale lager- og synkroniseringsindstillinger. Din udbyder kan opkræve betaling for disse anmodninger.
 
+## Vinkælder og sommelier
+
+Dine vine, kælderbog, smagninger, priser og lagringsvinduer gemmes i Mit køkken på enheden og indgår i sikkerhedskopierne af Mit køkken og i den valgfri synkronisering af Mit køkken med din Nextcloud. Billeder af etiketter og fakturaer læses på enheden og gemmes ikke. Stregkodeopslag sender kun stregkoden til Open Food Facts. Påmindelser fra kælderen er lokale notifikationer.
+
+Den valgfri sommelier sender et kort resumé af vinene, der stadig er i kælderen, den ret, du spørger om, og dit spørgsmål til den AI-udbyder, der er valgt i Indstillinger, med din nøgle. Planlagte måltider, noter og priser sendes kun, hvis du tillader det, og du kan læse den præcise tekst, før den sendes. På gratis planer må udbyderne bruge forespørgsler til at forbedre deres modeller.
+
 ## Apple Påmindelser, opdateringer og diagnostik
 
 Hvis du aktiverer indkøbssynkronisering, læser og skriver den i Apple Påmindelser. Apple kan synkronisere varerne via din konto, også i delte iCloud-lister, afhængigt af dine indstillinger.
 
 Android-installationer via APK tjekker GitHub for nye versioner. Installationer fra en appbutik opdateres via butikken. Åbning af opskrifts-, support- eller udbyderlinks kontakter den valgte destination.
 
-Diagnoselogfiler gemmes lokalt. Adgangskoder og nøgler skjules, men personlige oplysninger kan stadig indgå. Gennemgå rapporter, før du kopierer eller deler dem. De sendes ikke automatisk.
+Diagnosen gemmer op til 500 poster i hukommelsen under den aktuelle session. Kendte hemmeligheder skjules. Udvidet privatliv skjuler også URL’er og adresser, men fritekst kan stadig indeholde personlige oplysninger. Læs før deling. Intet sendes automatisk.
 
 ## Stregkodesøgning
 
@@ -65,3 +71,9 @@ Generelle beskeder sendes gennem Expo Push og Apple eller Google, også når app
 ## Kontakt
 
 Brug [GitHub-projektet](https://github.com/Logarex/AvoCook) eller kontaktknappen i appen.
+
+## Webstedsbesøg og feedback
+
+Webstedet bruger GoatCounter på stats.nephoos.com til at måle besøg. De indsamlede data er beskrevet i dets [privatlivspolitik](https://www.goatcounter.com/help/privacy). Tælleren gælder kun webstedet; appen indeholder ikke brugsstatistik.
+
+Giv feedback i indstillingerne åbner en e-mail eller GitHub-sag med din besked og app- og systemversioner. Du kan læse den før afsendelse. GitHub-sager er offentlige. Diagnoser vedhæftes ikke automatisk.

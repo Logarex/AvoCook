@@ -3,7 +3,7 @@
     "name": "AvoCook",
     "slug": "avocook",
     "scheme": "avocook",
-    "version": "5.1.0",
+    "version": "6.0.0",
     "locales": {
       "en": "./locales/en.json",
       "fr": "./locales/fr.json",
@@ -20,7 +20,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "4",
+      "buildNumber": "5",
       "bundleIdentifier": "org.epimac.avocook",
       "appleTeamId": "E5L7NC8M9T",
       "appStoreUrl": "https://apps.apple.com/fr/app/avocook/id6769012665",
@@ -210,6 +210,7 @@
       "./tools/plugins/withAndroidLint",
       "./tools/plugins/withOptionalCamera",
       "./tools/plugins/withIosBuildNumber",
+      "./tools/plugins/withHermesDsym",
       "./tools/plugins/withProguardRules",
       "./tools/plugins/withAlternateAppIcons",
       "expo-font",

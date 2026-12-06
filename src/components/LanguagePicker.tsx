@@ -63,7 +63,22 @@ export function LanguagePicker<Language extends string = AppLanguage>({
 
   return (
     <>
-      {variant !== "default" && nativeUI ? (
+      {variant === "minimal" ? (
+        // Same round button as the other header actions: just the language code.
+        <Pressable
+          accessibilityRole="combobox"
+          accessibilityLabel={`${pickerLabel}: ${selected?.nativeName ?? value}`}
+          accessibilityState={{ expanded: open }}
+          hitSlop={4}
+          style={({ pressed }) => [styles.roundTrigger, { opacity: pressed ? 0.7 : 1 }, style]}
+          onPress={() => setOpen(true)}
+        >
+          <GlassSurface pointerEvents="none" style={[StyleSheet.absoluteFill, styles.round, { borderColor: colors.border }]} />
+          <AppText variant="caption" style={[styles.roundLabel, { color: colors.text }]}>
+            {selected?.shortLabel ?? value.toUpperCase()}
+          </AppText>
+        </Pressable>
+      ) : variant !== "default" && nativeUI ? (
         <NativeGlassButton
           ui={nativeUI}
           fitContent
@@ -224,6 +239,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     width: "100%",
   },
+  roundTrigger: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  round: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  roundLabel: { fontWeight: "700", fontSize: 13, letterSpacing: 0.3 },
   minimalTrigger: {
     minHeight: 44,
     alignItems: "center",

@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react-native";
+import { Check, Pencil, Plus, Undo2, Utensils } from "lucide-react-native";
 import { IconButton } from "../components/IconButton";
 import { DisclosureSection } from "../components/DisclosureSection";
 import { spacing } from "../theme/colors";
@@ -23,6 +23,7 @@ import {
 } from "../features/kitchen/kitchen";
 import { markdownToPlainText } from "../features/markdown/markdown";
 import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
+import { MealWinePairing, type PairingTarget } from "./cellar/MealWinePairing";
 
 export function KitchenDailyScreen({
   today = localDate(),
@@ -32,6 +33,7 @@ export function KitchenDailyScreen({
   onStock,
   onRecipe,
   onRecord,
+  onWinePairing,
 }: {
   today?: string;
   onAdd: (slot: Meal["slot"], kind?: Meal["kind"]) => void;
@@ -40,6 +42,8 @@ export function KitchenDailyScreen({
   onStock: () => void;
   onRecipe: (id: string) => void;
   onRecord?: () => void;
+  /** Opens the sommelier for a planned meal; without it no pairing is shown. */
+  onWinePairing?: (target: PairingTarget) => void;
 }) {
   const { t, i18n } = useTranslation();
   const kitchen = useKitchen();
@@ -106,18 +110,24 @@ export function KitchenDailyScreen({
                     </AppText>
                     <AppText muted variant="caption">{t(meal.completed ? "kitchen.alreadyEaten" : "kitchen.plannedMeal")}</AppText>
                     {!!meal.notes && <AppText muted>{meal.notes}</AppText>}
-                    <View style={styles.row}>
-                      {recipe && (
+                    {onWinePairing && !meal.completed && meal.kind !== "out" && meal.kind !== "leftovers" && (kitchen.data.wines ?? []).some((wine) => wine.quantity > 0) && (
+                      <MealWinePairing wines={kitchen.data.wines ?? []} title={markdownToPlainText(title ?? "")} recipe={recipe} ingredients={meal.ingredients} onOpen={onWinePairing} />
+                    )}
+                    <View style={styles.mealActions}>
+                      {recipe ? (
                         <PrimaryButton
                           compact
                           label={t("kitchen.cooking")}
                           onPress={() => recipe.id && onRecipe(recipe.id)}
+                          style={styles.mealMain}
+                          fillAvailableSpace
+                          numberOfLines={1}
                         />
-                      )}
-                      <PrimaryButton compact variant="ghost" label={t("kitchen.edit")} onPress={() => onEdit(meal)} />
-                      <PrimaryButton
-                        compact
-                        variant="secondary"
+                      ) : <View style={styles.mealMain} />}
+                      <IconButton icon={Pencil} label={t("kitchen.edit")} onPress={() => onEdit(meal)} />
+                      <IconButton
+                        icon={meal.completed ? Undo2 : Check}
+                        tone={meal.completed ? "default" : "primary"}
                         disabled={busy}
                         label={t(
                           meal.completed
@@ -179,15 +189,21 @@ export function KitchenDailyScreen({
               ),
             })}
           </AppText>
-          <View style={styles.row}>
+          <View style={styles.pairRow}>
             <PrimaryButton
-              compact
+              fillAvailableSpace
+              numberOfLines={2}
+              icon={Utensils}
               label={t("kitchen.findUse")}
               onPress={() => onIdeas(item.name)}
+              style={styles.pairButton}
             />
             <PrimaryButton
-              compact
+              fillAvailableSpace
+              numberOfLines={2}
+              icon={Check}
               variant="secondary"
+              style={styles.pairButton}
               disabled={busy}
               label={t("kitchen.usedUp")}
               onPress={() => {
@@ -245,6 +261,10 @@ export function KitchenDailyScreen({
   );
 }
 const styles = StyleSheet.create({
+  pairRow: { flexDirection: "row", gap: 10 },
+  pairButton: { flex: 1, minWidth: 0 },
+  mealActions: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  mealMain: { flex: 1, minWidth: 0 },
   dayHeading: { gap: 4 },
   mealSlots: { gap: spacing.md, alignItems: "stretch" },
   mealColumn: { flex: 1, minWidth: 0 },

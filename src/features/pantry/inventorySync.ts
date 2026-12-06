@@ -14,6 +14,8 @@ export type InventoryTarget = { id: number; name: string; canEdit: boolean };
 export type InventoryConfig = {
   house: { id: number; name: string };
   locations: Record<InventoryLocation, InventoryTarget>;
+  /** Optional Pantry inventory mirroring the wine cellar (6.0). */
+  cellar?: InventoryTarget;
 };
 /** The part of a Pantry item that AvoCook reads and writes, used as the common ancestor of three-way merges. */
 export type InventorySnapshot = {

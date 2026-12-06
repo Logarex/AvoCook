@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const project = new URL("../../", import.meta.url);
@@ -20,5 +20,16 @@ for (const asset of ["style.css", "main.js"]) {
   if (!html.includes(`"${asset}"`)) throw new Error(`index.html does not reference ${asset}`);
   html = html.replaceAll(`"${asset}"`, `"${asset}?v=${hash}"`);
 }
+// Localized screenshot URLs change together when the capture set changes.
+const captures = new URL("assets/screenshots/", project);
+const screenshotHash = createHash("sha256");
+for (const language of (await readdir(captures, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()) {
+  const folder = new URL(`${language}/`, captures);
+  for (const filename of (await readdir(folder)).filter((name) => name.endsWith(".png")).sort()) {
+    screenshotHash.update(language).update(filename).update(await readFile(new URL(filename, folder)));
+  }
+}
+const screenshotVersion = screenshotHash.digest("hex").slice(0, 10);
+html = html.replace(/((?:src|data-i18n-img)="screenshots\/[^"\s]+\.png)"/g, `$1?v=${screenshotVersion}"`);
 await writeFile(page, html);
 console.log(`Site ready: ${fileURLToPath(output)}`);

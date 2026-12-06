@@ -1,23 +1,20 @@
 ---
-name: Feature request
-about: Suggest an idea or improvement
-title: '[Feature] '
+name: Feedback or idea
+about: Give feedback on the design, navigation or features
+title: '[Feedback] '
 labels: enhancement
 assignees: ''
 ---
 
-## What problem does this solve?
+## What would you like to improve?
 
-<!-- Describe the situation where this would be useful. Be concrete — "I often need to..." works better than "It would be cool if...". -->
+Describe what you were trying to do and what got in the way.
 
-## What would you like to happen?
+## Your suggestion
 
-<!-- Describe the feature or behaviour you have in mind. -->
+A few words or a screenshot are enough.
 
-## Alternatives you've considered
+## App and device (optional)
 
-<!-- Is there already a workaround? Why isn't it good enough? -->
-
-## Additional context
-
-<!-- Screenshots, mockups, links to similar features in other apps — anything that helps. -->
+- AvoCook version:
+- Device:

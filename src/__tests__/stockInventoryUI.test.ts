@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StockInventoryList } from "../screens/StockInventoryList";
 import type { StockItem } from "../features/kitchen/kitchen";
 const confirm = vi.hoisted(() => vi.fn());
+vi.mock("../components/StorageTiles", () => ({ StorageTiles: "Tiles" }));
+vi.mock("../features/search/BottomSearch", () => ({ useBottomSearch: () => false }));
 vi.mock("react-native", () => ({ Alert: { alert: confirm }, View: "View", ScrollView: "ScrollView", Pressable: "Pressable", StyleSheet: { create: (styles: unknown) => styles, hairlineWidth: 1 } }));
 vi.mock("lucide-react-native", () => Object.fromEntries(["AlertTriangle", "Archive", "Check", "ChevronDown", "Lock", "PackageCheck", "Pencil", "Refrigerator", "ShoppingCart", "Snowflake", "Trash2", "Utensils"].map((name) => [name, name])));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
@@ -58,7 +60,7 @@ it("filters foods to use soon, marks Pantry level items and running-low products
     "Riz, inventorySync.level_low, kitchen.noExpiry",
   ]);
   const soon = screen.root.find((node) => node.props.accessibilityRole === "switch");
-  expect(soon.props.accessibilityLabel).toBe("inventorySync.soonFilter · 1");
+  expect(soon.props.accessibilityLabel).toBe("storesSettings.soonCount");
   await act(async () => soon.props.onPress());
   expect(rows()).toHaveLength(1);
 });

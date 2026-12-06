@@ -9,12 +9,13 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { KitchenRecipeList } from "../components/KitchenRecipeList";
 import type { Recipe } from "../features/recipes/types";
 
-const mocks = vi.hoisted(() => ({ native: true }));
+const mocks = vi.hoisted(() => ({ native: true, tabsAvailable: true }));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("react-native", () => ({
   View: "View",
   Pressable: "Pressable",
   Platform: { OS: "ios" },
+  Keyboard: { addListener: () => ({ remove() {} }), dismiss() {} },
   StyleSheet: {
     create: (value: unknown) => value,
     hairlineWidth: 1,
@@ -58,6 +59,11 @@ vi.mock("react-native-safe-area-context", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock("../features/search/BottomSearch", () => ({
+  useBottomSearchState: () => ({ available: false, entry: null, open: false, setOpen: () => {}, register: () => {} }),
+  BottomSearchProvider: ({ children }: { children: unknown }) => children,
+}));
+vi.mock("../components/SearchField", () => ({ SearchField: "SearchField" }));
 vi.mock("lucide-react-native", () => ({
   BookOpen: "Book",
   ArrowLeft: "Back",
@@ -65,6 +71,9 @@ vi.mock("lucide-react-native", () => ({
   Refrigerator: "CookingPot",
   Globe: "Globe",
   ShoppingCart: "Cart",
+  Wine: "Wine",
+  Search: "Search",
+  X: "X",
 }));
 vi.mock("../components/AppText", () => ({ AppText: "Text" }));
 vi.mock("../components/GlassSurface", () => ({ GlassSurface: "Glass" }));
@@ -91,7 +100,7 @@ vi.mock("../components/NativeGlassControls", async (importOriginal) => {
   };
   return {
     ...actual,
-    NativeTabBar: "NativeTabs",
+    get NativeTabBar() { return mocks.tabsAvailable ? "NativeTabs" : null; },
     useNativeGlassControls: () => (mocks.native ? ui : null),
   };
 });
@@ -100,6 +109,7 @@ let screen: ReactTestRenderer | undefined;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   mocks.native = true;
+  mocks.tabsAvailable = true;
 });
 afterEach(async () => {
   if (screen) await act(async () => screen?.unmount());
@@ -305,34 +315,49 @@ describe("native Liquid Glass controls", () => {
       tabs.props.items.map((item: { title: string }) => item.title),
     ).toEqual([
       "recipes.title",
-      "kitchen.title",
-      "kitchen.planningTitle",
-      "community.title",
+      "tabs.meals",
+      "tabs.stores",
       "shoppingList.title",
     ]);
     await act(async () =>
-      tabs.props.onSelect({ nativeEvent: { id: "community" } }),
+      tabs.props.onSelect({ nativeEvent: { id: "shoppingList" } }),
     );
-    expect(onNavigate).toHaveBeenCalledExactlyOnceWith("community");
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith("shoppingList");
     await act(async () =>
       screen!.update(
         React.createElement(BottomNavigation, {
-          current: "community",
+          current: "shoppingList",
           onNavigate,
         }),
       ),
     );
     expect(nodes("NativeTabs")[0]).toBe(tabs);
-    expect(tabs.props.selected).toBe("community");
+    expect(tabs.props.selected).toBe("shoppingList");
     await act(async () => {
-      tabs.props.onSelect({ nativeEvent: { id: "community" } });
+      tabs.props.onSelect({ nativeEvent: { id: "shoppingList" } });
       tabs.props.onSelect({ nativeEvent: { id: "unknown" } });
     });
     expect(onNavigate).toHaveBeenCalledOnce();
+    // Community has no tab by default: Recipes, where it lives, stays selected.
+    await act(async () =>
+      screen!.update(React.createElement(BottomNavigation, { current: "community", onNavigate })),
+    );
+    expect(tabs.props.selected).toBe("recipes");
+  });
+
+  it("keeps the system bar mounted while the transparency preference resolves", async () => {
+    mocks.native = false;
+    await render(React.createElement(BottomNavigation, { current: "recipes", onNavigate: vi.fn() }));
+    const tabs = nodes("NativeTabs")[0];
+    expect(tabs).toBeDefined();
+    mocks.native = true;
+    await act(async () => screen!.update(React.createElement(BottomNavigation, { current: "recipes", onNavigate: vi.fn() })));
+    expect(nodes("NativeTabs")[0]).toBe(tabs);
   });
 
   it("retains accessible buttons and tabs when native controls are unavailable", async () => {
     mocks.native = false;
+    mocks.tabsAvailable = false;
     await render(
       React.createElement(
         React.Fragment,
@@ -354,7 +379,7 @@ describe("native Liquid Glass controls", () => {
       nodes("Pressable").filter(
         (node) => node.props.accessibilityRole === "tab",
       ),
-    ).toHaveLength(5);
+    ).toHaveLength(4);
     const button = nodes("Pressable").find(
       (node) => node.props.accessibilityRole === "button",
     );

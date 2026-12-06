@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from device_frames import iphone_frame, iphone_frame_size
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
@@ -28,9 +29,9 @@ LOCALES = {"fr": "fr-FR", "en": "en-US", "de": "de-DE", "es": "es-ES", "it": "it
 # Short phrases only, no prices, URLs or other platforms (App Review 2.3).
 TEXT = {
     "fr": ("Vos recettes, vos repas et vos courses.", "Au même endroit, même hors ligne.",
-           "Recettes, planning et courses", "Sans pub, sans compte, même hors ligne."),
+           "Recettes, planning et courses", "Sans pub, sans compte à créer, même hors ligne."),
     "en": ("Your recipes, meals and groceries.", "In one place, even offline.",
-           "Recipes, meal plans and groceries", "No ads, no account, works offline."),
+           "Recipes, meal plans and groceries", "No ads or account to create. Works offline."),
     "de": ("Deine Rezepte, Mahlzeiten und Einkäufe.", "An einem Ort, auch offline.",
            "Rezepte, Wochenplan und Einkauf", "Ohne Werbung, ohne Konto, auch offline."),
     "es": ("Tus recetas, comidas y compras.", "En un solo lugar, incluso sin conexión.",
@@ -110,21 +111,19 @@ def icon(canvas, x, y, size):
 
 
 def phone(canvas, shot, x, y, height):
-    """iPhone screenshot in a thin dark frame, like Apple's marketing renders."""
-    img = Image.open(shot).convert("RGBA")
-    width = round(height * img.width / img.height)
-    bezel = max(6, round(width * 0.028))
-    inner = img.resize((width - 2 * bezel, height - 2 * bezel), Image.LANCZOS)
-    radius = round(width * 0.15)
+    """Use the same rounded iPhone hardware frame as the store screenshots."""
+    frame = iphone_frame(Image.open(shot))
+    width = round(height * frame.width / frame.height)
+    frame = frame.resize((width, height), Image.Resampling.LANCZOS)
+    radius = round(width * .14)
     shadow(canvas, (x, y + height // 40, x + width, y + height + height // 40), radius, height // 30, 80)
-    frame = rounded(Image.new("RGBA", (width, height), (28, 28, 30, 255)), radius)
-    frame.alpha_composite(rounded(inner, radius - bezel), (bezel, bezel))
     canvas.alpha_composite(frame, (x, y))
     return width
 
 
 def phone_width(height):
-    return round(height * 1320 / 2868)
+    width, screen_height = iphone_frame_size((1320, 2868))
+    return round(height * width / screen_height)
 
 
 def save(canvas, path, fmt):

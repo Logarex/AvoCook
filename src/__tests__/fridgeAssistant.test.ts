@@ -182,15 +182,20 @@ describe("fridge assistant transport and generation", () => {
       ).rejects.toBeInstanceOf(FridgeInputError);
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("times out during a stalled response body, aborts transport and never retries", async () => {
+  it("times out a stalled answer, aborts it and tries one other model before giving up", async () => {
     vi.useFakeTimers();
-    fetcher.mockResolvedValue({ ok: true, json: () => new Promise(() => {}) });
+    fetcher.mockImplementation(async (url: string) =>
+      String(url).endsWith("/models") ? { ok: false, status: 500, text: async () => "" } : { ok: true, json: () => new Promise(() => {}) },
+    );
     const request = requestLlmContent("food", settings);
     const failure = expect(request).rejects.toBeInstanceOf(LlmTimeoutError);
-    await vi.advanceTimersByTimeAsync(60001);
+    // 20 s for the chosen model, then 35 s for the recommended one.
+    await vi.advanceTimersByTimeAsync(20_001);
+    await vi.advanceTimersByTimeAsync(35_001);
     await failure;
-    expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true);
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    const chats = fetcher.mock.calls.filter(([url]) => !String(url).endsWith("/models"));
+    expect(chats).toHaveLength(2);
+    expect(chats.every(([, init]) => init.signal.aborted)).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
   });
   it("cancels a request even if its transport ignores cancellation", async () => {
@@ -229,8 +234,9 @@ describe("fridge assistant transport and generation", () => {
         expect(fridgeErrorKey(error)).not.toContain("private");
         expect(fridgeErrorKey(error)).toMatch(/^(kitchen|importRecipe)\./);
       }
-      // A missing model gets one retry with the recommended model, after reading the model list.
-      expect(fetcher).toHaveBeenCalledTimes(status === 404 ? 3 : 1);
+      // A missing, rate-limited or failing model is retried with the recommended one,
+      // after reading the model list; a refused key or request is not.
+      expect(fetcher).toHaveBeenCalledTimes([404, 429, 500].includes(status) ? 3 : 1);
     },
   );
   it("rejects a mismatched serving count instead of silently relabelling ingredient quantities", async () => {

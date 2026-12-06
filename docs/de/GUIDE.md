@@ -1,6 +1,6 @@
 # Küchenanleitung
 
-Die fünf Tabs heißen Rezepte, Meine Küche, Wochenplan, Community und Einkauf. Große Bildschirme können eine seitliche Navigation und mehrspaltige Ansichten nutzen; die Schriftgröße wird berücksichtigt. Unterstützte iPhones verwenden native Liquid Glass-Bedienelemente.
+Die vier Tabs heißen Rezepte, Mahlzeiten, Vorräte und Einkauf. Die Community steht oben in Rezepte, der Weinkeller in Vorräte; beide können unter Einstellungen › Darstellung einen eigenen Tab bekommen, wo du auch die Farbe der App wählst. Große Bildschirme können eine seitliche Navigation und mehrspaltige Ansichten nutzen; die Schriftgröße wird berücksichtigt. Unterstützte iPhones verwenden native Liquid Glass-Bedienelemente.
 
 ## Markdown
 
@@ -8,11 +8,11 @@ Rezepttexte unterstützen `**fett**`, `*kursiv*` und Links wie `[https://example
 
 ## Vorräte im Blick behalten
 
-In Meine Küche Lebensmittel zum Kühlschrank, Vorratsschrank oder Gefrierfach hinzufügen. Name, Menge und Datum auf der Packung eintragen. Ein Strichcode kann verfügbare Produktdaten ergänzen. Ablauf-Erinnerungen sind optional; ein als verbraucht markierter Eintrag lässt sich wiederherstellen. Um den Vorrat mit deinem Haushalt zu teilen, öffne oben in der Liste die Vorratsoptionen und wähle Nextcloud Pantry: Jeder Ort wird einem Pantry-Inventar zugeordnet, Änderungen gehen in beide Richtungen. Verbrauchte Produkte bleiben in Pantry mit null unter „In Pantry aufgebraucht“, damit du sie auf die Einkaufsliste setzen kannst.
+In Vorräte Lebensmittel zum Kühlschrank, Vorratsschrank oder Gefrierfach hinzufügen. Name, Menge und Datum auf der Packung eintragen. Ein Strichcode kann verfügbare Produktdaten ergänzen. Ablauf-Erinnerungen sind optional; ein als verbraucht markierter Eintrag lässt sich wiederherstellen. Um den Vorrat mit deinem Haushalt zu teilen, öffne oben in der Liste die Vorratsoptionen und wähle Nextcloud Pantry: Jeder Ort wird einem Pantry-Inventar zugeordnet, Änderungen gehen in beide Richtungen. Verbrauchte Produkte bleiben in Pantry mit null unter „In Pantry aufgebraucht“, damit du sie auf die Einkaufsliste setzen kannst.
 
 ## Heute und die Woche planen
 
-Im Wochenplan Heute oder eine Woche wählen. Ein Rezept, eine einfache Mahlzeit, Reste oder einen Restaurantbesuch hinzufügen. Tag, Mittag- oder Abendessen und Portionen festlegen. Mahlzeiten antippen oder durch Halten auf einen sichtbaren Tag ziehen. Gegessene Mahlzeiten markieren, damit sie im Verlauf erscheinen.
+In Mahlzeiten Heute oder eine Woche wählen. Ein Rezept, eine einfache Mahlzeit, Reste oder einen Restaurantbesuch hinzufügen. Tag, Mittag- oder Abendessen und Portionen festlegen. Mahlzeiten antippen oder durch Halten auf einen sichtbaren Tag ziehen. Gegessene Mahlzeiten markieren, damit sie im Verlauf erscheinen.
 
 Vom Plan aus die vorgeschlagenen Zutaten prüfen und den Einkauf auswählen. Mengen mit den tatsächlichen Vorräten vergleichen. Reste und Restaurantbesuche erzeugen keinen Einkauf. Im lokalen Modus bleiben manuelle Einträge und andere Wochen beim Aktualisieren erhalten.
 
@@ -35,6 +35,14 @@ Im Kochbuch-Werkzeug einen Titel eingeben und bis zu 50 Rezepte auswählen. Ausw
 ## Allein oder gemeinsam einkaufen
 
 Im Einkauf die Modusauswahl öffnen. Eine lokale Liste behalten, eine geteilte AvoCook-Liste erstellen oder beitreten oder eine Nextcloud Pantry-Haushaltsliste wählen. Artikel werden beim Wechsel übernommen. Für AvoCook-Mitteilungen über Änderungen anderer Teilnehmer die Benachrichtigungen aktivieren. Apple Erinnerungen ist unter iOS optional.
+
+## Dein Weinkeller
+
+Öffne Vorräte und wähle Weinkeller. Füge einen Wein hinzu, indem du sein Etikett, seinen Strichcode oder einen AvoCook-QR-Aufkleber scannst, aus einer Rechnung als Foto oder PDF, aus einer als CSV gespeicherten Tabelle oder von Hand. Etiketten und Rechnungen werden auf dem Telefon gelesen; prüfe die als „bitte prüfen“ markierten Felder vor dem Speichern. AvoCook erkennt die Herkunft, füllt Region, Rebsorten und Trinkfenster aus seinem eingebauten Katalog aus und sortiert deine Flaschen nach Stadium: lagern, trinkreif, auf dem Höhepunkt, bald trinken. Jede Angabe lässt sich korrigieren. Öffne eine Flasche, schreibe eine Verkostungsnotiz, drucke QR-Aufkleber oder exportiere den Keller als Tabelle. Erinnerungen sagen dir, welche Flaschen du dieses Jahr trinken solltest und wann Weine ihren Höhepunkt erreichen.
+
+## Wein zum Essen
+
+Unter jeder geplanten Mahlzeit schlägt AvoCook eine Flasche aus deinem Keller vor, mit Begründung. Tippe darauf, um weitere Möglichkeiten zu sehen. Diese Empfehlungen werden auf dem Telefon berechnet, ohne KI. Mit einem KI-Schlüssel kannst du dem Sommelier auch eigene Fragen stellen; du wählst, was er lesen darf, und siehst den genauen Text vor dem Senden. Für einen kostenlosen Schlüssel folge [Kostenlose KI hinzufügen](AI_GUIDE.md).
 
 ## Daten und Verbindungen
 

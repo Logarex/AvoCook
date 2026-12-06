@@ -60,7 +60,8 @@ vi.mock("expo-sqlite", async () => {
 
 vi.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
 vi.mock("../features/recipes/recipeImages", () => ({
-  persistRecipeImage: vi.fn(async (uri: string) => uri),
+  recipeImageExists: vi.fn((uri: string) => uri.startsWith("file://")),
+  persistRecipeImage: vi.fn(async (uri: string) => `file:///cache/${encodeURIComponent(uri)}.jpg`),
   pruneRecipeImageCache: vi.fn(),
   restoreRecipeImageFromBackup: vi.fn()
 }));
@@ -362,6 +363,8 @@ describe("Lukas recipe synchronization regressions", () => {
   });
 
   it("keeps valid recipes syncing when one detail response or queue row is invalid", async () => {
+    const summary = vi.spyOn(console, "error");
+    const success = vi.spyOn(console, "info");
     const { client, recipes } = recipeServer();
     recipes.set("42", normalizeRecipe({ id: "42", name: "Valid" }));
     const cached = normalizeRecipe({ id: "43", name: "Cached" });
@@ -376,6 +379,8 @@ describe("Lukas recipe synchronization regressions", () => {
     const error = await syncRecipes(client).catch((error: unknown) => error);
     expect(error).toBeInstanceOf(RecipeSyncError);
     expect((error as RecipeSyncError).recipes.map((recipe) => recipe.name)).toEqual(["Valid", "Cached"]);
+    expect(summary).toHaveBeenCalledWith("sync", "Sync incomplete", expect.objectContaining({ count: 2, failureCount: 2 }));
+    expect(success).not.toHaveBeenCalledWith("sync", "Sync finished", expect.anything());
     expect(harness.raw!.prepare("SELECT * FROM sync_queue").all()).toHaveLength(1);
   });
 
@@ -468,7 +473,8 @@ describe("sync conflict preservation", () => {
     recipes.set("42", { ...local, image: "https://images.example/new.jpg", localMeta: undefined });
     const synced = (await syncRecipes(client))[0];
     expect(synced.image).toBe("https://images.example/new.jpg");
-    expect(synced.localMeta?.cachedImage).toBeUndefined();
+    expect(synced.localMeta?.cachedImage).toContain(encodeURIComponent("https://images.example/new.jpg"));
+    expect(synced.localMeta?.cachedImage).not.toBe("file:///photo.jpg");
     expect(synced.localMeta?.hideServings).toBe(true);
   });
 

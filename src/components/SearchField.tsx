@@ -17,13 +17,15 @@ type SearchFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
   style?: StyleProp<ViewStyle>;
+  autoFocus?: boolean;
 };
 
 export function SearchField({
   placeholder,
   value,
   onChangeText,
-  style
+  style,
+  autoFocus = false
 }: SearchFieldProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -54,6 +56,7 @@ export function SearchField({
       <TextInput
         accessibilityLabel={placeholder}
         autoCapitalize="none"
+        autoFocus={autoFocus}
         autoCorrect={false}
         onChangeText={handleChangeText}
         placeholder={placeholder}

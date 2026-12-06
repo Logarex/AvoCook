@@ -1,10 +1,9 @@
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { selectionFeedback } from "../features/accessibility/haptics";
 import { radius, spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
 import { GlassSurface } from "./GlassSurface";
-import { useNativeControls } from "./NativeGlassControls";
 
 type SegmentedOption<T extends string> = {
   label: string;
@@ -18,58 +17,33 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
+/**
+ * Choices side by side. The default look is the one of the mockups: a light
+ * glass rail with an outline, and the chosen option as a raised white pill.
+ */
 export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
   variant = "native",
 }: SegmentedControlProps<T>) {
-  const { colors } = useAppTheme();
-  const { isDark } = useAppTheme();
-  const { fontScale } = useWindowDimensions();
-  const nativeUI = useNativeControls();
-  if (variant === "native" && nativeUI && fontScale <= 1.3) {
-    const { Host, Picker, Text } = nativeUI.views;
-    const { pickerStyle, tag, tint } = nativeUI.modifiers;
-    return (
-      <Host
-        colorScheme={isDark ? "dark" : "light"}
-        style={styles.native}
-        ignoreSafeArea="all"
-      >
-        <Picker
-          selection={value}
-          onSelectionChange={(next) => {
-            if (
-              next !== value &&
-              options.some((option) => option.value === next)
-            ) {
-              selectionFeedback();
-              onChange(next);
-            }
-          }}
-          modifiers={[pickerStyle("segmented"), tint(colors.primary)]}
-        >
-          {options.map((option) => (
-            <Text key={option.value} modifiers={[tag(option.value)]}>
-              {option.label}
-            </Text>
-          ))}
-        </Picker>
-      </Host>
-    );
-  }
-  const Container = variant === "buttons" ? View : GlassSurface;
+  const { colors, isDark } = useAppTheme();
+  const buttons = variant === "buttons";
+  const Container = buttons ? View : GlassSurface;
   return (
-    <Container style={variant === "buttons" ? styles.buttons : styles.container}>
+    <Container
+      accessibilityRole={buttons ? undefined : "tablist"}
+      style={buttons ? styles.buttons : [styles.rail, { borderColor: colors.border, shadowColor: colors.shadow }, isDark && { backgroundColor: colors.backgroundElevated }]}
+    >
       {options.map((option) => {
         const selected = option.value === value;
         return (
           <Pressable
             accessibilityLabel={option.label}
-            accessibilityRole="button"
+            accessibilityRole={buttons ? "button" : "tab"}
             accessibilityState={{ selected }}
             key={option.value}
+            hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => {
               if (value !== option.value) {
                 selectionFeedback();
@@ -78,11 +52,11 @@ export function SegmentedControl<T extends string>({
             }}
             style={({ pressed }) => [
               styles.option,
-              variant === "buttons" && { flex: options.length > 3 ? undefined : 1, flexBasis: options.length > 3 ? "47%" : undefined, flexGrow: 1, minWidth: 0, borderRadius: 14, borderWidth: 1, borderColor: selected ? colors.primary : colors.border },
-              {
-                backgroundColor: variant === "buttons" ? (selected ? colors.primary : colors.backgroundElevated) : (selected ? colors.chip : "transparent"),
-                opacity: pressed ? 0.7 : 1,
-              },
+              buttons && { flex: options.length > 3 ? undefined : 1, flexBasis: options.length > 3 ? "47%" : undefined, flexGrow: 1, minWidth: 0, borderRadius: 14, borderWidth: 1, borderColor: selected ? colors.primary : colors.border },
+              buttons
+                ? { backgroundColor: selected ? colors.primary : colors.backgroundElevated }
+                : selected && [styles.selected, { backgroundColor: isDark ? colors.chip : colors.backgroundElevated, shadowColor: colors.shadow }, isDark && { borderWidth: 1, borderColor: colors.primary }],
+              { opacity: pressed ? 0.7 : 1 },
             ]}
           >
             <AppText
@@ -90,7 +64,7 @@ export function SegmentedControl<T extends string>({
               variant="label"
               style={[
                 styles.optionLabel,
-                { color: selected ? (variant === "buttons" ? colors.textInverted : colors.primaryStrong) : colors.text },
+                { color: buttons && selected ? colors.textInverted : isDark && selected ? colors.primaryStrong : colors.text, fontWeight: selected ? "700" : "500" },
               ]}
             >
               {option.label}
@@ -104,18 +78,26 @@ export function SegmentedControl<T extends string>({
 
 const styles = StyleSheet.create({
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  native: { height: 48, alignSelf: "stretch" },
-  container: {
+  rail: {
     borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xxs,
-    padding: spacing.xxs,
+    padding: 4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.6,
+    shadowRadius: 12,
+  },
+  selected: {
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.9,
+    shadowRadius: 4,
   },
   option: {
     alignItems: "center",
     borderRadius: radius.pill,
     flex: 1,
-    minHeight: 48,
+    minHeight: 40,
     justifyContent: "center",
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,

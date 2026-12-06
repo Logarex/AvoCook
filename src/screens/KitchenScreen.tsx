@@ -1,10 +1,10 @@
 import { KitchenMealEditor } from "./KitchenMealEditor";
 import { KitchenHistorySection } from "./KitchenHistorySection";
+import { CellarView } from "./cellar/CellarView";
 import { StockQuickAdd } from "./StockQuickAdd";
 import { stockDuplicates } from "../features/kitchen/stockInventory";
 import { StockInventoryList } from "./StockInventoryList";
 import { InventorySyncBar } from "./InventorySyncBar";
-import { InventorySyncSheet } from "./InventorySyncSheet";
 import { useIsFocused } from "@react-navigation/native";
 import { useAuth } from "../features/auth/AuthProvider";
 import { restockedItem } from "../features/pantry/inventorySync";
@@ -31,11 +31,6 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { KitchenDraggable } from "../components/KitchenDraggable";
-import {
-  getKitchenNative,
-  replaceStockReminders,
-} from "../features/kitchen/kitchenNative";
-import { stockReminderPlan } from "../features/kitchen/stockReminders";
 import { KitchenMenusScreen } from "./KitchenMenusScreen";
 import { KitchenToolsScreen } from "./KitchenToolsScreen";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -53,11 +48,11 @@ import { useTranslation } from "react-i18next";
 import { AppText } from "../components/AppText";
 import { AppSheet } from "../components/AppSheet";
 import { IconButton } from "../components/IconButton";
-import { ArrowLeft, ArrowRight, ListPlus, Pencil, ScanBarcode } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, ListPlus, Pencil, Plus, ScanBarcode, Wrench } from "lucide-react-native";
+import { ActionMenu } from "../components/ActionMenu";
 import { GlassPanel } from "../components/GlassPanel";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
-import { ScreenHeader } from "../components/ScreenHeader";
 import { useNavigationContentInset } from "../hooks/useNavigationContentInset";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { TextField } from "../components/TextField";
@@ -100,7 +95,8 @@ type Tab =
   | "book"
   | "profiles"
   | "menus"
-  | "backup";
+  | "backup"
+  | "cellar";
 export function KitchenScreen(props: Props) {
   const { account } = useKitchen();
   return <KitchenContent key={`${account}:${props.route.name}`} {...props} />;
@@ -109,7 +105,7 @@ export function KitchenScreen(props: Props) {
 function KitchenContent({ navigation, route }: Props) {
   const { t, i18n } = useTranslation();
   const planning = route.name === "Planning";
-  const mainTabs: Tab[] = planning ? ["today", "planner", "history"] : ["stock"];
+  const mainTabs: Tab[] = planning ? ["today", "planner", "history"] : ["stock", "cellar"];
   const extraTabs: Tab[] = planning ? [] : ["seasonal", "converter", "substitutions", "book", "profiles", "backup"];
   const kitchen = useKitchen();
   const { colors } = useAppTheme();
@@ -186,7 +182,6 @@ function KitchenContent({ navigation, route }: Props) {
   const [quickStock, setQuickStock] = useState(false);
   const [lastSurprise, setLastSurprise] = useState<string | undefined>();
   const [usedStock, setUsedStock] = useState<StockItem | null>(null);
-  const [inventorySheet, setInventorySheet] = useState(false);
   const inventory = usePantryInventoryState();
   const { credentials } = useAuth();
   const focused = useIsFocused();
@@ -448,39 +443,6 @@ function KitchenContent({ navigation, route }: Props) {
       disabled={disabled || busy}
     />
   );
-  function toggleStockReminders() {
-    void run(async () => {
-      if (kitchen.data.remindersEnabled) {
-        await kitchen.update((data) => ({
-          ...data,
-          remindersEnabled: false,
-        }));
-        await replaceStockReminders([]);
-        return;
-      }
-      const native = getKitchenNative();
-      if (
-        !native ||
-        !(await native.requestReminderPermission())
-      ) {
-        Alert.alert(t("kitchen.remindersUnavailable"));
-        return;
-      }
-      const plan = stockReminderPlan(
-        kitchen.data.stock,
-        new Date(),
-        t("kitchen.reminderTitle"),
-        (names) => t("kitchen.reminderBody", { names }),
-      );
-      if (!(await replaceStockReminders(plan)))
-        throw new Error("Reminder scheduling unavailable");
-      await kitchen.update((data) => ({
-        ...data,
-        remindersEnabled: true,
-      }));
-    });
-  }
-
   const saveStock = (next: boolean) => {
     if (!stock) return;
     void run(async () => {
@@ -495,30 +457,33 @@ function KitchenContent({ navigation, route }: Props) {
       : null;
   return (
     <>
-      <PageSwipeGesture
-        onSwipeRight={() =>
-          planning
-            ? navigation.navigate("Kitchen", { tabTransition: "slide_from_left" })
-            : navigation.navigate("Recipes", { tabTransition: "slide_from_left" })
-        }
-        onSwipeLeft={() =>
-          planning
-            ? navigation.navigate("Community", { tabTransition: "slide_from_right" })
-            : navigation.navigate("Planning", { section: "today", tabTransition: "slide_from_right" })
-        }
-      >
+      <PageSwipeGesture tab={planning ? "planning" : "kitchen"}>
         <Screen
           contentStyle={{ gap: 20, paddingBottom: navigationContentInset }}
-          header={
-            <ScreenHeader
-              title={t(planning ? "kitchen.planningTitle" : "kitchen.title")}
-              actions={
-                !planning ? <PrimaryButton compact variant="secondary" label={t("kitchen.discover")} onPress={() => setToolsOpen(true)} /> : null
-              }
-            />
-          }
         >
-          {planning && <SegmentedControl
+          {/* Large title like Recipes; the pantry's add actions sit behind the "+". */}
+          <View style={styles.pageHeader}>
+            <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.84} style={styles.pageTitle}>
+              {t(planning ? "tabs.meals" : "tabs.stores")}
+            </AppText>
+            {!planning ? (
+              <View style={styles.pageActions}>
+                <IconButton icon={Wrench} label={t("kitchen.discover")} onPress={() => setToolsOpen(true)} />
+                {tab === "stock" ? (
+                  <ActionMenu
+                    icon={Plus}
+                    label={t("kitchen.addStock")}
+                    actions={[
+                      { id: "scan", label: t("kitchen.scanProduct"), icon: ScanBarcode, onPress: () => { setScanStock(true); setStock({ id: newKitchenId(), name: "", quantity: "", location: stockLocation, expires: "" }); } },
+                      { id: "manual", label: t("kitchen.addStock"), icon: Pencil, onPress: () => { setScanStock(false); setStock({ id: newKitchenId(), name: "", quantity: "", location: stockLocation, expires: "" }); } },
+                      { id: "list", label: t("kitchen.quickStock"), icon: ListPlus, onPress: () => setQuickStock(true) },
+                    ]}
+                  />
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+          {<SegmentedControl
             variant="native"
             options={mainTabs.map((value) => ({
               value,
@@ -551,6 +516,7 @@ function KitchenContent({ navigation, route }: Props) {
               {tab === "today" && (
                 <KitchenDailyScreen
                   today={today}
+                  onWinePairing={(target) => navigation.navigate("Sommelier", target)}
                   onAdd={(slot, kind) => openMeal(today, slot, kind)}
                   onEdit={editMeal}
                   onRecord={() => { openMeal(today, "dinner", "simple"); setMeal((current) => current ? { ...current, completed: true } : current); }}
@@ -800,37 +766,10 @@ function KitchenContent({ navigation, route }: Props) {
                   </DisclosureSection>
                 </>
               )}
+              {tab === "cellar" && <CellarView />}
               {tab === "stock" && (
                 <>
-                  <InventorySyncBar onPress={() => setInventorySheet(true)} />
-                  <View style={[styles.stockActions, { backgroundColor: colors.backgroundElevated, borderColor: colors.border }]}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={t("kitchen.scanProduct")}
-                      style={({ pressed }) => [styles.stockAction, { backgroundColor: pressed ? colors.chip : "transparent" }]}
-                      onPress={() => {
-                        setScanStock(true);
-                        setStock({ id: newKitchenId(), name: "", quantity: "", location: stockLocation, expires: "" });
-                      }}>
-                      <ScanBarcode size={21} color={colors.primaryStrong} />
-                      <AppText variant="label" style={styles.stockActionLabel}>{t("kitchen.scanShort")}</AppText>
-                    </Pressable>
-                    <View style={[styles.stockActionDivider, { backgroundColor: colors.border }]} />
-                    <Pressable accessibilityRole="button" accessibilityLabel={t("kitchen.addStock")}
-                      style={({ pressed }) => [styles.stockAction, { backgroundColor: pressed ? colors.chip : "transparent" }]}
-                      onPress={() => {
-                        setScanStock(false);
-                        setStock({ id: newKitchenId(), name: "", quantity: "", location: stockLocation, expires: "" });
-                      }}>
-                      <Pencil size={20} color={colors.primaryStrong} />
-                      <AppText variant="label" style={styles.stockActionLabel}>{t("kitchen.manualShort")}</AppText>
-                    </Pressable>
-                    <View style={[styles.stockActionDivider, { backgroundColor: colors.border }]} />
-                    <Pressable accessibilityRole="button" accessibilityLabel={t("kitchen.quickStock")}
-                      style={({ pressed }) => [styles.stockAction, { backgroundColor: pressed ? colors.chip : "transparent" }]}
-                      onPress={() => setQuickStock(true)}>
-                      <ListPlus size={21} color={colors.primaryStrong} />
-                      <AppText variant="label" style={styles.stockActionLabel}>{t("inventorySync.listShort")}</AppText>
-                    </Pressable>
-                  </View>
+                  <InventorySyncBar slim onPress={() => navigation.navigate("Settings", { section: "stores" })} />
                   <StockInventoryList
                     items={kitchen.data.stock} today={today} busy={busy}
                     isReadOnly={inventoryReadOnly}
@@ -1302,7 +1241,6 @@ function KitchenContent({ navigation, route }: Props) {
             )}
           </AppSheet>
           {quickStock && <StockQuickAdd location={stockLocation} onClose={() => setQuickStock(false)} />}
-          <InventorySyncSheet visible={inventorySheet} onClose={() => setInventorySheet(false)} remindersBusy={busy} onToggleReminders={toggleStockReminders} />
           <AppSheet
             visible={stock !== null}
             title={t(stock && kitchen.data.stock.some((item) => item.id === stock.id) ? "kitchen.edit" : stock?.pantry ? "inventorySync.restockTitle" : "kitchen.addStock")}
@@ -1486,6 +1424,9 @@ function KitchenContent({ navigation, route }: Props) {
   );
 }
 const styles = StyleSheet.create({
+  pageHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  pageTitle: { flex: 1, minWidth: 0, fontSize: 34, lineHeight: 40 },
+  pageActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   dragGhost: {
     position: "absolute",
     top: 0,

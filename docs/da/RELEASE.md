@@ -22,6 +22,8 @@ npx expo export --platform ios --platform android --output-dir dist/app
 
 Test lokale opskrifter offline, webimport, Nextcloud Cookbook og billeder, alle tre indkøbstilstande, Apple Påmindelser, push til en låst modtager, stregkoder, udløbsdatoer, stemmetilladelser, gendannelse af timere, PDF-fotos og sikkerhedskopier. Tjek små skærme, tablets, stor tekst og begge temaer.
 
+Fra 6.0 skal du også tjekke: de fire standardfaner, paletterne i begge temaer, valg og skjulning af faner (swipes følger bjælken), Fællesskab fra Opskrifter; vinkælderen med et billede af en etiket (lige og skævt), en vinstregkode, en faktura som billede og PDF, en CSV fra Excel og fra en anden kælderapp, QR-mærkater udskrevet og scannet igen; åbning af en flaske på to enheder med synkronisering af Mit køkken; forslaget under et planlagt måltid; sommelieren med gratis nøgler fra Gemini, Mistral og Groq, med og uden måltider, noter og priser; påmindelser fra kælderen.
+
 ## Byg og indsend
 
 Byg igen efter ændringer i native afhængigheder eller tilladelser. Butikstekster forberedes adskilt fra binære filer. Følg butiksvejledningen for metadata, og tjek destination og version før afsendelse.

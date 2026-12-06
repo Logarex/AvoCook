@@ -1,6 +1,6 @@
 import { Check, Cloud, Plus, RefreshCw, Smartphone } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AppSheet } from "../components/AppSheet";
 import { AppText } from "../components/AppText";
@@ -26,13 +26,14 @@ type Choice = number | "new";
 const icons: Partial<Record<InventoryLocation, string>> = { fridge: "basket", cupboard: "package" };
 
 
-type Props = { visible: boolean; onClose: () => void; remindersBusy: boolean; onToggleReminders: () => void };
+/** Reminders live in Settings › Stores and cellar, next to this sheet. */
+type Props = { visible: boolean; onClose: () => void };
 
 export function InventorySyncSheet({ visible, ...props }: Props) {
   return visible ? <SyncSheet {...props} /> : null;
 }
 
-function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "visible">) {
+function SyncSheet({ onClose }: Omit<Props, "visible">) {
   const { t, i18n } = useTranslation();
   const { colors } = useAppTheme();
   const { credentials, isLocalMode } = useAuth();
@@ -46,6 +47,7 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [houseId, setHouseId] = useState<number | null>(sync.config?.house.id ?? null);
   const [choices, setChoices] = useState<Record<InventoryLocation, Choice>>({ fridge: "new", cupboard: "new", freezer: "new" });
+  const [cellarChoice, setCellarChoice] = useState<Choice | "off">(sync.config?.cellar?.id ?? ((kitchen.data.wines ?? []).length ? "new" : "off"));
   const client = useRef<PantryClient | null>(null);
   const mounted = useRef(true);
 
@@ -71,6 +73,10 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
       const saved = current?.[location].id;
       return [location, saved && group.inventories.some((inventory) => inventory.id === saved) ? saved : suggestInventory(location, group.inventories)];
     })) as Record<InventoryLocation, Choice>);
+    const savedCellar = sync.config?.house.id === group.house.id ? sync.config.cellar?.id : undefined;
+    const named = group.inventories.find((inventory) => /cave|cellar|keller|bodega|cantina|kælder|vin|wine/i.test(inventory.name));
+    if (savedCellar && group.inventories.some((inventory) => inventory.id === savedCellar)) setCellarChoice(savedCellar);
+    else if (named) setCellarChoice(named.id);
   }, [sync.config]);
 
   const discover = useCallback(async () => {
@@ -132,9 +138,19 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
         if (!inventory) throw new PantryError("invalid");
         return { id: inventory.id, name: inventory.name, canEdit: inventory.canEdit !== false };
       };
+      let cellar: InventoryConfig["cellar"];
+      if (cellarChoice === "new") {
+        const inventory = await api.createInventory(group.house.id, t("cellar.title"));
+        cellar = { id: inventory.id, name: inventory.name, canEdit: inventory.canEdit !== false };
+      } else if (cellarChoice !== "off") {
+        const inventory = group.inventories.find((entry) => entry.id === cellarChoice);
+        if (!inventory) throw new PantryError("invalid");
+        cellar = { id: inventory.id, name: inventory.name, canEdit: inventory.canEdit !== false };
+      }
       const config: InventoryConfig = {
         house: { id: group.house.id, name: group.house.name },
         locations: { fridge: target("fridge"), cupboard: target("cupboard"), freezer: target("freezer") },
+        ...(cellar ? { cellar } : {}),
       };
       await enablePantryInventory(kitchen.account, config);
       if (mounted.current) {
@@ -212,6 +228,12 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
                   {!sync.config!.locations[location].canEdit ? ` · ${t("inventorySync.readOnly")}` : ""}
                 </AppText>
               ))}
+              {sync.config.cellar ? (
+                <AppText muted variant="caption">
+                  {t("cellar.title")} → {sync.config.cellar.name}
+                  {!sync.config.cellar.canEdit ? ` · ${t("inventorySync.readOnly")}` : ""}
+                </AppText>
+              ) : null}
               <AppText variant="caption" accessibilityLiveRegion="polite" style={{ color: sync.error ? colors.danger : colors.textMuted }}>
                 {sync.syncing
                   ? t("inventorySync.syncing")
@@ -230,14 +252,6 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
           <DisclosureSection title={t("inventorySync.howTitle")}>
             <AppText muted variant="caption">{t("inventorySync.howBody")}</AppText>
           </DisclosureSection>
-          <View style={[styles.card, styles.switchRow, { borderColor: colors.border, backgroundColor: colors.backgroundElevated }]}>
-            <View style={styles.flex}>
-              <AppText variant="label">{t("kitchen.stockReminders")}</AppText>
-              <AppText muted variant="caption">{t("kitchen.reminderSchedule")}</AppText>
-            </View>
-            <Switch accessibilityLabel={t("kitchen.stockReminders")} value={Boolean(kitchen.data.remindersEnabled)} disabled={busy || remindersBusy || !kitchen.ready}
-              onValueChange={onToggleReminders} trackColor={{ true: colors.primary }} />
-          </View>
         </View>
       ) : (
         <View style={styles.stack}>
@@ -295,13 +309,37 @@ function SyncSheet({ onClose, remindersBusy, onToggleReminders }: Omit<Props, "v
             </View>
           )) : null}
           {group ? (
+            <View style={styles.stack}>
+              <AppText variant="label">{t("cellar.title")}</AppText>
+              <AppText muted variant="caption">{t("cellar.pantryHelp")}</AppText>
+              <View style={styles.chips}>
+                {[
+                  ...group.inventories.map((inventory) => ({ value: inventory.id as Choice | "off", label: `${inventory.name}${inventory.canEdit === false ? ` · ${t("inventorySync.readOnly")}` : ""}` })),
+                  ...(canCreate ? [{ value: "new" as const, label: t("inventorySync.create", { name: t("cellar.title") }) }] : []),
+                  { value: "off" as const, label: t("cellar.pantryOff") },
+                ].map((option) => {
+                  const selected = cellarChoice === option.value;
+                  return (
+                    <Pressable key={String(option.value)} accessibilityRole="radio" accessibilityLabel={`${t("cellar.title")}: ${option.label}`}
+                      accessibilityState={{ checked: selected, disabled: busy }} disabled={busy}
+                      onPress={() => setCellarChoice(option.value)}
+                      style={[styles.chip, { borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.chip : colors.backgroundElevated }]}>
+                      {selected ? <Check size={16} color={colors.primary} /> : null}
+                      <AppText variant="caption" style={{ color: selected ? colors.primaryStrong : colors.text }}>{option.label}</AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+          {group ? (
             <>
               <AppText muted variant="caption">
                 {t(active ? "inventorySync.changeBody" : "inventorySync.firstSyncBody", { count: kitchen.data.stock.length, house: group.house.name })}
               </AppText>
               <PrimaryButton
                 label={t(active ? "inventorySync.save" : "inventorySync.start")}
-                disabled={busy || (!canCreate && inventoryLocations.some((location) => choices[location] === "new"))}
+                disabled={busy || (!canCreate && (inventoryLocations.some((location) => choices[location] === "new") || cellarChoice === "new"))}
                 onPress={() => void start()}
               />
             </>

@@ -47,7 +47,7 @@
           <a class="button button-primary" href="https://play.google.com/store/apps/details?id=app.avocook.mobile" target="_blank" rel="noopener noreferrer">Google Play</a>
           <a class="button" href="https://github.com/Logarex/AvoCook/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="dl_apk">APK Android</a>
         </div>
-        <p class="meta"><span class="version">v5.1.0</span> · <span data-i18n="intro_meta">iPhone, iPad et Android · 6 langues · Open source (GPL-3.0)</span></p>
+        <p class="meta"><span class="version">v6.0.0</span> · <span data-i18n="intro_meta">iPhone, iPad et Android · 6 langues · Open source (GPL-3.0)</span></p>
       </div>
       <figure class="intro-shot">
         <img src="screenshots/fr/recipe_list.png" data-i18n-img="screenshots/{lang}/recipe_list.png" data-i18n-alt="ph_list" alt="Liste des recettes" width="440" height="956" />
@@ -91,6 +91,11 @@
         <div class="shot-placeholder" style="display:none"><span data-i18n="screenshot_placeholder">Capture indisponible</span></div>
         <figcaption data-i18n="ph_shopping">Liste de courses</figcaption>
       </figure>
+      <figure class="shot">
+        <img src="screenshots/fr/cellar.png" data-i18n-img="screenshots/{lang}/cellar.png" data-i18n-alt="ph_cellar" alt="La cave" width="440" height="956" loading="lazy" />
+        <div class="shot-placeholder" style="display:none"><span data-i18n="screenshot_placeholder">Capture indisponible</span></div>
+        <figcaption data-i18n="ph_cellar">La cave</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -100,7 +105,7 @@
       <div class="features">
         <div class="feature">
           <h3 data-i18n="f_recipes_name">Les recettes</h3>
-          <p data-i18n="f_recipes_desc">Ajoutez vos recettes avec photos et catégories, ou importez-les depuis un lien. Les quantités s’adaptent au nombre de portions, et vous pouvez imprimer une recette ou en faire un livre PDF.</p>
+          <p data-i18n="f_recipes_desc">Importez une recette depuis un lien, du texte, une photo ou un PDF. Ajustez les portions, classez vos recettes et imprimez-les seules ou en livre PDF.</p>
         </div>
         <div class="feature">
           <h3 data-i18n="f_planning_name">Le planning</h3>
@@ -123,6 +128,10 @@
           <p data-i18n="f_ideas_desc">Une recette avec ce qui reste dans le frigo, les fruits et légumes de saison selon votre région, les conversions et les substitutions en pâtisserie.</p>
         </div>
         <div class="feature">
+          <h3 data-i18n="f_cellar_name">La cave à vin</h3>
+          <p data-i18n="f_cellar_desc">Gardez vos bouteilles, millésimes et notes de dégustation. Les repas prévus proposent des accords hors ligne. Le sommelier en ligne est facultatif.</p>
+        </div>
+        <div class="feature">
           <h3 data-i18n="f_community_name">La communauté</h3>
           <p data-i18n="f_community_desc">Parcourez les recettes partagées par d’autres utilisateurs, traduisez-les dans votre langue et publiez les vôtres si vous en avez envie.</p>
         </div>
@@ -134,12 +143,24 @@
     </div>
   </section>
 
+  <section class="section" id="release">
+    <div class="container">
+      <h2 data-i18n="release_title">Version 6.0.0</h2>
+      <ul>
+        <li data-i18n="release_overview">Une cave à vin, des onglets personnalisables et une recherche plus fluide.</li>
+        <li data-i18n="release_sync">Imports de texte dans leur langue d'origine, photos disponibles hors ligne et synchronisations Nextcloud et Pantry mieux protégées.</li>
+        <li data-i18n="release_support">Un diagnostic à exporter en cas de problème, depuis la connexion ou les réglages. Vous pouvez aussi donner votre avis sur le design ou les fonctions.</li>
+      </ul>
+    </div>
+  </section>
+
   <section class="section section-alt" id="data">
     <div class="container narrow">
       <h2 data-i18n="data_title">Vos données</h2>
       <p data-i18n="data_p1">Les recettes, le planning, le stock et les notes restent sur votre appareil. Pas de compte à créer, pas de publicité et pas d’outil de suivi publicitaire dans l’app.</p>
       <p data-i18n="data_p2">Si vous avez un serveur Nextcloud, vous pouvez synchroniser vos recettes avec l’app Cookbook et votre cuisine entre vos appareils. Les données vont directement de l’app à votre serveur.</p>
       <p data-i18n="data_p3">L’import depuis un lien, la recherche par code-barres, la communauté, les listes partagées et l’assistant en ligne utilisent Internet. La politique de confidentialité détaille les données envoyées et les services concernés.</p>
+      <p data-i18n="data_site">Ce site mesure ses visites avec GoatCounter. L'application n'intègre pas de statistiques d'utilisation.</p>
       <p><a href="https://github.com/Logarex/AvoCook/blob/main/PRIVACY.md" data-privacy-link data-i18n="data_link">Lire la politique de confidentialité</a></p>
     </div>
   </section>
@@ -152,6 +173,7 @@
       <ul class="links">
         <li><a href="https://github.com/Logarex/AvoCook" target="_blank" rel="noopener noreferrer" data-i18n="project_github">Code source sur GitHub</a></li>
         <li><a href="https://github.com/Logarex/AvoCook/issues" target="_blank" rel="noopener noreferrer" data-i18n="project_issues">Signaler un bug ou proposer une idée</a></li>
+        <li><a href="https://github.com/Logarex/AvoCook/issues/new?template=feature_request.md" target="_blank" rel="noopener noreferrer" data-i18n="project_feedback">Donner mon avis</a></li>
         <li><a href="https://github.com/Logarex/AvoCook/releases" target="_blank" rel="noopener noreferrer" data-i18n="project_releases">Toutes les versions</a></li>
         <li><span data-i18n="project_email">E-mail</span> : <a id="contact-email-link" href="#">—</a></li>
       </ul>

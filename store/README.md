@@ -50,3 +50,10 @@ Remplacer `123` par le code du build concerné. La piste par défaut est `intern
 La soumission des builds via EAS reste séparée de ces commandes. Aucun envoi n'est effectué par `store:check` ou `store:prepare`.
 
 Références : [Fastlane deliver (Apple)](https://docs.fastlane.tools/actions/deliver/), [Fastlane supply (Google Play)](https://docs.fastlane.tools/actions/supply/).
+
+
+## Captures
+
+Les visuels prêts à envoyer sont dans `store/screenshots/ios/<langue>/` et `store/screenshots/android/<langue>/`. Chaque capture de store a un fond et une courte légende. Les captures simples du site et des README se trouvent dans `assets/screenshots/`.
+
+La procédure pour les refaire est dans [tools/screenshots](../tools/screenshots/README.md). Les captures sont produites sur des simulateurs dédiés avec des données de démonstration ; le binaire de capture ne doit pas être publié.

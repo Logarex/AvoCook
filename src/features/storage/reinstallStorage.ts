@@ -5,11 +5,15 @@ import * as Crypto from "expo-crypto";
 type Manifest = { generation: string; chunks: number };
 const secureOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 const CHUNK_LENGTH = 500;
-let pending: Promise<unknown> = Promise.resolve();
+const pending = new Map<string, Promise<unknown>>();
 
-function serialize<T>(task: () => Promise<T>): Promise<T> {
-  const result = pending.then(task);
-  pending = result.catch(() => undefined);
+function serialize<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const result = (pending.get(key) ?? Promise.resolve()).then(task);
+  const settled = result.then(() => undefined, () => undefined);
+  pending.set(key, settled);
+  void settled.then(() => {
+    if (pending.get(key) === settled) pending.delete(key);
+  });
   return result;
 }
 
@@ -50,7 +54,7 @@ async function writeSecure(key: string, value: string | null) {
 
 export const reinstallStorage = {
   getItem(key: string): Promise<string | null> {
-    return serialize(async () => {
+    return serialize(key, async () => {
       if (!await SecureStore.isAvailableAsync()) return AsyncStorage.getItem(key);
       const secureKey = storageKey(key);
       const manifest = await readManifest(secureKey);
@@ -68,14 +72,14 @@ export const reinstallStorage = {
     });
   },
   setItem(key: string, value: string): Promise<void> {
-    return serialize(async () => {
+    return serialize(key, async () => {
       if (!await SecureStore.isAvailableAsync()) return AsyncStorage.setItem(key, value);
       await writeSecure(storageKey(key), value);
       await AsyncStorage.setItem(key, value).catch(() => undefined);
     });
   },
   removeItem(key: string): Promise<void> {
-    return serialize(async () => {
+    return serialize(key, async () => {
       if (!await SecureStore.isAvailableAsync()) return AsyncStorage.removeItem(key);
       await writeSecure(storageKey(key), null);
       await AsyncStorage.removeItem(key).catch(() => undefined);

@@ -13,6 +13,7 @@ AvoCook ist eine kostenlose Open-Source-App für iOS und Android. Ich entwickle 
   <img src="../../assets/screenshots/de/recipe.png" width="200" alt="Rezeptdetails" />
   <img src="../../assets/screenshots/de/planning.png" width="200" alt="Wochenplan" />
   <img src="../../assets/screenshots/de/stock.png" width="200" alt="Vorrat" />
+  <img src="../../assets/screenshots/de/cellar.png" width="200" alt="Weinkeller" />
 </p>
 
 ## Funktionen
@@ -25,12 +26,15 @@ AvoCook ist eine kostenlose Open-Source-App für iOS und Android. Ich entwickle 
 - Lokale oder geteilte Einkaufslisten, Push-Mitteilungen, Nextcloud Pantry und Apple Erinnerungen unter iOS.
 - Bebilderte PDF-Kochbücher, Rezepte teilen und vollständige Küchensicherungen.
 - Community-Rezepte entdecken, übersetzen und teilen; optionaler Assistent mit eigenem API-Schlüssel.
+- Weinkeller mit Jahrgängen, Trinkfenstern, Wert, Kellerbuch und Erinnerungen; Flaschen per Etikett, Strichcode, Rechnung oder Tabelle hinzufügen und QR-Aufkleber drucken. Wein zum Essen offline für jede geplante Mahlzeit und ein optionaler Sommelier mit deinem eigenen KI-Schlüssel.
+- Fünf Farbpaletten und die Tabs deiner Wahl.
 
 Lokale Rezepte funktionieren offline ohne Konto. Nextcloud Cookbook ist optional; Planung, Vorräte und private Notizen bleiben auf dem Gerät, außer du aktivierst die Synchronisierung von Meine Küche mit deiner eigenen Nextcloud.
 
 ## Anleitungen
 
 - [Küchenanleitung](GUIDE.md)
+- [Kostenlose KI hinzufügen](AI_GUIDE.md) · [Daten des Weinkellers](../CELLAR.md)
 - [Daten und Verbindungen](PRIVACY.md)
 - [Technische Dokumentation](../LOCAL_KITCHEN.md) · [Nextcloud Pantry](../NEXTCLOUD_PANTRY.md) · [Seasonal catalog](../SEASONAL_CATALOG.md)
 
@@ -117,11 +121,11 @@ Pull Requests sind willkommen. Siehe [CONTRIBUTING.md](../../.github/CONTRIBUTIN
 
 ---
 
-## Das Projekt unterstützen ☕
+## Das Projekt unterstützen
 
 Wenn dir AvoCook nützlich ist, kannst du helfen, die Kosten zu decken:
 
-**[→ Spenden via Revolut](https://revolut.me/logarex)** · **[→ Spenden via PayPal](https://paypal.me/logarex31)**
+**[Spenden via Revolut](https://revolut.me/logarex)** · **[Spenden via PayPal](https://paypal.me/logarex31)**
 
 ---
 

@@ -6,11 +6,12 @@ import { emptyKitchen, type KitchenData } from "../features/kitchen/kitchen";
 import { createEmptyRecipe } from "../features/recipes/types";
 
 const mocks = vi.hoisted(() => ({ data: {} as KitchenData, update: vi.fn(), alert: vi.fn(), navigate: vi.fn(), setParams: vi.fn(), loading: false, emptyRecipes: false }));
+vi.mock("../components/ActionMenu", () => ({ ActionMenu: "Menu" }));
 vi.mock("react-native", () => ({ Platform: { OS: "ios" }, View: "View", Pressable: "Pressable", ScrollView: "Scroll", Switch: "Switch", ActivityIndicator: "Spinner", Alert: { alert: mocks.alert }, StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({ fontScale: 1 }) }));
 vi.mock("react-native-reanimated", () => ({ default: { View: "AnimatedView" }, useSharedValue: (value: unknown) => ({ value }), useAnimatedStyle: () => ({}) }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "fr" } }) }));
-vi.mock("lucide-react-native", () => Object.fromEntries(["ArrowLeft", "ArrowRight", "Wrench", "Pencil", "ScanBarcode", "ChevronDown", "Check", "ListPlus"].map((key) => [key, key])));
+vi.mock("lucide-react-native", () => Object.fromEntries(["ArrowLeft", "ArrowRight", "Wrench", "Pencil", "ScanBarcode", "ChevronDown", "Check", "ListPlus", "Plus"].map((key) => [key, key])));
 vi.mock("../theme/ThemeProvider", () => ({ useAppTheme: () => ({ colors: {} }) }));
 vi.mock("../features/kitchen/KitchenProvider", () => ({ useKitchen: () => ({ data: mocks.data, update: mocks.update, ready: true, account: "local" }) }));
 vi.mock("../features/recipes/RecipesProvider", () => ({ useRecipes: () => ({ recipes: mocks.emptyRecipes ? [] : [{ ...createEmptyRecipe(), id: "r", name: "Soupe", recipeIngredient: ["200 g carottes"] }], loading: mocks.loading }) }));
@@ -30,6 +31,7 @@ vi.mock("../components/PageSwipeGesture", () => ({ PageSwipeGesture: "Swipe" }))
 vi.mock("../components/KitchenRecipeList", () => ({ KitchenRecipeList: ({ recipes, children }: { recipes: unknown[]; children: (recipe: unknown) => React.ReactNode }) => recipes.map(children) }));
 vi.mock("../components/KitchenDraggable", () => ({ KitchenDraggable: "Draggable" }));
 vi.mock("../screens/KitchenDailyScreen", () => ({ KitchenDailyScreen: "Daily" }));
+vi.mock("../screens/cellar/CellarView", () => ({ CellarView: "Cellar" }));
 vi.mock("../screens/KitchenBackupScreen", () => ({ KitchenBackupScreen: "Backup" }));
 vi.mock("../screens/KitchenMenusScreen", () => ({ KitchenMenusScreen: "Menus" }));
 vi.mock("../screens/KitchenToolsScreen", () => ({ KitchenToolsScreen: "Tools" }));
@@ -62,13 +64,20 @@ function input(label: string) { return screen.root.findAll((node) => String(node
 describe("planning and kitchen journeys", () => {
   it("opens reserves directly and exposes kitchen features through Discover", async () => {
     await render("stock", "Kitchen");
-    expect(screen.root.findAllByType("Segments" as never)).toHaveLength(0);
-    const header = screen.root.findByType("Screen" as never).props.header;
-    expect(header.props.actions.props.label).toBe("kitchen.discover");
+    // Stores: pantry and cellar side by side.
+    const segments = screen.root.findAllByType("Segments" as never);
+    expect(segments).toHaveLength(1);
+    expect(segments[0].props.options.map((option: { value: string }) => option.value)).toEqual(["stock", "cellar"]);
+    // Large title with round actions: Tools, and "+" for scanning, typing or a list.
+    expect(screen.root.findAll((node) => String(node.type) === "IconButton" && node.props.label === "kitchen.discover")).toHaveLength(1);
+    const add = screen.root.findByType("Menu" as never);
+    expect(add.props.actions.map((action: { id: string }) => action.id)).toEqual(["scan", "manual", "list"]);
   });
   it("records a simple meal with a private memory and optional recipe link", async () => {
     await render();
-    expect(screen.root.findByType("Screen" as never).props.header.props.actions).toBeNull();
+    // Meals has no Tools button and no add menu.
+    expect(screen.root.findAll((node) => String(node.type) === "IconButton" && node.props.label === "kitchen.discover")).toHaveLength(0);
+    expect(screen.root.findAllByType("Menu" as never)).toHaveLength(0);
     expect(screen.root.findByType("Segments" as never).props.variant).toBe("native");
     expect(screen.root.findByType("Segments" as never).props.options.map((option: { value: string }) => option.value)).toEqual(["today", "planner", "history"]);
     await act(async () => button("kitchen.recordMeal").props.onPress());
@@ -111,8 +120,8 @@ describe("planning and kitchen journeys", () => {
   it("lets food inventory load independently and saves successive scans with fresh dates", async () => {
     mocks.loading = true;
     await render("stock", "Kitchen");
-    const manual = screen.root.findAll((node) => String(node.type) === "Pressable" && node.props.accessibilityLabel === "kitchen.addStock")[0];
-    await act(async () => manual.props.onPress());
+    const manual = screen.root.findByType("Menu" as never).props.actions.find((action: { id: string }) => action.id === "manual");
+    await act(async () => manual.onPress());
     await act(async () => screen.root.findByType("Lookup" as never).props.onProduct({ barcode: "12345678", name: "Lait", quantity: "1 l", nutrients: { salt: 0 } }));
     await act(async () => screen.root.findByType("Date" as never).props.onChange("2026-11-01"));
     await act(async () => button("kitchen.saveAndNext").props.onPress());

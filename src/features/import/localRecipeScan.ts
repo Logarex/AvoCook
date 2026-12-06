@@ -197,3 +197,23 @@ export async function recipeFromPdf(uri: string): Promise<LocalRecipeResult> {
 export function recipeFromPastedText(text: string): Promise<LocalRecipeResult> {
   return recipeFromLocalText(text.replace(/\r\n?/g, "\n").split("\n"));
 }
+
+/** Raw text of one photo, read on the device (wine labels, invoices). */
+export async function readPhotoText(uri: string): Promise<OcrLine[]> {
+  return requireModule().recognizeText(uri);
+}
+
+/** Text of a PDF in reading order, read on the device. */
+export async function readPdfText(uri: string): Promise<string[]> {
+  const module = requireModule();
+  let pages: PdfPage[];
+  try {
+    pages = await module.readPdf(uri, MAX_PDF_PAGES);
+  } catch (error) {
+    if ((error as { code?: string } | null)?.code === "ERR_PDF_LOCKED") throw new PdfLockedError();
+    throw error;
+  }
+  return pages.flatMap((page) =>
+    page.text !== undefined ? page.text.replace(/\r\n?/g, "\n").split("\n") : orderOcrLines(page.lines ?? []),
+  );
+}

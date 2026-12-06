@@ -2,7 +2,7 @@ import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
-import { Plus } from "lucide-react-native";
+import { ArrowLeft, Plus } from "lucide-react-native";
 import React, { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,12 +19,13 @@ import { useNavigationContentInset } from "../hooks/useNavigationContentInset";
 import { AppText } from "../components/AppText";
 import { IconButton } from "../components/IconButton";
 import { LanguagePicker } from "../components/LanguagePicker";
+import { RecipeIllustration } from "../components/RecipeIllustration";
+import { useMainTabs } from "../features/preferences/mainTabs";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { PrimaryButton } from "../components/PrimaryButton";
-import { getRecipeCardHeight } from "../components/recipeCardLayout";
+import { getRecipeCardHeight, getRecipeTileHeight, RECIPE_TILE_ART_HEIGHT } from "../components/recipeCardLayout";
 import { Screen } from "../components/Screen";
 import { SearchField } from "../components/SearchField";
-import { StarRating } from "../components/StarRating";
 import {
   useBlockedAuthors,
   withoutBlockedAuthors,
@@ -52,6 +53,7 @@ import {
   translateCommunityRecipePreviews,
 } from "../features/community/communityTranslation";
 import { markdownToPlainText } from "../features/markdown/markdown";
+import { useBottomSearch } from "../features/search/BottomSearch";
 import { usePreferences } from "../features/preferences/PreferencesProvider";
 import type { RootStackParamList } from "../navigation/types";
 import { radius, spacing } from "../theme/colors";
@@ -59,36 +61,31 @@ import { useAppTheme } from "../theme/ThemeProvider";
 import { SelectRecipeToShareModal } from "./SelectRecipeToShareModal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Community">;
-const RAW_LANGUAGES = COMMUNITY_LANGUAGES.map((option) => ({
-  id: option.value,
-  label: option.nativeName,
-  code: option.shortLabel,
-}));
 
 export function CommunityScreen({ navigation }: Props) {
   const { i18n, t } = useTranslation();
   const { colors } = useAppTheme();
   const { fontScale, width } = useWindowDimensions();
   const navigationContentInset = useNavigationContentInset(fontScale);
-  const { columns } = useAdaptiveLayout();
+  const { columns: adaptiveColumns } = useAdaptiveLayout();
+  // Same grid as Recipes: two per row on a phone, roomy rows with very large text.
+  const tiles = fontScale <= 1.35;
+  const columns = tiles ? adaptiveColumns * 2 : adaptiveColumns;
+  const rowHeight = tiles ? getRecipeTileHeight(fontScale) : getRecipeCardHeight(fontScale);
+  const { tabs: mainTabs } = useMainTabs();
+  const ownTab = mainTabs.includes("community");
   const { communityTranslationLanguage, setCommunityTranslationLanguage } =
     usePreferences();
   const targetLanguage =
     communityTranslationLanguage ??
     resolveCommunityLanguage(i18n.resolvedLanguage ?? i18n.language);
 
-  const sortedLanguages = React.useMemo(() => {
-    const allItem = { id: "all" as const, label: t("common.all"), code: "ALL" };
-    const sorted = [...RAW_LANGUAGES].sort((a, b) =>
-      a.label.localeCompare(b.label),
-    );
-    return [allItem, ...sorted];
-  }, [t]);
 
   const [recipes, setRecipes] = useState<CommunityRecipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchAtBottom = useBottomSearch({ placeholder: t("common.search"), value: searchQuery, onChangeText: setSearchQuery });
   const [selectedLanguage, setSelectedLanguage] = useState<
     RecipeLanguage | "all"
   >("all");
@@ -336,90 +333,47 @@ export function CommunityScreen({ navigation }: Props) {
   }, [recipes, searchQuery, blockedAuthors]);
 
   const renderRecipeItem = useCallback(
-    ({ item }: { item: CommunityRecipe }) => (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={markdownToPlainText(item.title)}
-        onPress={() => navigation.navigate("CommunityDetail", { id: item.id })}
-        style={({ pressed }) => [
-          {
-            opacity: pressed ? 0.82 : 1,
-            flex: 1,
-            maxWidth: columns > 1 ? "50%" : undefined,
-          },
-        ]}
-      >
-        <View
-          style={[
-            styles.card,
+    ({ item }: { item: CommunityRecipe }) => {
+      const title = markdownToPlainText(item.title);
+      const line = [
+        item.authorName ? t("home.byAuthor", { author: item.authorName }) : "",
+        item.ratingCount ? `★ ${item.avgRating.toFixed(1)}` : "",
+      ].filter(Boolean).join(" · ");
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={[title, line].filter(Boolean).join(", ")}
+          onPress={() => navigation.navigate("CommunityDetail", { id: item.id })}
+          style={({ pressed }) => [
+            styles.tile,
             {
-              height: getRecipeCardHeight(fontScale),
+              height: rowHeight,
+              maxWidth: columns > 1 ? `${100 / columns}%` : undefined,
               backgroundColor: colors.backgroundElevated,
+              shadowColor: colors.shadow,
+              opacity: pressed ? 0.85 : 1,
             },
           ]}
         >
-          <View style={styles.cardInner}>
-            <View style={[styles.imageWrap, { backgroundColor: colors.chip }]}>
-              {item.imageUrl ? (
-                <Image
-                  source={{ uri: item.imageUrl }}
-                  style={styles.cardImage}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                  recyclingKey={item.id}
-                />
-              ) : (
-                <AppText variant="subtitle" style={{ color: colors.primary }}>
-                  {markdownToPlainText(item.title).slice(0, 1).toUpperCase()}
-                </AppText>
-              )}
-            </View>
-            <View style={styles.cardContent}>
-              <AppText
-                markdown
-                variant="label"
-                style={styles.cardTitle}
-                numberOfLines={2}
-              >
-                {item.title}
-              </AppText>
-              {item.authorName ? (
-                <AppText muted variant="caption" numberOfLines={1}>
-                  {t("community.byAuthor", { author: item.authorName })}
-                </AppText>
-              ) : null}
-              <View style={styles.cardFooter}>
-                <StarRating
-                  rating={item.avgRating}
-                  size={14}
-                  showCount
-                  count={item.ratingCount}
-                />
-                <AppText muted variant="caption">
-                  {sortedLanguages.find(
-                    (language) => language.id === item.language,
-                  )?.code ?? item.language?.toUpperCase()}
-                </AppText>
-              </View>
-            </View>
+          <View style={[styles.tileArt, tiles ? null : styles.tileArtRow]}>
+            {item.imageUrl ? (
+              <Image source={{ uri: item.imageUrl }} style={styles.cardImage} contentFit="cover" cachePolicy="memory-disk" recyclingKey={item.id} accessible={false} />
+            ) : (
+              <RecipeIllustration recipe={{ name: item.title }} plate={0.62} />
+            )}
           </View>
-        </View>
-      </Pressable>
-    ),
-    [navigation, colors, t, sortedLanguages, fontScale, columns],
+          <View style={styles.tileBody}>
+            <AppText variant="label" style={styles.tileTitle} numberOfLines={2}>{title}</AppText>
+            {line ? <AppText muted variant="caption" numberOfLines={1}>{line}</AppText> : null}
+          </View>
+        </Pressable>
+      );
+    },
+    [navigation, colors, t, columns, tiles, rowHeight],
   );
 
   return (
-    <PageSwipeGesture
-      onSwipeRight={() =>
-        navigation.navigate("Planning", { section: "today", tabTransition: "slide_from_left" })
-      }
-      onSwipeLeft={() =>
-        navigation.navigate("ShoppingList", {
-          tabTransition: "slide_from_right",
-        })
-      }
-    >
+    <PageSwipeGesture tab="community">
       <Screen
         scroll={false}
         contentWidth={1120}
@@ -435,6 +389,9 @@ export function CommunityScreen({ navigation }: Props) {
         >
           <View style={styles.titleBlock}>
             <View style={styles.titleRow}>
+              {ownTab ? null : (
+                <IconButton icon={ArrowLeft} label={t("common.back")} onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Recipes"))} style={styles.headerIcon} />
+              )}
               <AppText
                 variant="title"
                 style={styles.title}
@@ -463,14 +420,16 @@ export function CommunityScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <View style={styles.searchRow}>
-          <SearchField
-            placeholder={t("common.search")}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            style={styles.searchField}
-          />
-        </View>
+        {searchAtBottom ? null : (
+          <View style={styles.searchRow}>
+            <SearchField
+              placeholder={t("common.search")}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              style={styles.searchField}
+            />
+          </View>
+        )}
 
         {loadFailed ? (
           <Pressable
@@ -490,7 +449,7 @@ export function CommunityScreen({ navigation }: Props) {
           <FlatList
             key={`community-${columns}`}
             numColumns={columns}
-            columnWrapperStyle={columns > 1 ? { gap: spacing.xs } : undefined}
+            columnWrapperStyle={columns > 1 ? { gap: spacing.sm } : undefined}
             style={{ flex: 1 }}
             data={filteredRecipes}
             keyExtractor={(item) => item.id}
@@ -571,6 +530,17 @@ export function CommunityScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  tile: {
+    flex: 1,
+    borderRadius: radius.md,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+  },
+  tileArt: { height: RECIPE_TILE_ART_HEIGHT, overflow: "hidden", borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
+  tileArtRow: { height: 88 },
+  tileBody: { flex: 1, gap: 2, paddingHorizontal: spacing.sm, paddingTop: spacing.sm, paddingBottom: spacing.xs },
+  tileTitle: { fontSize: 16, lineHeight: 20, fontWeight: "700" },
   container: {
     flex: 1,
     gap: spacing.sm,
@@ -617,10 +587,10 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   listContent: {
-    gap: spacing.xs,
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
-    paddingTop: 0,
+    paddingTop: spacing.xs,
   },
   listFooter: {
     height: 48,

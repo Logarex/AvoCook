@@ -4,9 +4,14 @@ import type { Recipe } from "./types";
 
 const IMAGE_DIR = new Directory(Paths.document, "recipe-images");
 
+export function recipeImageExists(uri: string): boolean {
+  try { return uri.startsWith("file://") && new File(uri).exists; }
+  catch { return false; }
+}
+
 export async function persistRecipeImage(
   uri: string,
-  options?: { headers?: Record<string, string> }
+  options?: { headers?: Record<string, string>; cacheVersion?: string }
 ): Promise<string> {
   if (!uri) {
     return uri;
@@ -20,7 +25,7 @@ export async function persistRecipeImage(
   const extension = getImageExtension(uri);
   const filename = await Crypto.digestStringAsync(
     Crypto.CryptoDigestAlgorithm.SHA256,
-    await getImageCacheKey(uri, options?.headers)
+    `${await getImageCacheKey(uri, options?.headers)}${options?.cacheVersion ? `\nversion:${options.cacheVersion}` : ""}`
   );
   const destination = new File(IMAGE_DIR, `${filename}.${extension}`);
 

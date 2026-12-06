@@ -40,12 +40,20 @@ import { initFirebaseAuth } from "./features/firebase/firebaseClient";
 import { logService } from "./features/logging/logService";
 import { useOnboarding } from "./features/onboarding/useOnboarding";
 import { PreferencesProvider } from "./features/preferences/PreferencesProvider";
+import { MainTabsProvider } from "./features/preferences/MainTabsProvider";
+import { MAIN_TAB_ROUTES, navigateToMainTab } from "./navigation/mainTabNavigation";
+import { CellarScreen } from "./screens/cellar/CellarScreen";
+import { WineDetailScreen } from "./screens/cellar/WineDetailScreen";
+import { WineEditorScreen } from "./screens/cellar/WineEditorScreen";
+import { CellarImportScreen } from "./screens/cellar/CellarImportScreen";
+import { CellarHistoryScreen } from "./screens/cellar/CellarHistoryScreen";
+import { SommelierScreen } from "./screens/cellar/SommelierScreen";
 import { KitchenProvider } from "./features/kitchen/KitchenProvider";
 import { KitchenScreen } from "./screens/KitchenScreen";
 import { FridgeRecipeScreen } from "./screens/FridgeRecipeScreen";
 import { CookingScreen } from "./screens/CookingScreen";
 import { RecipeJournalScreen } from "./screens/RecipeJournalScreen";
-import { RecipesProvider } from "./features/recipes/RecipesProvider";
+import { RecipesProvider, useRecipes } from "./features/recipes/RecipesProvider";
 import {
   ShoppingListProvider,
   useShoppingList,
@@ -81,7 +89,8 @@ export default function App() {
       startedAt: new Date().toISOString(),
     });
     initFirebaseAuth();
-    SplashScreen.hideAsync().catch(() => {});
+    const subscription = AppState.addEventListener("change", (state) => logService.info("app", "App state changed", { state }));
+    return () => subscription.remove();
   }, []);
 
   return (
@@ -90,6 +99,7 @@ export default function App() {
         <AppThemeProvider>
           <GlassProvider>
             <PreferencesProvider>
+              <MainTabsProvider>
               <AuthProvider>
                 <LongActionToastProvider>
                   <RecipesProvider>
@@ -104,6 +114,7 @@ export default function App() {
                   </RecipesProvider>
                 </LongActionToastProvider>
               </AuthProvider>
+              </MainTabsProvider>
             </PreferencesProvider>
           </GlassProvider>
         </AppThemeProvider>
@@ -119,10 +130,15 @@ function RootNavigator() {
   const { tourDone, showUpdateScreen, onboardingHydrated } = useOnboarding();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [currentRoute, setCurrentRoute] = useState<string>();
+  const lastTab = useLastMainTab();
+  const { hydrated: recipesHydrated } = useRecipes();
+  const onStartupLayout = React.useCallback(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
 
-  if (!hydrated || !onboardingHydrated) {
+  if (!hydrated || !onboardingHydrated || !lastTab.hydrated || ((credentials || isLocalMode) && !recipesHydrated)) {
     return (
-      <View style={[styles.loading, { backgroundColor: colors.background }]}>
+      <View onLayout={onStartupLayout} style={[styles.loading, { backgroundColor: colors.background }]}>
         <AppLogo style={styles.loadingLogo} />
         <ActivityIndicator color={colors.primary} />
         <AppText muted>AvoCook</AppText>
@@ -137,25 +153,17 @@ function RootNavigator() {
       ? "Tour"
       : showUpdateScreen
         ? "Update"
-        : "Recipes";
+        : lastTab.route ?? "Recipes";
   const route = currentRoute ?? initialRoute;
-  const currentTab: BottomNavigationTab | undefined =
-    route === "Recipes"
-      ? "recipes"
-      : route === "Kitchen"
-        ? "kitchen"
-        : route === "Planning"
-          ? "planning"
-          : route === "Community"
-            ? "community"
-            : route === "ShoppingList"
-              ? "shoppingList"
-              : undefined;
-  const syncCurrentRoute = () =>
-    setCurrentRoute(navigationRef.getCurrentRoute()?.name);
+  const currentTab: BottomNavigationTab | undefined = MAIN_TAB_ROUTES[route];
+  const syncCurrentRoute = () => {
+    const name = navigationRef.getCurrentRoute()?.name;
+    setCurrentRoute(name);
+    if (name && MAIN_TAB_ROUTES[name]) lastTab.remember(name as LastTabRoute);
+  };
 
   return (
-    <>
+    <View onLayout={onStartupLayout} style={[styles.flex, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
       <NavigationContainer
         theme={navTheme}
@@ -172,11 +180,7 @@ function RootNavigator() {
           current={currentTab}
           onNavigate={(tab) => {
             if (tab === currentTab) return;
-            if (tab === "recipes") navigationRef.navigate("Recipes");
-            else if (tab === "kitchen") navigationRef.navigate("Kitchen");
-            else if (tab === "planning") navigationRef.navigate("Planning", { section: "today" });
-            else if (tab === "community") navigationRef.navigate("Community");
-            else navigationRef.navigate("ShoppingList");
+            navigateToMainTab(navigationRef.navigate as never, tab);
           }}
         >
           <Stack.Navigator
@@ -212,13 +216,39 @@ function RootNavigator() {
               component={SubmitCommunityRecipeScreen}
             />
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="Cellar" component={CellarScreen} />
+            <Stack.Screen name="WineDetail" component={WineDetailScreen} />
+            <Stack.Screen name="WineEditor" component={WineEditorScreen} />
+            <Stack.Screen name="CellarImport" component={CellarImportScreen} />
+            <Stack.Screen name="CellarHistory" component={CellarHistoryScreen} />
+            <Stack.Screen name="Sommelier" component={SommelierScreen} />
 
             <Stack.Screen name="Privacy" component={PrivacyScreen} />
           </Stack.Navigator>
         </AdaptiveNavigationLayout>
       </NavigationContainer>
-    </>
+    </View>
   );
+}
+
+const LAST_TAB_KEY = "navigation.lastTab";
+type LastTabRoute = "Recipes" | "Planning" | "Kitchen" | "ShoppingList" | "Community" | "Cellar";
+
+/**
+ * The tab open when the app was last used. iOS closes apps left in the
+ * background; reopening on that tab instead of Recipes feels like nothing happened.
+ */
+function useLastMainTab() {
+  const [state, setState] = useState<{ hydrated: boolean; route: LastTabRoute | null }>({ hydrated: false, route: null });
+  useEffect(() => {
+    void AsyncStorage.getItem(LAST_TAB_KEY)
+      .then((value) => setState({ hydrated: true, route: value && MAIN_TAB_ROUTES[value] ? (value as LastTabRoute) : null }))
+      .catch(() => setState({ hydrated: true, route: null }));
+  }, []);
+  const remember = React.useCallback((route: LastTabRoute) => {
+    void AsyncStorage.setItem(LAST_TAB_KEY, route).catch(() => undefined);
+  }, []);
+  return { ...state, remember };
 }
 
 function KitchenNotificationHandler() {
@@ -284,6 +314,8 @@ function AppLinkHandler() {
       else if (link.kind === "community") navigation.navigate("CommunityDetail", { id: link.id });
       else if (link.kind === "today") navigation.navigate("Planning", { section: "today" });
       else if (link.kind === "stock") navigation.navigate("Kitchen", { section: "stock" });
+      else if (link.kind === "cellar") navigation.navigate("Cellar");
+      else if (link.kind === "wine") navigation.navigate("WineDetail", { id: link.id });
       else {
         navigation.navigate("ShoppingList");
         if (link.add)
@@ -400,6 +432,7 @@ function getStackAnimation(
     routeName === "Kitchen" ||
     routeName === "Planning" ||
     routeName === "Community" ||
+    routeName === "Cellar" ||
     routeName === "ShoppingList"
   ) {
     return "none";

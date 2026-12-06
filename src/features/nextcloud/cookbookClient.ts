@@ -288,23 +288,27 @@ export class CookbookClient {
   }
 
   async getJsonWebDav<T>(path: string): Promise<T | null> {
+    return (await this.getJsonWebDavVersioned<T>(path)).data;
+  }
+
+  async getJsonWebDavVersioned<T>(path: string): Promise<{ data: T | null; etag: string | null }> {
     try {
-      const response = await this.requestWebDav(path, { method: "GET" });
-      const text = response;
-      if (!text) return null;
-      return JSON.parse(text) as T;
+      let etag: string | null = null;
+      const text = await this.requestWebDav(path, { method: "GET" }, (response) => {
+        etag = response.headers.get("etag");
+      });
+      return { data: text ? JSON.parse(text) as T : null, etag };
     } catch (error) {
-      if (error instanceof CookbookApiError && error.status === 404) {
-        return null;
-      }
+      if (error instanceof CookbookApiError && error.status === 404) return { data: null, etag: null };
       throw error;
     }
   }
 
-  async putJsonWebDav(path: string, data: unknown): Promise<void> {
+  async putJsonWebDav(path: string, data: unknown, expectedEtag?: string | null): Promise<void> {
     const body = JSON.stringify(data);
     await this.putWebDavFileWithAutoMkcol(path, body, {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      ...(expectedEtag === undefined ? {} : expectedEtag === null ? { "If-None-Match": "*" } : { "If-Match": expectedEtag }),
     });
   }
 
@@ -353,6 +357,23 @@ export class CookbookClient {
   }
 
   private async request<T>(path: string, options: RequestOptions = {}) {
+    try {
+      return await this.requestOnce<T>(path, options);
+    } catch (error) {
+      // A brief loss of connectivity must not fail the whole recipe sync.
+      // Writes are never replayed: the server may already have applied them.
+      const transient = error instanceof CookbookApiError
+        ? [502, 503, 504].includes(error.status)
+        : error instanceof TypeError || (error instanceof Error && error.name === "AbortError");
+      if ((options.method ?? "GET").toUpperCase() !== "GET" || options.signal?.aborted || !transient) throw error;
+      logService.warn("network", `Retrying GET ${path} after a transient failure`, error);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (options.signal?.aborted) throw error;
+      return this.requestOnce<T>(path, options);
+    }
+  }
+
+  private async requestOnce<T>(path: string, options: RequestOptions = {}) {
     const headers = new Headers(options.headers);
     headers.set("Accept", "application/json");
     headers.set("Authorization", this.authorization);
@@ -432,7 +453,8 @@ export class CookbookClient {
   private async rawRequest(
     path: string,
     options: RequestOptions = {},
-    authorization = this.authorization
+    authorization = this.authorization,
+    onResponse?: (response: Response) => void
   ) {
     const headers = new Headers(options.headers);
     headers.set("Authorization", authorization);
@@ -475,6 +497,7 @@ export class CookbookClient {
       )) {
         throw new CookbookApiError("Nextcloud returned a web page instead of a WebDAV response", response.status);
       }
+      onResponse?.(response);
       return body;
     } finally {
       clearTimeout(timeout);
@@ -538,7 +561,7 @@ export class CookbookClient {
     return `${cookbookFolder}/${getSafeCookbookRecipeFolderName(recipeName)}`;
   }
 
-  private async requestWebDav(path: string, options: RequestOptions = {}) {
+  private async requestWebDav(path: string, options: RequestOptions = {}, onResponse?: (response: Response) => void) {
     let lastError: unknown;
     const styles = this.getWebDavPathStyles();
 
@@ -560,7 +583,8 @@ export class CookbookClient {
           const response = await this.rawRequest(
             webDavPath,
             options,
-            authorization
+            authorization,
+            onResponse
           );
           this.webDavPathStyle = style;
           this.webDavAuthorization = authorization;

@@ -7,6 +7,8 @@ import type { SavedMenu } from "./menus";
 import type { Recipe } from "../recipes/types";
 import { markdownToPlainText } from "../markdown/markdown";
 import { isoDurationToMinutes } from "../../utils/duration";
+import { validCellar } from "../cellar/cellar";
+import type { Wine, WineMove } from "../cellar/types";
 
 export type Meal = {
   linkedRecipeId?: string;
@@ -79,6 +81,11 @@ export type KitchenData = {
   meals: Meal[];
   stock: StockItem[];
   journals: Record<string, Journal>;
+  /** Wine cellar (6.0): bottles and the book of entries and exits. */
+  wines?: Wine[];
+  wineMoves?: WineMove[];
+  /** Cellar reminders (peak, drink soon), on by default. */
+  cellarRemindersEnabled?: boolean;
 };
 export const emptyKitchen = (): KitchenData => ({
   version: 1,
@@ -543,6 +550,13 @@ export function parseKitchenData(value: unknown): KitchenData {
       ))
   )
     throw new Error("Invalid menus");
+  if (!validCellar(raw.wines, raw.wineMoves))
+    throw new Error("Invalid cellar");
+  if (
+    raw.cellarRemindersEnabled !== undefined &&
+    typeof raw.cellarRemindersEnabled !== "boolean"
+  )
+    throw new Error("Invalid cellar reminders preference");
   if (
     new Set(raw.meals.map((meal) => meal?.id)).size !== raw.meals.length ||
     new Set(raw.stock.map((item) => item?.id)).size !== raw.stock.length
@@ -641,5 +655,8 @@ export function parseKitchenData(value: unknown): KitchenData {
     meals: raw.meals,
     stock: raw.stock,
     journals: Object.fromEntries(Object.entries(raw.journals)),
+    ...(raw.wines ? { wines: raw.wines } : {}),
+    ...(raw.wineMoves ? { wineMoves: raw.wineMoves } : {}),
+    ...(raw.cellarRemindersEnabled !== undefined ? { cellarRemindersEnabled: raw.cellarRemindersEnabled } : {}),
   };
 }

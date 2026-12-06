@@ -18,8 +18,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Linking, View } from "react-native";
 import { RecipeImage } from "../components/RecipeImage";
+import { RecipeIllustration } from "../components/RecipeIllustration";
 import { selectionFeedback } from "../features/accessibility/haptics";
-import { markdownToPlainText } from "../features/markdown/markdown";
 import { HealthSection } from "./recipeDetail/HealthSection";
 import { IngredientSection } from "./recipeDetail/IngredientSection";
 import { InstructionSection } from "./recipeDetail/InstructionSection";
@@ -739,14 +739,7 @@ function RecipeDetailContent({
               style={styles.image}
               contentFit="cover"
             >
-              <AppText
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                variant="title"
-                style={{ color: colors.primary }}
-              >
-                {markdownToPlainText(recipe.name).slice(0, 1).toUpperCase()}
-              </AppText>
+              <RecipeIllustration recipe={recipe} plate={0.62} />
             </RecipeImage>
           </View>
         </View>

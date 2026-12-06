@@ -5,6 +5,8 @@ import WidgetKit
 struct AvoCookWidgetBundle: WidgetBundle {
   var body: some Widget {
     TodayWidget()
+    ShoppingWidget()
+    StoresWidget()
     TimerLiveActivity()
   }
 }

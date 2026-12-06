@@ -621,7 +621,7 @@ describe("HTTP failure recovery", () => {
   it.each([401, 403, 429, 500, 502, 503])("does not hide fallback HTTP %s behind the initial 404", async (status) => {
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response("missing route", { status: 404 }))
-      .mockResolvedValueOnce(new Response("server error", { status }));
+      .mockImplementation(async () => new Response("server error", { status }));
     await expect(makeClient().getRecipe("42")).rejects.toMatchObject({ status });
   });
 
@@ -654,5 +654,71 @@ describe("HTTP failure recovery", () => {
     await client.getJsonWebDav("second.json");
     expect(lookup).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.lastCall?.[0])).toContain("/dav/files/real-user-id/");
+  });
+});
+
+describe("versioned WebDAV JSON", () => {
+  afterEach(() => vi.restoreAllMocks());
+  it("returns the response ETag and sends exact version preconditions for updates and creates", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response('{"hello":"world"}', { headers: { ETag: '"version-1"' } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(null, { status: 201 }));
+    const client = new CookbookClient({ serverUrl: "https://cloud.example", username: "alice", userId: "alice", appPassword: "secret" });
+    const result = await client.getJsonWebDavVersioned("AvoCook/kitchen.json");
+    expect(result).toEqual({ data: { hello: "world" }, etag: '"version-1"' });
+    await client.putJsonWebDav("AvoCook/kitchen.json", {}, result.etag);
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("If-Match")).toBe('"version-1"');
+    await client.putJsonWebDav("AvoCook/new.json", {}, null);
+    expect(new Headers(fetchMock.mock.calls[2][1]?.headers).get("If-None-Match")).toBe("*");
+  });
+});
+
+
+describe("transient Cookbook read recovery", () => {
+  const client = () => new CookbookClient({ serverUrl: "https://cloud.example", username: "user", appPassword: "secret" });
+  const ok = () => new Response("[]", { headers: { "Content-Type": "application/json" } });
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  it("recovers a temporary network failure without failing the recipe list", async () => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("Network request failed")).mockResolvedValueOnce(ok());
+    const result = client().listRecipes();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(await result).toEqual([]);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([502, 503, 504])("recovers a transient HTTP %s read", async (status) => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("unavailable", { status })).mockResolvedValueOnce(ok());
+    const result = client().listRecipes();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(await result).toEqual([]);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops after one retry and preserves the network error", async () => {
+    vi.useFakeTimers();
+    const error = new TypeError("Network request failed");
+    const request = vi.spyOn(globalThis, "fetch").mockRejectedValue(error);
+    const result = expect(client().listRecipes()).rejects.toBe(error);
+    await vi.advanceTimersByTimeAsync(400);
+    await result;
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([401, 403, 429, 500])("does not retry HTTP %s", async (status) => {
+    const request = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("error", { status }));
+    await expect(client().listRecipes()).rejects.toMatchObject({ status });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["create", "delete"])("does not replay a failed %s", async (operation) => {
+    const error = new TypeError("Network request failed");
+    const request = vi.spyOn(globalThis, "fetch").mockRejectedValue(error);
+    const api = client();
+    await expect(operation === "create" ? api.createRecipe(normalizeRecipe({ name: "Soup" })) : api.deleteRecipe("42")).rejects.toBe(error);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 });

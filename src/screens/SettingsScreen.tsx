@@ -18,8 +18,10 @@ import {
   LogOut,
   Mail,
   RefreshCw,
+  Refrigerator,
   Save,
   ShoppingCart,
+  Sparkles,
   SlidersHorizontal,
   Smartphone,
   Star,
@@ -38,7 +40,13 @@ import {
   Switch,
   View,
 } from "react-native";
+import { FeedbackModal } from "../components/FeedbackModal";
+import { DebugLogModal } from "../components/DebugLogModal";
 import { AppIconPicker } from "../components/AppIconPicker";
+import { AiFreeGuide } from "../components/AiFreeGuide";
+import { fridgeErrorKey } from "../features/kitchen/fridgeAssistant";
+import { MainTabsPicker } from "../components/MainTabsPicker";
+import { PalettePicker } from "../components/PalettePicker";
 import { AppText } from "../components/AppText";
 import { ChoiceField } from "../components/ChoiceField";
 import { DisclosureSection } from "../components/DisclosureSection";
@@ -52,6 +60,8 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { SegmentedControl } from "../components/SegmentedControl";
 import { SettingsRow } from "../components/SettingsRow";
 import { ShoppingModeButton } from "../components/ShoppingModeButton";
+import { StoresSettings } from "./settings/StoresSettings";
+import { SommelierSettings } from "./settings/SommelierSettings";
 import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/AuthProvider";
 import {
@@ -61,6 +71,8 @@ import {
 } from "../features/community/communityClient";
 import {
   fetchAvailableModels,
+  providerMessage,
+  testLlmConnection,
   LLM_PROVIDERS,
   type LlmProviderId,
 } from "../features/import/photoRecipeImport";
@@ -103,6 +115,8 @@ export function SettingsScreen({ navigation, route }: Props) {
     recipes,
     sync: recipeSync,
   } = useRecipes();
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [showLogs, setShowLogs] = useState(false);
   const [showShoppingModes, setShowShoppingModes] = useState(false);
   const {
     keepRecipesLocal,
@@ -128,6 +142,8 @@ export function SettingsScreen({ navigation, route }: Props) {
   } = usePreferences();
   const [message, setMessage] = useState<string | null>(null);
   const [llmMessage, setLlmMessage] = useState<string | null>(null);
+  const [llmTest, setLlmTest] = useState<{ state: "running" | "ok" | "failed"; text?: string; detail?: string } | null>(null);
+  const llmSaveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [backupAction, setBackupAction] = useState<"export" | "import" | null>(
     null,
   );
@@ -219,6 +235,24 @@ export function SettingsScreen({ navigation, route }: Props) {
   function handleLlmFieldChange(field: keyof LlmSettings, value: string) {
     const next = { ...currentLlm, [field]: value };
     setLlmDraft(next);
+    setLlmTest(null);
+    // Saved as it is typed or pasted: leaving the screen never loses the key.
+    if (llmSaveTimer.current) clearTimeout(llmSaveTimer.current);
+    llmSaveTimer.current = setTimeout(() => void setLlmSettings(next), 500);
+  }
+
+  async function handleTestLlm() {
+    Keyboard.dismiss();
+    const settings = { ...currentLlm, apiKey: currentLlm.apiKey.trim() };
+    void setLlmSettings(settings);
+    setLlmTest({ state: "running" });
+    try {
+      const result = await testLlmConnection(settings);
+      setLlmTest({ state: "ok", text: t("aiGuide.testOk", { model: result.model, seconds: (result.milliseconds / 1000).toFixed(1) }) });
+    } catch (error) {
+      const detail = providerMessage(error);
+      setLlmTest({ state: "failed", text: t(fridgeErrorKey(error)), detail });
+    }
   }
 
   function handleLlmFieldBlur() {
@@ -508,6 +542,8 @@ export function SettingsScreen({ navigation, route }: Props) {
         ? t("ui.account")
         : section === "shopping"
           ? t("ui.shopping")
+          : section === "stores"
+            ? t("storesSettings.title")
           : section === "backup"
             ? t("ui.backup")
             : section === "advanced"
@@ -563,6 +599,18 @@ export function SettingsScreen({ navigation, route }: Props) {
               value={t("ui.shoppingSummary")}
               onPress={() => openSection("shopping")}
             />
+            <SettingsRow
+              icon={Refrigerator}
+              title={t("storesSettings.title")}
+              value={t("storesSettings.summary")}
+              onPress={() => openSection("stores")}
+            />
+            <SettingsRow
+              icon={Sparkles}
+              title={t("aiGuide.settingsTitle")}
+              value={llmSettings.apiKey.trim() ? t("aiGuide.settingsReady", { provider: LLM_PROVIDERS.find((preset) => preset.id === llmSettings.providerId)?.label ?? "" }) : t("aiGuide.settingsMissing")}
+              onPress={() => openSection("assistant")}
+            />
           </GlassPanel>
           <GlassPanel style={styles.menuGroup}>
             <SettingsRow
@@ -601,6 +649,16 @@ export function SettingsScreen({ navigation, route }: Props) {
                 { label: t("settings.dark"), value: "dark" },
               ]}
             />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
+
+            <PalettePicker />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
+
+            <MainTabsPicker />
             <View
               style={[styles.divider, { backgroundColor: colors.border }]}
             />
@@ -1012,6 +1070,7 @@ export function SettingsScreen({ navigation, route }: Props) {
           </GlassPanel>
         </>
       ) : null}
+      {section === "stores" ? <StoresSettings /> : null}
       {section === "backup" ? (
         <>
           <GlassPanel style={styles.section}>
@@ -1100,6 +1159,7 @@ export function SettingsScreen({ navigation, route }: Props) {
           <GlassPanel style={styles.section}>
             <View style={{ marginTop: 16, gap: spacing.md }}>
               <AppText muted>{t("ui.assistantBody")}</AppText>
+              <AiFreeGuide onChooseProvider={handleSelectProvider} selected={currentLlm.providerId} expanded={!currentLlm.apiKey.trim()} />
 
               <ChoiceField
                 label={t("settings.llmProvider")}
@@ -1240,6 +1300,18 @@ export function SettingsScreen({ navigation, route }: Props) {
                 </View>
               ) : null}
               <PrimaryButton
+                label={llmTest?.state === "running" ? t("aiGuide.testing") : t("aiGuide.test")}
+                variant="secondary"
+                disabled={llmTest?.state === "running" || !currentLlm.apiKey.trim()}
+                onPress={() => void handleTestLlm()}
+              />
+              {llmTest && llmTest.state !== "running" ? (
+                <View accessibilityLiveRegion="polite" style={{ gap: 4, padding: spacing.sm, borderRadius: radius.md, backgroundColor: (llmTest.state === "ok" ? colors.success : colors.danger) + "1A" }}>
+                  <AppText style={{ color: llmTest.state === "ok" ? colors.success : colors.danger, fontWeight: "600" }}>{llmTest.text}</AppText>
+                  {llmTest.detail ? <AppText muted variant="caption">{t("aiGuide.testDetail", { detail: llmTest.detail })}</AppText> : null}
+                </View>
+              ) : null}
+              <PrimaryButton
                 icon={Save}
                 label={t("common.save")}
                 onPress={handleSaveLlmSettings}
@@ -1254,6 +1326,13 @@ export function SettingsScreen({ navigation, route }: Props) {
             </View>
           </GlassPanel>
         </>
+      ) : null}
+      {section === "assistant" ? <SommelierSettings /> : null}
+      <FeedbackModal visible={showFeedback} onClose={() => setShowFeedback(false)} />
+      {(!section || section === "about") ? <SettingsRow icon={Mail} title={t("feedback.title")} onPress={() => setShowFeedback(true)} /> : null}
+      <DebugLogModal visible={showLogs} onClose={() => setShowLogs(false)} serverUrl={credentials?.serverUrl} />
+      {section === "maintenance" || section === "account" ? (
+        <PrimaryButton icon={Bug} label={t("auth.debugLogsTitle")} onPress={() => setShowLogs(true)} variant="secondary" />
       ) : null}
       {section === "maintenance" ? (
         <>

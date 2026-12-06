@@ -1,6 +1,6 @@
 # Confidentialité et données
 
-Mise à jour : 1er novembre 2026. AvoCook ne contient ni publicité ni outil d’analyse. Certaines fonctions utilisent les services réseau décrits ci-dessous.
+Mise à jour : 6 décembre 2026. AvoCook ne contient ni publicité ni outil d’analyse. Certaines fonctions utilisent les services réseau décrits ci-dessous.
 
 ## Ma cuisine, voix et rappels locaux
 
@@ -44,13 +44,19 @@ La traduction automatique des recettes communautaires transmet leur texte à Goo
 
 L’assistant frigo facultatif transmet une photo uniquement avec l’action Analyser, puis les ingrédients confirmés et les contraintes visibles uniquement avec l’action Générer. La photo n’est pas jointe à la recette ni enregistrée dans les données de Ma cuisine. Enregistrer le brouillon modifiable est une action distincte, suivant vos réglages habituels de stockage et de synchronisation. Votre fournisseur peut facturer ces requêtes.
 
+## Cave à vin et sommelier
+
+Vos vins, livre de cave, dégustations, prix et fenêtres de garde sont enregistrés dans Ma cuisine sur l’appareil, inclus dans les sauvegardes de Ma cuisine et dans la synchronisation facultative de Ma cuisine avec votre Nextcloud. Les photos d’étiquettes et de factures sont lues sur l’appareil et ne sont pas conservées. La recherche par code-barres n’envoie que le code-barres à Open Food Facts. Les rappels de la cave sont des notifications locales.
+
+Le sommelier facultatif envoie un court résumé des vins encore dans votre cave, le plat concerné et votre question au fournisseur d’IA configuré dans les Réglages, avec votre clé. Les repas prévus, les notes et les prix ne sont envoyés que si vous l’autorisez, et vous pouvez lire le texte exact avant l’envoi. Avec les offres gratuites, les fournisseurs peuvent utiliser les requêtes pour améliorer leurs modèles.
+
 ## Rappels Apple, mises à jour et diagnostic
 
 Si vous l’activez, la synchronisation des courses lit et écrit dans Rappels. Apple peut synchroniser ces articles via votre compte, notamment les listes iCloud partagées, selon vos réglages.
 
 Les installations Android par APK recherchent les versions sur GitHub. Les installations issues d’une boutique utilisent cette boutique pour les mises à jour. Ouvrir un lien de recette, d’assistance ou de fournisseur contacte le site concerné.
 
-Les journaux de diagnostic sont locaux. Les secrets sont masqués, mais des informations personnelles peuvent rester dans un rapport. Vérifiez-le avant de le copier ou de le partager. Aucun rapport n’est envoyé automatiquement.
+Les diagnostics gardent jusqu'à 500 entrées en mémoire pour la session en cours. Les secrets connus sont masqués. La confidentialité renforcée masque aussi les URL et les adresses, mais du texte libre peut contenir des informations personnelles. Relisez le rapport avant de le partager. Rien n'est envoyé automatiquement.
 
 ## Recherche par code-barres
 
@@ -65,3 +71,9 @@ Les messages génériques passent par Expo Push puis Apple ou Google, même lors
 ## Contact
 
 Utilisez [le dépôt GitHub](https://github.com/Logarex/AvoCook) ou le bouton de contact dans l’application.
+
+## Visites du site et retours
+
+Le site utilise GoatCounter sur stats.nephoos.com pour mesurer les visites. Les données collectées sont décrites dans sa [politique de confidentialité](https://www.goatcounter.com/help/privacy). Ce compteur concerne le site ; aucune statistique d'utilisation n'est intégrée à l'application.
+
+Donner mon avis, dans les réglages, ouvre un e-mail ou une issue GitHub avec votre message et les versions de l'app et du système. Vous relisez avant d'envoyer. Les issues GitHub sont publiques. Aucun diagnostic n'est joint automatiquement.

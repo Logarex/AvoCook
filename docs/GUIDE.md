@@ -1,6 +1,6 @@
 # Kitchen guide
 
-The five tabs are Recipes, My kitchen, Meal plan, Community and Shopping. Wide screens can use side navigation and split layouts; text size is taken into account. Supported iPhones use native Liquid Glass controls.
+The four tabs are Recipes, Meals, Stores and Shopping. Community is at the top of Recipes and the cellar is in Stores; both can get a tab of their own in Settings › Appearance, where you also choose the app’s colour. Wide screens can use side navigation and split layouts; text size is taken into account. Supported iPhones use native Liquid Glass controls.
 
 ## Markdown
 
@@ -8,11 +8,11 @@ In recipe text, use `**bold**`, `*italic*` and links such as `[https://example.c
 
 ## Keep track of your food
 
-Open My kitchen and add food to the fridge, pantry or freezer. Enter the name and quantity, then the date printed on the pack. You can scan a barcode to fill available product information. Enable expiry reminders if you want them; marking food as used can be undone. To share the inventory with your household, open the inventory options at the top of the list and choose Nextcloud Pantry: each place is matched to a Pantry inventory and changes go both ways. Used-up products stay in Pantry at zero, listed under “Used up in Pantry”, so you can add them to the shopping list.
+Open Stores and add food to the fridge, pantry or freezer. Enter the name and quantity, then the date printed on the pack. You can scan a barcode to fill available product information. Enable expiry reminders if you want them; marking food as used can be undone. To share the inventory with your household, open the inventory options at the top of the list and choose Nextcloud Pantry: each place is matched to a Pantry inventory and changes go both ways. Used-up products stay in Pantry at zero, listed under “Used up in Pantry”, so you can add them to the shopping list.
 
 ## Plan today and the week
 
-Open Meal plan to see Today or choose a week. Add a recipe, a simple meal, leftovers or eating out. Set the day, lunch or dinner and the portions. Tap a meal to edit it, or hold and drag it to another visible day. Mark meals as eaten to keep them in the history.
+Open Meals to see Today or choose a week. Add a recipe, a simple meal, leftovers or eating out. Set the day, lunch or dinner and the portions. Tap a meal to edit it, or hold and drag it to another visible day. Mark meals as eaten to keep them in the history.
 
 From the plan, review the proposed ingredients and choose what to buy. Check quantities against your actual stock. Leftovers and eating out do not add groceries. In local mode, updating the week’s groceries keeps manual items and other weeks.
 
@@ -35,6 +35,14 @@ Open the cookbook tool, enter a title and choose up to 50 recipes. Confirm the s
 ## Shopping, alone or together
 
 In Shopping, open the mode selector. Keep a local list, create or join an AvoCook shared list, or choose a Nextcloud Pantry household list. Items carry over when changing modes. For AvoCook sharing, enable notifications to hear about other participants’ additions and removals. Apple Reminders is optional on iOS.
+
+## Your wine cellar
+
+Open Stores and choose Cellar. Add a wine by scanning its label, its barcode or an AvoCook QR sticker, from an invoice photo or PDF, from a spreadsheet saved as CSV, or by typing it in. Labels and invoices are read on your phone; check the fields marked “to check” before saving. AvoCook recognises the appellation, fills in the region, grapes and cellaring window from its built-in catalogue, and sorts your bottles by stage: keep, ready, at its peak, drink soon. Every figure can be corrected. Open a bottle, add a tasting note, print QR stickers or export the cellar as a spreadsheet. Reminders tell you which bottles to drink this year and when wines reach their peak.
+
+## Food and wine pairing
+
+Under each planned meal, AvoCook suggests a bottle from your cellar with the reason why. Tap it to see the other options. These pairings are worked out on your phone, without AI. With an AI key, you can also ask the sommelier your own questions; you choose what it can read and can see the exact text before sending. To get a free key, follow [Add a free AI](AI_GUIDE.md).
 
 ## Your data and connections
 

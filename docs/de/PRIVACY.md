@@ -1,6 +1,6 @@
 # Datenschutz und Daten
 
-Stand: 1. November 2026. AvoCook enthält keine Werbung oder Analysewerkzeuge. Einige Funktionen nutzen die folgenden Netzwerkdienste.
+Stand: 6. Dezember 2026. AvoCook enthält keine Werbung oder Analysewerkzeuge. Einige Funktionen nutzen die folgenden Netzwerkdienste.
 
 ## Meine Küche, Sprache und lokale Erinnerungen
 
@@ -44,13 +44,19 @@ Automatische Community-Übersetzungen senden Rezepttexte an Google Translate und
 
 Der optionale Kühlschrankassistent sendet ein Foto erst mit Analysieren und die bestätigten Zutaten und sichtbaren Vorgaben erst mit Generieren. Das Foto wird dem Rezept nicht beigefügt und nicht in den Daten von Meine Küche gespeichert. Das Speichern des bearbeitbaren Rezeptentwurfs ist ein separater Schritt und folgt Ihren üblichen Speicher- und Synchronisierungseinstellungen. Ihr Anbieter kann diese Anfragen berechnen.
 
+## Weinkeller und Sommelier
+
+Deine Weine, das Kellerbuch, Verkostungen, Preise und Trinkfenster werden in Meine Küche auf dem Gerät gespeichert, in den Sicherungen von Meine Küche und in der optionalen Synchronisierung von Meine Küche mit deiner Nextcloud. Fotos von Etiketten und Rechnungen werden auf dem Gerät gelesen und nicht aufbewahrt. Die Strichcodesuche sendet nur den Strichcode an Open Food Facts. Keller-Erinnerungen sind lokale Benachrichtigungen.
+
+Der optionale Sommelier sendet eine kurze Zusammenfassung der Weine, die noch im Keller sind, das betreffende Gericht und deine Frage an den in den Einstellungen gewählten KI-Anbieter, mit deinem Schlüssel. Geplante Mahlzeiten, Notizen und Preise werden nur gesendet, wenn du es erlaubst, und du kannst den genauen Text vorher lesen. In kostenlosen Tarifen dürfen Anbieter Anfragen nutzen, um ihre Modelle zu verbessern.
+
 ## Apple Erinnerungen, Updates und Diagnose
 
 Wenn aktiviert, liest und schreibt die Einkaufssynchronisierung Apple Erinnerungen. Apple kann die Artikel entsprechend deinen Einstellungen über dein Konto synchronisieren, auch in geteilten iCloud-Listen.
 
 Android-Installationen per APK suchen auf GitHub nach Updates. Store-Installationen erhalten Updates über ihren Store. Geöffnete Rezept-, Support- und Anbieterlinks kontaktieren das jeweilige Ziel.
 
-Diagnoseprotokolle bleiben lokal. Geheimnisse werden maskiert, persönliche Informationen können jedoch enthalten sein. Prüfe Berichte vor dem Kopieren oder Teilen. Sie werden nicht automatisch gesendet.
+Diagnoseprotokolle enthalten bis zu 500 Einträge im Arbeitsspeicher der aktuellen Sitzung. Bekannte Geheimnisse werden maskiert. Erweiterter Datenschutz verbirgt auch URLs und Adressen; Freitext kann dennoch persönliche Daten enthalten. Vor dem Teilen prüfen. Es wird nichts automatisch gesendet.
 
 ## Strichcodesuche
 
@@ -65,3 +71,9 @@ Allgemeine Mitteilungen werden über Expo Push und Apple oder Google zugestellt,
 ## Kontakt
 
 Nutze [das GitHub-Repository](https://github.com/Logarex/AvoCook) oder die Kontaktfunktion der App.
+
+## Website-Besuche und Feedback
+
+Die Website nutzt GoatCounter unter stats.nephoos.com zur Besuchsmessung. Die erfassten Daten stehen in der [Datenschutzerklärung](https://www.goatcounter.com/help/privacy). Dieser Zähler betrifft nur die Website; die App enthält keine Nutzungsanalyse.
+
+Feedback geben in den Einstellungen öffnet eine E-Mail oder ein GitHub-Issue mit deiner Nachricht sowie App- und Betriebssystemversion. Du kannst alles vor dem Senden prüfen. GitHub-Issues sind öffentlich. Diagnoseprotokolle werden nicht automatisch angehängt.

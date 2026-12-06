@@ -28,32 +28,56 @@ describe("avocook:// links", () => {
   });
 });
 
-describe("Today widget snapshot", () => {
-  const labels = { title: "Today", noMeal: "-", expiring: "Soon:", shopping: "to buy", lunch: "Lunch", dinner: "Dinner", empty: "", simple: "Simple meal", leftovers: "Leftovers", out: "Eating out" };
+describe("Widget snapshot", () => {
+  const labels = {
+    title: "Today", noMeal: "-", planMeal: "Plan", upcoming: "Coming up", lunch: "Lunch", dinner: "Dinner",
+    toUse: "Use soon", nothingToUse: "Nothing", shoppingTitle: "Shopping", shoppingCount: "2 items", shoppingDone: "Done",
+    storesTitle: "Stores", cellarTitle: "Cellar", toOpen: "1 bottle", pairWith: "With", today: "Today", tomorrow: "Tomorrow",
+    simple: "Simple meal", leftovers: "Leftovers", out: "Eating out",
+    dueToday: "Today", dueTomorrow: "Tomorrow", dueIn: (days: number) => `In ${days} days`, weekday: () => "Wednesday",
+  };
   const now = new Date("2026-11-01T09:00:00");
+  const accent = { light: "#2F6F64", dark: "#83CFC1" };
 
-  it("lists today's meals in order with readable titles and only near expiry dates", () => {
+  it("lists today's meals, the next days, food to use, shopping and a wine for dinner", () => {
     const data = {
       ...emptyKitchen(),
       meals: [
         { id: "d", date: "2026-11-01", slot: "dinner" as const, recipeId: "r1", servings: 2 },
         { id: "l", date: "2026-11-01", slot: "lunch" as const, recipeId: "", servings: 1, kind: "leftovers" as const },
         { id: "x", date: "2026-11-02", slot: "lunch" as const, recipeId: "r1", servings: 2 },
+        { id: "y", date: "2026-11-04", slot: "dinner" as const, recipeId: "", servings: 2, kind: "simple" as const, title: "Soupe" },
+        { id: "z", date: "2026-11-09", slot: "dinner" as const, recipeId: "r1", servings: 2 },
       ],
       stock: [
         { id: "a", name: "Yaourt", quantity: "", location: "fridge" as const, expires: "2026-11-03" },
+        { id: "e", name: "Crème", quantity: "", location: "fridge" as const, expires: "2026-11-02" },
         { id: "b", name: "Riz", quantity: "", location: "cupboard" as const, expires: "2027-01-01" },
         { id: "c", name: "Lait", quantity: "", location: "fridge" as const, expires: "2026-10-30" },
       ],
+      wines: [
+        { id: "w", name: "Chablis", appellationId: "chablis", color: "white" as const, vintage: 2021, quantity: 2, addedAt: "2026-01-01",
+          window: { from: 2023, peakFrom: 2024, peakUntil: 2028, until: 2030, source: "catalog" as const } },
+      ],
     };
-    const snapshot = todayWidgetSnapshot(data, [{ id: "r1", name: "**Gratin** dauphinois" }], 4, labels, now);
+    const snapshot = todayWidgetSnapshot(
+      data,
+      [{ id: "r1", name: "**Saumon** au four", recipeIngredient: ["saumon", "crème"] }],
+      [{ label: "Citrons", checked: false }, { label: "Beurre", checked: true }, { label: "Œufs", checked: false }],
+      accent,
+      labels,
+      now,
+    );
     expect(snapshot.meals).toEqual([
-      { slot: "lunch", title: "Leftovers", recipeId: null },
-      { slot: "dinner", title: "Gratin dauphinois", recipeId: "r1" },
+      { date: "2026-11-01", when: "Lunch", slot: "lunch", title: "Leftovers", recipeId: null },
+      { date: "2026-11-01", when: "Dinner", slot: "dinner", title: "Saumon au four", recipeId: "r1", wine: { id: "w", name: "Chablis 2021", color: "white" } },
     ]);
-    expect(snapshot.expiring).toEqual([{ name: "Yaourt", days: 2 }]);
-    expect(snapshot).toMatchObject({ date: "2026-11-01", shopping: 4 });
+    expect(snapshot.upcoming.map((meal) => meal.when)).toEqual(["Tomorrow · Lunch", "Wednesday · Dinner"]);
+    expect(snapshot.upcoming.every((meal) => !meal.wine)).toBe(true);
+    expect(snapshot.expiring).toEqual([{ name: "Crème", days: 1, due: "Tomorrow" }, { name: "Yaourt", days: 2, due: "In 2 days" }]);
+    expect(snapshot).toMatchObject({ version: 2, date: "2026-11-01", shopping: 2, shoppingItems: ["Citrons", "Œufs"], expiringCount: 2, accent, cellar: { bottles: 2, toOpen: 2 } });
     expect(snapshot.labels).not.toHaveProperty("simple");
+    expect(JSON.stringify(snapshot)).not.toMatch(/quantity|notes|price/);
   });
 });
 

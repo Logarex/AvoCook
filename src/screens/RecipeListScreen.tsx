@@ -1,60 +1,56 @@
+import { DebugLogModal } from "../components/DebugLogModal";
 import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
 import { useKitchen } from "../features/kitchen/KitchenProvider";
 import { matchesDietPreference, matchesFoodPreferences } from "../features/kitchen/kitchen";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   AlertTriangle,
-  ArrowDownAZ,
   Download,
   ListFilter,
   Plus,
-  RefreshCw,
   Settings,
   X,
 } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Linking,
   Platform,
+  Pressable,
   RefreshControl,
-  ScrollView,
   useWindowDimensions,
   View,
 } from "react-native";
-import { markdownToPlainText } from "../features/markdown/markdown";
 import { spacing } from "../theme/colors";
 import { useNavigationContentInset } from "../hooks/useNavigationContentInset";
 import { AddRecipeModal } from "./recipeList/AddRecipeModal";
-import { CategoryChip } from "./recipeList/CategoryChip";
 import { CategoryEditorModal } from "./recipeList/CategoryEditorModal";
 import { CategoryPickerModal } from "./recipeList/CategoryPickerModal";
 import { RecipeActionsModal } from "./recipeList/RecipeActionsModal";
 import {
   getPrintLabels,
-  getRecipeAlphabetLetter,
-  getRecipeSearchScore,
-  getRecipeSearchText,
+  createRecipeSearchIndex,
+  searchRecipeIndex,
   isUserDismissedShareOrPrint,
-  normalizeSearchText,
   safeTranslation,
 } from "./recipeList/recipeListHelpers";
 import { styles } from "./recipeList/recipeListStyles";
 
 import { useTranslation } from "react-i18next";
-import { ActionMenu } from "../components/ActionMenu";
 import { AppText } from "../components/AppText";
 import { ConnectionStatus } from "../components/ConnectionStatus";
 import { EmptyState } from "../components/EmptyState";
 import { GlassPanel } from "../components/GlassPanel";
 import { IconButton } from "../components/IconButton";
 import { useLongActionToast } from "../components/LongActionToast";
+import { CommunityWeekStrip } from "../components/CommunityWeekStrip";
+import { useBottomSearch } from "../features/search/BottomSearch";
 import { PageSwipeGesture } from "../components/PageSwipeGesture";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { RecipeCard } from "../components/RecipeCard";
-import { getRecipeCardHeight } from "../components/recipeCardLayout";
+import { getRecipeCardHeight, getRecipeTileHeight } from "../components/recipeCardLayout";
 import { Screen } from "../components/Screen";
 import { SearchField } from "../components/SearchField";
 import { useAuth } from "../features/auth/AuthProvider";
@@ -86,7 +82,12 @@ export function RecipeListScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { fontScale, width } = useWindowDimensions();
   const navigationContentInset = useNavigationContentInset(fontScale);
-  const { columns } = useAdaptiveLayout();
+  const { columns: adaptiveColumns } = useAdaptiveLayout();
+  // The grid of the mockups; very large text keeps the roomier one-column rows.
+  const tiles = fontScale <= 1.35;
+  const columns = tiles ? adaptiveColumns * 2 : adaptiveColumns;
+  const [stripHeight, setStripHeight] = useState(0);
+  const rowHeight = tiles ? getRecipeTileHeight(fontScale) : getRecipeCardHeight(fontScale);
   const { colors } = useAppTheme();
   const { watchLongAction } = useLongActionToast();
   const { credentials, getClient, isLocalMode } = useAuth();
@@ -99,6 +100,7 @@ export function RecipeListScreen({ navigation }: Props) {
     renameCategory,
     loading,
     syncing,
+    lastError,
     sync,
     exportBackup,
     favoriteCategories,
@@ -110,9 +112,12 @@ export function RecipeListScreen({ navigation }: Props) {
     recordBackupDone,
     manualTriggerStoreReview,
   } = useMilestoneReminders(recipes.length, isLocalMode);
+  const [showLogs, setShowLogs] = useState(false);
   const [pullRefreshing, setPullRefreshing] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
+  const showStrip = tiles && !query.trim() && category === null;
+  const searchAtBottom = useBottomSearch({ placeholder: t("common.search"), value: query, onChangeText: setQuery });
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [showCategoryCreator, setShowCategoryCreator] = useState(false);
   const [showAddMenu, setShowAddMenu] = useState(false);
@@ -188,90 +193,16 @@ export function RecipeListScreen({ navigation }: Props) {
     return [...result, ...options];
   }, [customCategories, recipes, t]);
 
-  const visibleCategoryOptions = useMemo(() => {
-    const allCategories = categoryOptions.find((c) => c.id === null);
-    const uncategorized = categoryOptions.find((c) => c.id === "");
-    const favorites = categoryOptions.filter(
-      (c) => c.id !== null && c.id !== "" && favoriteCategories.includes(c.id),
-    );
-    const selected = categoryOptions.find((item) => item.id === category);
+  const deferredQuery = useDeferredValue(query);
+  const searchIndex = useMemo(() => createRecipeSearchIndex(recipes), [recipes]);
 
-    const nextOptions: CategoryOption[] = [];
-    if (allCategories) nextOptions.push(allCategories);
-    if (uncategorized) nextOptions.push(uncategorized);
-    favorites.forEach((f) => {
-      if (!nextOptions.some((item) => item.id === f.id)) {
-        nextOptions.push(f);
-      }
-    });
-    if (selected && !nextOptions.some((item) => item.id === selected.id)) {
-      nextOptions.push(selected);
-    }
+  const eligibleSearchIndex = useMemo(() => searchIndex.filter(({ recipe }) =>
+    matchesDietPreference(recipe.id, kitchen.data) && matchesFoodPreferences(recipe, kitchen.data.excludedWords)
+  ), [searchIndex, kitchen.data]);
 
-    return nextOptions;
-  }, [category, categoryOptions, favoriteCategories]);
-
-  const filteredRecipes = useMemo(() => {
-    const normalizedQuery = normalizeSearchText(query);
-    const matchingRecipes = recipes.filter((recipe) => {
-      if (!matchesDietPreference(recipe.id, kitchen.data) || !matchesFoodPreferences(recipe, kitchen.data.excludedWords)) return false;
-      const recipeCategory = recipe.recipeCategory.trim();
-      const matchesCategory =
-        category === null ||
-        (category === "" ? !recipeCategory : recipeCategory === category);
-      const searchable = normalizeSearchText(getRecipeSearchText(recipe));
-      return matchesCategory && searchable.includes(normalizedQuery);
-    });
-
-    if (!normalizedQuery) {
-      return matchingRecipes.sort((left, right) =>
-        markdownToPlainText(left.name).localeCompare(
-          markdownToPlainText(right.name),
-          undefined,
-          { sensitivity: "base" },
-        ),
-      );
-    }
-
-    return matchingRecipes.sort((left, right) => {
-      const leftScore = getRecipeSearchScore(left, normalizedQuery);
-      const rightScore = getRecipeSearchScore(right, normalizedQuery);
-      return (
-        leftScore - rightScore ||
-        markdownToPlainText(left.name).localeCompare(
-          markdownToPlainText(right.name),
-          undefined,
-          { sensitivity: "base" },
-        )
-      );
-    });
-  }, [category, query, recipes, kitchen.data]);
-
-  const alphabet = useMemo(() => {
-    const letters = new Set<string>();
-    for (const r of filteredRecipes) {
-      if (r.name) {
-        letters.add(getRecipeAlphabetLetter(r.name));
-      }
-    }
-    return Array.from(letters).sort();
-  }, [filteredRecipes]);
-
-  const scrollToLetter = useCallback(
-    (letter: string) => {
-      const index = filteredRecipes.findIndex((r) => {
-        if (!r.name) return false;
-        return getRecipeAlphabetLetter(r.name) === letter;
-      });
-      if (index !== -1) {
-        recipeListRef.current?.scrollToIndex({
-          index: Math.floor(index / columns),
-          animated: true,
-          viewPosition: 0,
-        });
-      }
-    },
-    [filteredRecipes, columns],
+  const filteredRecipes = useMemo(
+    () => searchRecipeIndex(eligibleSearchIndex, deferredQuery, category),
+    [category, deferredQuery, eligibleSearchIndex],
   );
 
   const connected = Boolean(credentials || isLocalMode);
@@ -279,9 +210,8 @@ export function RecipeListScreen({ navigation }: Props) {
   const statusLabel = isLocalMode
     ? t("settings.localMode")
     : credentials
-      ? t("common.online")
+      ? lastError ? t("recipeSync.failed") : syncing ? t("recipes.syncingRecipesShort") : recipes.some((recipe) => recipe.id?.startsWith("local-")) ? t("recipeSync.pending") : "Nextcloud"
       : t("common.offline");
-  const statusDetail = loading ? t("recipes.loadingRecipes") : undefined;
 
   async function handleSaveCategory(name: string, isFavorite: boolean) {
     const normalized = name.replace(/\s+/g, " ").trim();
@@ -459,6 +389,7 @@ export function RecipeListScreen({ navigation }: Props) {
           }
           imageClient={imageClient}
           recipe={item}
+          tile={tiles}
           onLongPress={() => handleRecipeLongPress(item)}
           onPress={() =>
             item.id && navigation.navigate("RecipeDetail", { id: item.id })
@@ -466,15 +397,11 @@ export function RecipeListScreen({ navigation }: Props) {
         />
       </View>
     ),
-    [imageClient, handleRecipeLongPress, navigation, columns],
+    [imageClient, handleRecipeLongPress, navigation, columns, tiles],
   );
 
   return (
-    <PageSwipeGesture
-      onSwipeLeft={() =>
-        navigation.navigate("Kitchen", { tabTransition: "slide_from_right" })
-      }
-    >
+    <PageSwipeGesture tab="recipes">
       <Screen
         scroll={false}
         contentWidth={1120}
@@ -498,25 +425,28 @@ export function RecipeListScreen({ navigation }: Props) {
             >
               {t("recipes.title")}
             </AppText>
-            <ConnectionStatus
-              connected={connected}
-              detail={statusDetail}
-              label={statusLabel}
-              loading={loading || syncing}
-              neutral={isLocalMode}
-            />
+            {isLocalMode ? (
+              <ConnectionStatus connected={connected && !lastError} label={statusLabel} loading={loading || syncing} neutral />
+            ) : (
+              // Tapping the status syncs now (pull to refresh does too): no extra button in the header.
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint={t("common.sync")}
+                disabled={!credentials || syncing}
+                onPress={() => void sync()}
+                hitSlop={8}
+              >
+                <ConnectionStatus connected={connected && !lastError} label={statusLabel} loading={loading || syncing} />
+              </Pressable>
+            )}
           </View>
           <View style={[styles.actions, { alignSelf: "flex-end" }]}>
-            {!isLocalMode ? (
-              <IconButton
-                icon={RefreshCw}
-                label={t("common.sync")}
-                onPress={() => void sync()}
-                spinning={syncing}
-                disabled={!credentials}
-                style={styles.headerIcon}
-              />
-            ) : null}
+            <IconButton
+              icon={ListFilter}
+              label={categoryPickerLabel}
+              onPress={() => setShowCategoryPicker(true)}
+              style={styles.headerIcon}
+            />
             <IconButton
               icon={Plus}
               label={t("common.add")}
@@ -533,35 +463,33 @@ export function RecipeListScreen({ navigation }: Props) {
           </View>
         </View>
 
-        {(!!kitchen.data.excludedWords || !!kitchen.data.dietaryPreference) && <PrimaryButton label={t("kitchen.profileActive")} variant="ghost" onPress={() => navigation.navigate("Kitchen", { section: "profiles" })} />}
-        <View style={styles.searchRow}>
-          <SearchField
-            onChangeText={setQuery}
-            placeholder={t("common.search")}
-            value={query}
-            style={styles.searchField}
-          />
-          <View style={styles.organizerActions}>
-            <IconButton
-              icon={ListFilter}
-              label={categoryPickerLabel}
-              onPress={() => setShowCategoryPicker(true)}
-              style={styles.headerIcon}
-            />
+        <DebugLogModal visible={showLogs} onClose={() => setShowLogs(false)} serverUrl={credentials?.serverUrl} />
+        {lastError ? (
+          <Pressable accessibilityRole="button" onPress={() => setShowLogs(true)} style={{ paddingVertical: spacing.xs }}>
+            <AppText variant="caption" style={{ color: colors.danger }}>{t("recipeSync.failedHint")}</AppText>
+          </Pressable>
+        ) : null}
 
-            {filteredRecipes.length > 30 ? (
-              <ActionMenu
-                icon={ArrowDownAZ}
-                label={t("ui.jumpTo")}
-                actions={alphabet.map((letter) => ({
-                  id: letter,
-                  label: letter,
-                  onPress: () => scrollToLetter(letter),
-                }))}
-              />
-            ) : null}
+        {(!!kitchen.data.excludedWords || !!kitchen.data.dietaryPreference) && <PrimaryButton label={t("kitchen.profileActive")} variant="ghost" onPress={() => navigation.navigate("Kitchen", { section: "profiles" })} />}
+        {searchAtBottom ? null : (
+          <View style={styles.searchRow}>
+            <SearchField onChangeText={setQuery} placeholder={t("common.search")} value={query} style={styles.searchField} />
           </View>
-        </View>
+        )}
+        {category !== null ? (
+          // The chosen category, easy to clear; every category is in the filter sheet.
+          <View style={styles.activeFilterRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${categoryPickerLabel}, ${t("home.clearFilter")}`}
+              onPress={() => setCategory(null)}
+              style={({ pressed }) => [styles.activeFilter, { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 }]}
+            >
+              <AppText variant="label" style={{ color: colors.textInverted }} numberOfLines={1}>{categoryPickerLabel}</AppText>
+              <X color={colors.textInverted} size={16} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        ) : null}
 
         <CategoryEditorModal
           editingCategory={editingCategory}
@@ -575,26 +503,6 @@ export function RecipeListScreen({ navigation }: Props) {
           }
           visible={showCategoryCreator}
         />
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={[
-            styles.categoryScroller,
-            { height: Math.max(44, 22 * fontScale + 12) },
-          ]}
-          contentContainerStyle={styles.categoryList}
-        >
-          {visibleCategoryOptions.map((item) => (
-            <CategoryChip
-              key={item.id ?? "all"}
-              count={item.count}
-              label={item.label}
-              selected={category === item.id}
-              onPress={() => setCategory(item.id)}
-            />
-          ))}
-        </ScrollView>
 
         {updateInfo && !dismissedUpdate ? (
           <GlassPanel style={styles.updateBanner}>
@@ -708,7 +616,7 @@ export function RecipeListScreen({ navigation }: Props) {
           </GlassPanel>
         ) : null}
 
-        {loading && !syncing ? (
+        {loading && recipes.length === 0 ? (
           <View style={styles.loading}>
             <ActivityIndicator color={colors.primary} />
           </View>
@@ -717,7 +625,7 @@ export function RecipeListScreen({ navigation }: Props) {
             <FlatList
               key={`recipes-${columns}`}
               numColumns={columns}
-              columnWrapperStyle={columns > 1 ? { gap: spacing.xs } : undefined}
+              columnWrapperStyle={columns > 1 ? { gap: tiles ? spacing.sm : spacing.xs } : undefined}
               refreshControl={
                 !isLocalMode ? (
                   <RefreshControl
@@ -744,6 +652,7 @@ export function RecipeListScreen({ navigation }: Props) {
                   paddingBottom: navigationContentInset,
                 },
                 { paddingRight: spacing.md },
+                tiles && { gap: spacing.sm, paddingTop: spacing.xs },
               ]}
               data={filteredRecipes}
               keyExtractor={(item) => item.id ?? item.name}
@@ -752,10 +661,18 @@ export function RecipeListScreen({ navigation }: Props) {
               windowSize={5}
               removeClippedSubviews={true}
               getItemLayout={(data, index) => ({
-                length: getRecipeCardHeight(fontScale) + spacing.xs,
-                offset: (getRecipeCardHeight(fontScale) + spacing.xs) * index,
+                length: rowHeight + (tiles ? spacing.sm : spacing.xs),
+                offset: (showStrip ? stripHeight : 0) + (rowHeight + (tiles ? spacing.sm : spacing.xs)) * index,
                 index,
               })}
+              ListHeaderComponent={
+                showStrip ? (
+                  // The list pads its right side only: undo the strip's own left inset.
+                  <View style={{ marginLeft: -spacing.md, marginRight: -spacing.md }} onLayout={(event) => setStripHeight(event.nativeEvent.layout.height)}>
+                    <CommunityWeekStrip />
+                  </View>
+                ) : null
+              }
               ListEmptyComponent={
                 <EmptyState
                   title={t(

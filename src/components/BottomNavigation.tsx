@@ -3,20 +3,27 @@ import {
   Refrigerator,
   CalendarDays,
   Globe,
+  Search,
   ShoppingCart,
+  X,
+  Wine,
   type LucideIcon,
 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { getBottomNavigationPadding } from "../utils/safeArea";
 import { AppText } from "./AppText";
 import { GlassSurface } from "./GlassSurface";
-import { NativeTabBar, useNativeGlassControls } from "./NativeGlassControls";
+import { NativeTabBar } from "./NativeGlassControls";
+import { useMainTabs, type MainTab } from "../features/preferences/mainTabs";
+import { useBottomSearchState } from "../features/search/BottomSearch";
+import { SearchField } from "./SearchField";
 
-export type BottomNavigationTab = "recipes" | "kitchen" | "planning" | "community" | "shoppingList";
+export type BottomNavigationTab = MainTab;
 
 type BottomNavigationProps = {
   current: BottomNavigationTab;
@@ -24,50 +31,113 @@ type BottomNavigationProps = {
   rail?: boolean;
 };
 
-const tabs: { id: BottomNavigationTab; icon: LucideIcon; labelKey: string }[] =
-  [
-    { id: "recipes", icon: BookOpen, labelKey: "recipes.title" },
-    { id: "kitchen", icon: Refrigerator, labelKey: "kitchen.title" },
-    { id: "planning", icon: CalendarDays, labelKey: "kitchen.planningTitle" },
-    { id: "community", icon: Globe, labelKey: "community.title" },
-    { id: "shoppingList", icon: ShoppingCart, labelKey: "shoppingList.title" },
-  ];
+const allTabs: Record<BottomNavigationTab, { icon: LucideIcon; labelKey: string; symbol: string }> = {
+  recipes: { icon: BookOpen, labelKey: "recipes.title", symbol: "book.closed" },
+  planning: { icon: CalendarDays, labelKey: "tabs.meals", symbol: "calendar" },
+  kitchen: { icon: Refrigerator, labelKey: "tabs.stores", symbol: "refrigerator" },
+  shoppingList: { icon: ShoppingCart, labelKey: "shoppingList.title", symbol: "cart" },
+  community: { icon: Globe, labelKey: "community.title", symbol: "globe" },
+  cellar: { icon: Wine, labelKey: "cellar.title", symbol: "wineglass" },
+};
+
+const SEARCH_BUTTON = 62;
+
+const parentTab: Partial<Record<BottomNavigationTab, BottomNavigationTab>> = { community: "recipes", cellar: "kitchen" };
+
+export function visibleTabFor(current: BottomNavigationTab, visible: BottomNavigationTab[]): BottomNavigationTab {
+  return visible.includes(current) ? current : parentTab[current] ?? current;
+}
 
 export function BottomNavigation({
-  current,
+  current: currentRoute,
   onNavigate,
   rail = false,
 }: BottomNavigationProps) {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const nativeUI = useNativeGlassControls();
+  const { tabs: visible } = useMainTabs();
+  const search = useBottomSearchState();
+  // A new list makes the system bar rebuild its tabs (a visible flicker): only send one when it changes.
+  const tabKey = visible.join(",");
+  const nativeItems = useMemo(
+    () => visible.map((id) => ({ id, title: t(allTabs[id].labelKey), symbol: allTabs[id].symbol })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tabKey, t],
+  );
+  const keyboard = useKeyboardHeight();
+  const tabs = visible.map((id) => ({ id, ...allTabs[id] }));
+  // Community lives in Recipes and the cellar in Stores when they have no tab of their own.
+  const current = visibleTabFor(currentRoute, visible);
 
-  if (nativeUI && NativeTabBar && !rail) {
-    const symbols = {
-      recipes: "book.closed",
-      kitchen: "refrigerator",
-      planning: "calendar",
-      community: "globe",
-      shoppingList: "cart",
-    } as const;
+  // Always there on iOS, so the bar keeps the same width from one tab to the next.
+  const showSearch = Platform.OS === "ios" && search.available;
+  const searchButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={search.open ? t("common.close") : search.entry?.placeholder ?? t("home.searchRecipes")}
+      accessibilityState={{ expanded: search.open }}
+      onPress={() => {
+        if (search.open) {
+          Keyboard.dismiss();
+          search.setOpen(false);
+        } else if (search.entry) search.setOpen(true);
+        else {
+          // Nothing to search here (meals, shopping): search the recipes.
+          search.openWhenReady();
+          onNavigate("recipes");
+        }
+      }}
+      style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+    >
+      <GlassSurface interactive style={[styles.searchButton, { borderColor: colors.border, shadowColor: colors.shadow }]}>
+        {search.open ? <X color={colors.text} size={22} strokeWidth={2} /> : <Search color={colors.text} size={22} strokeWidth={2} />}
+        {!search.open && search.entry?.value ? <View style={[styles.searchDot, { backgroundColor: colors.primary }]} /> : null}
+      </GlassSurface>
+    </Pressable>
+  );
+  const searchField = search.open && search.entry ? (
+    <SearchField
+      autoFocus
+      placeholder={search.entry.placeholder}
+      value={search.entry.value}
+      onChangeText={search.entry.onChangeText}
+      style={styles.searchField}
+    />
+  ) : null;
+
+  // UIKit handles accessibility/transparency itself. Waiting for the async glass
+  // preference replaces the whole bar just after its first appearance.
+  if (NativeTabBar && !rail) {
     return (
-      <NativeTabBar
-        colorScheme={isDark ? "dark" : "light"}
-        style={[styles.nativeBar, { height: 64 + Math.max(insets.bottom, 0) }]}
-        selected={current}
-        tintColor={colors.primaryStrong}
-        unselectedTintColor={colors.textMuted}
-        items={tabs.map((tab) => ({
-          id: tab.id,
-          title: t(tab.labelKey),
-          symbol: symbols[tab.id],
-        }))}
-        onSelect={({ nativeEvent: { id } }) => {
-          if (id !== current && tabs.some((tab) => tab.id === id))
-            onNavigate(id as BottomNavigationTab);
-        }}
-      />
+      <>
+        <NativeTabBar
+          colorScheme={isDark ? "dark" : "light"}
+          style={[styles.nativeBar, { height: 64 + Math.max(insets.bottom, 0) }, showSearch && { right: SEARCH_BUTTON + spacing.sm + Math.max(insets.right, 0) }]}
+          selected={current}
+          tintColor={colors.primaryStrong}
+          unselectedTintColor={colors.textMuted}
+          items={nativeItems}
+          onSelect={({ nativeEvent: { id } }) => {
+            if (id !== current && tabs.some((tab) => tab.id === id))
+              onNavigate(id as BottomNavigationTab);
+          }}
+        />
+        {showSearch ? (
+          <View
+            pointerEvents="box-none"
+            style={[
+              styles.nativeSearch,
+              searchField ? { left: Math.max(insets.left, 0) + spacing.md } : null,
+              // The system bar floats about 12 pt above the home indicator area: sit on the same line.
+              { bottom: searchField && keyboard > 0 ? keyboard + spacing.xs : Math.max(insets.bottom - 12, spacing.sm), right: Math.max(insets.right, 0) + spacing.md },
+            ]}
+          >
+            {searchField}
+            {searchButton}
+          </View>
+        ) : null}
+      </>
     );
   }
 
@@ -85,37 +155,57 @@ export function BottomNavigation({
     );
   }
 
+  const lifted = search.open && keyboard > 0;
   return (
     <View
       pointerEvents="box-none"
       style={[
         styles.wrap,
-        { bottom: getBottomNavigationPadding(insets.bottom), left: Math.max(insets.left, 0) + spacing.md, right: Math.max(insets.right, 0) + spacing.md },
+        { bottom: lifted ? keyboard + spacing.xs : getBottomNavigationPadding(insets.bottom), left: Math.max(insets.left, 0) + spacing.md, right: Math.max(insets.right, 0) + spacing.md },
         Platform.OS === "android" && styles.androidWrap,
       ]}
     >
-      <GlassSurface
-        style={[
-          styles.bar,
-          { borderColor: colors.border, shadowColor: colors.shadow },
-          Platform.OS === "android" && [
-            styles.androidBar,
-            { paddingBottom: Math.max(insets.bottom, spacing.xs) },
-          ],
-        ]}
-      >
-        {tabs.map((tab) => (
-          <BottomNavigationItem
-            key={tab.id}
-            active={current === tab.id}
-            icon={tab.icon}
-            label={t(tab.labelKey)}
-            onPress={() => { if (tab.id !== current) onNavigate(tab.id); }}
-          />
-        ))}
-      </GlassSurface>
+      <View style={styles.row}>
+        {searchField ?? (
+          <GlassSurface
+            style={[
+              styles.bar,
+              { borderColor: colors.border, shadowColor: colors.shadow },
+              Platform.OS === "android" && [
+                styles.androidBar,
+                { paddingBottom: Math.max(insets.bottom, spacing.xs) },
+              ],
+            ]}
+          >
+            {tabs.map((tab) => (
+              <BottomNavigationItem
+                key={tab.id}
+                active={current === tab.id}
+                icon={tab.icon}
+                label={t(tab.labelKey)}
+                onPress={() => { if (tab.id !== current) onNavigate(tab.id); }}
+              />
+            ))}
+          </GlassSurface>
+        )}
+        {showSearch ? searchButton : null}
+      </View>
     </View>
   );
+}
+
+/** Height of the on-screen keyboard, so the open search field sits just above it. */
+function useKeyboardHeight() {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (event) => setHeight(event.endCoordinates.height));
+    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return height;
 }
 
 function BottomNavigationItem({
@@ -196,13 +286,28 @@ const styles = StyleSheet.create({
     right: spacing.md,
     alignItems: "center",
   },
+  nativeSearch: { position: "absolute", flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, width: "100%", maxWidth: 600 },
+  searchField: { flex: 1, minHeight: 60 },
+  searchButton: {
+    width: SEARCH_BUTTON,
+    height: SEARCH_BUTTON,
+    borderRadius: SEARCH_BUTTON / 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+  },
+  searchDot: { position: "absolute", top: 14, right: 14, width: 9, height: 9, borderRadius: 5 },
   bar: {
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xxs,
     padding: spacing.xxs,
-    width: "100%",
+    flex: 1,
     maxWidth: 520,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.12,

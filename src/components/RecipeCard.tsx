@@ -11,7 +11,8 @@ import { radius, spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { humanDuration } from "../utils/duration";
 import { AppText } from "./AppText";
-import { getRecipeCardHeight } from "./recipeCardLayout";
+import { getRecipeCardHeight, getRecipeTileHeight, RECIPE_TILE_ART_HEIGHT } from "./recipeCardLayout";
+import { RecipeIllustration } from "./RecipeIllustration";
 import { RecipeImage } from "./RecipeImage";
 
 export const RecipeCard = React.memo(function RecipeCard({
@@ -20,7 +21,10 @@ export const RecipeCard = React.memo(function RecipeCard({
   recipe,
   onLongPress,
   onPress,
+  tile = false,
 }: {
+  /** Grid look of the mockups: the dish on top, the name and time below. */
+  tile?: boolean;
   fallbackImageUri?: string;
   imageClient?: CookbookClient | null;
   recipe: Recipe;
@@ -45,6 +49,44 @@ export const RecipeCard = React.memo(function RecipeCard({
     totalTime,
     categoryLabel,
   ].filter((value): value is string => Boolean(value));
+
+  const image = (
+    <RecipeImage
+      key={`${imageUri}-${fallbackImageUri}`}
+      fallbackSource={fallbackImageUri ? { uri: fallbackImageUri, headers: imageClient?.getImageHeaders(fallbackImageUri) } : null}
+      accessible={false}
+      source={imageSource}
+      style={styles.image}
+      contentFit="cover"
+    >
+      <RecipeIllustration recipe={recipe} plate={0.62} />
+    </RecipeImage>
+  );
+
+  if (tile) {
+    const servings = recipe.recipeYield > 0 ? t("home.servings", { count: recipe.recipeYield }) : "";
+    const line = [totalTime, servings].filter(Boolean).join(" · ");
+    return (
+      <Pressable
+        accessibilityLabel={[...accessibilityParts.map(markdownToPlainText), servings].filter(Boolean).join(", ")}
+        accessibilityRole="button"
+        onLongPress={onLongPress}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.tile,
+          { height: getRecipeTileHeight(fontScale), backgroundColor: colors.backgroundElevated, shadowColor: colors.shadow, opacity: pressed ? 0.85 : 1 },
+        ]}
+      >
+        <View style={styles.tileArt}>{image}</View>
+        <View style={styles.tileBody}>
+          <AppText markdown variant="label" style={styles.tileTitle} numberOfLines={2} adjustsFontSizeToFit={false}>
+            {recipe.name}
+          </AppText>
+          {line ? <AppText muted variant="caption" numberOfLines={1}>{line}</AppText> : null}
+        </View>
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable
@@ -80,14 +122,7 @@ export const RecipeCard = React.memo(function RecipeCard({
           style={styles.image}
           contentFit="cover"
         >
-          <AppText
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            variant="subtitle"
-            style={{ color: colors.primary }}
-          >
-            {markdownToPlainText(recipe.name).slice(0, 1).toUpperCase()}
-          </AppText>
+          <RecipeIllustration recipe={recipe} plate={tile ? 0.62 : 0.8} />
         </RecipeImage>
       </View>
       <View style={styles.body}>
@@ -136,6 +171,15 @@ export const RecipeCard = React.memo(function RecipeCard({
 });
 
 const styles = StyleSheet.create({
+  tile: {
+    borderRadius: radius.md,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+  },
+  tileArt: { height: RECIPE_TILE_ART_HEIGHT, overflow: "hidden", borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
+  tileBody: { flex: 1, gap: 2, paddingHorizontal: spacing.sm, paddingTop: spacing.sm, paddingBottom: spacing.xs },
+  tileTitle: { fontSize: 16, lineHeight: 20, fontWeight: "700" },
   title: { fontSize: 17, lineHeight: 22 },
   card: {
     borderRadius: radius.md,

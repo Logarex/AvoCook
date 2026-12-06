@@ -30,7 +30,6 @@ export async function serializeKitchenBackup(
 export function useAutomaticBackup(account: string, ready: boolean, data: KitchenData) {
   const recipes = useRecipes();
   const [resume, setResume] = useState(0);
-  const running = useRef(false);
   const latest = useRef({ recipes, data });
   latest.current = { recipes, data };
   useEffect(() => {
@@ -39,24 +38,23 @@ export function useAutomaticBackup(account: string, ready: boolean, data: Kitche
     });
     return () => subscription.remove();
   }, []);
-  const eligible = ready && !recipes.loading && !["loading", "signed-out"].includes(account);
+  const hasContent = Boolean(recipes.recipes.length || data.meals.length || data.stock.length ||
+    data.wines?.length || data.wineMoves?.length || data.menus?.length || Object.keys(data.journals).length ||
+    recipes.customCategories.length || recipes.favoriteCategories.length);
+  const eligible = ready && !recipes.loading && hasContent && !["loading", "signed-out"].includes(account);
   useEffect(() => {
-    if (!eligible || running.current) return;
+    if (!eligible) return;
     let cancelled = false;
-    running.current = true;
     void (async () => {
       try {
         if (!(await isAutoBackupEnabled())) return;
         const status = await loadAutoBackupStatus(account);
         if (cancelled || !autoBackupDue(status.lastSuccess)) return;
         const current = latest.current;
-        if (!current.recipes.recipes.length && !current.data.meals.length && !current.data.stock.length) return;
         const { serialized } = await serializeKitchenBackup(current.recipes, current.data, true);
         if (!cancelled) await writeAutoBackup(account, serialized);
       } catch (error) {
         console.warn("[AutoBackup] Automatic backup failed", error);
-      } finally {
-        running.current = false;
       }
     })();
     return () => {

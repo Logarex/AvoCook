@@ -46,8 +46,8 @@ export function useKitchenSyncState() {
 export async function setKitchenSyncEnabled(account: string, enabled: boolean) {
   await AsyncStorage.setItem(enabledKey(account), enabled ? "true" : "false");
   if (!enabled) await AsyncStorage.removeItem(baseKey(account));
-  if (state.account === account) publish({ enabled, failed: false });
-  if (enabled) requestSync?.();
+  if (state.account === account) publish({ enabled, failed: false, ...(!enabled ? { syncing: false } : {}) });
+  if (enabled && state.account === account) requestSync?.();
 }
 
 export function syncKitchenNow() {
@@ -66,25 +66,28 @@ export function useKitchenSync(store: Store) {
   const { getClient, isLocalMode } = useAuth();
   const client = isLocalMode ? null : getClient();
   const [enabled, setEnabled] = useState(false);
+  const [loadedAccount, setLoadedAccount] = useState<string | null>(null);
   const latest = useRef(store);
   latest.current = store;
-  const running = useRef<Promise<void> | null>(null);
-  const again = useRef(false);
   const { account, ready, data } = store;
   // With Pantry inventory sync on, Pantry owns the stock: My kitchen sync leaves it out on both sides.
   const inventory = usePantryInventoryState();
   const pantryStock = inventory.account === account && Boolean(inventory.config);
-  const pantryStockRef = useRef(pantryStock);
-  pantryStockRef.current = pantryStock;
-  const available = Boolean(client) && ready && !["loading", "signed-out", "local"].includes(account);
+  const pantryCellar = inventory.account === account && Boolean(inventory.config?.cellar);
+  // Wait for Pantry's configuration before deciding which service owns the stock.
+  const available = Boolean(client) && ready && loadedAccount === account &&
+    inventory.account === account && inventory.loaded &&
+    !["loading", "signed-out", "local"].includes(account);
 
   useEffect(() => {
     let current = true;
+    setEnabled(false);
     publish({ account, enabled: false, syncing: false, failed: false, lastSync: null });
     void Promise.all([AsyncStorage.getItem(enabledKey(account)), AsyncStorage.getItem(statusKey(account))])
       .then(([flag, lastSync]) => {
         if (!current) return;
         setEnabled(flag === "true");
+        setLoadedAccount(account);
         publish({ enabled: flag === "true", lastSync });
       })
       .catch(() => undefined);
@@ -98,47 +101,64 @@ export function useKitchenSync(store: Store) {
       requestSync = null;
       return;
     }
+    let disposed = false;
+    let running: Promise<void> | null = null;
+    let again = false;
     const run = (): Promise<void> => {
-      if (running.current) {
-        again.current = true;
-        return running.current;
+      if (disposed) return Promise.resolve();
+      if (running) {
+        again = true;
+        return running;
       }
       const operation = (async () => {
         publish({ syncing: true });
         try {
           const snapshot = latest.current.data;
           const rawBase = await AsyncStorage.getItem(baseKey(account));
+          if (disposed) return;
           const base = rawBase ? (JSON.parse(rawBase) as SyncedKitchen) : null;
-          const withoutStock = pantryStockRef.current;
-          // Sending the last common stock means "unchanged here", so the remote file keeps its own.
-          const sent = withoutStock ? { ...syncedPart(snapshot), stock: base?.stock ?? [] } : syncedPart(snapshot);
+          // Pantry-owned fields stay unchanged in the file; only Pantry can update them locally.
+          const maskPantry = (part: SyncedKitchen): SyncedKitchen => ({
+            ...part,
+            ...(pantryStock ? { stock: base?.stock ?? [] } : {}),
+            ...(pantryCellar ? { wines: base?.wines ?? [], wineMoves: base?.wineMoves ?? [] } : {}),
+          });
+          const sent = maskPantry(syncedPart(snapshot));
           const { merged } = await syncKitchenWithRemote(client, sent, base);
+          if (disposed || latest.current.account !== account) return;
           // Edits made while the request was running are merged on top instead of being lost.
           await latest.current.update((current) => {
-            const mine = withoutStock ? { ...syncedPart(current), stock: sent.stock } : syncedPart(current);
+            if (disposed) return current;
+            const mine = maskPantry(syncedPart(current));
             const combined = mergeSyncedKitchen(sent, mine, merged);
-            const next = withoutStock ? { ...combined, stock: current.stock } : combined;
+            const next = {
+              ...combined,
+              ...(pantryStock ? { stock: current.stock } : {}),
+              ...(pantryCellar ? { wines: current.wines, wineMoves: current.wineMoves } : {}),
+            };
             return JSON.stringify(next) === JSON.stringify(syncedPart(current))
               ? current
               : applySyncedKitchen(current, next);
           });
+          if (disposed) return;
           await AsyncStorage.setItem(baseKey(account), JSON.stringify(merged));
           const lastSync = new Date().toISOString();
           await AsyncStorage.setItem(statusKey(account), lastSync);
-          publish({ lastSync, failed: false });
+          if (!disposed) publish({ lastSync, failed: false });
         } catch (error) {
+          if (disposed) return;
           console.warn("[KitchenSync] Sync failed", error);
           publish({ failed: true });
         } finally {
-          publish({ syncing: false });
-          running.current = null;
+          if (!disposed) publish({ syncing: false });
+          running = null;
         }
-        if (again.current) {
-          again.current = false;
+        if (again && !disposed) {
+          again = false;
           await run();
         }
       })();
-      running.current = operation;
+      running = operation;
       return operation;
     };
     requestSync = () => void run();
@@ -147,10 +167,11 @@ export function useKitchenSync(store: Store) {
       if (next === "active") void run();
     });
     return () => {
+      disposed = true;
       subscription.remove();
       requestSync = null;
     };
-  }, [available, enabled, client, account]);
+  }, [available, enabled, client, account, pantryStock, pantryCellar]);
 
   useEffect(() => {
     const listener = () => setEnabled(state.account === account && state.enabled);
@@ -161,11 +182,14 @@ export function useKitchenSync(store: Store) {
   }, [account]);
 
   const signature = available && enabled
-    ? JSON.stringify(pantryStock ? { ...syncedPart(data), stock: [] } : syncedPart(data))
+    ? JSON.stringify({ ...syncedPart(data), ...(pantryStock ? { stock: [] } : {}), ...(pantryCellar ? { wines: [], wineMoves: [] } : {}) })
     : "";
   const first = useRef(true);
   useEffect(() => {
-    if (!signature) return;
+    if (!signature) {
+      first.current = true;
+      return;
+    }
     if (first.current) {
       first.current = false;
       return;

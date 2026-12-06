@@ -23,7 +23,7 @@ export function useShoppingPushNotifications(code: string | null, enabled: boole
     if (Platform.OS !== "ios" && Platform.OS !== "android") return;
     let disposed = false;
     setStatus(code && enabled ? "unknown" : "disabled");
-    const sync = () => {
+    const sync = (devicePushToken?: Notifications.DevicePushToken) => {
       pending = pending.catch(() => undefined).then(async () => {
         if (disposed) return;
         if (!shoppingRelayUrl()) {
@@ -48,7 +48,9 @@ export function useShoppingPushNotifications(code: string | null, enabled: boole
           if (permission.granted && channelEnabled && permission.ios?.allowsAlert !== false) {
             const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
             if (!projectId) throw new Error("Missing push project ID");
-            token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+            // A token listener must reuse its token: requesting the native token
+            // again emits another event and can loop indefinitely (notably iOS).
+            token = (await Notifications.getExpoPushTokenAsync({ projectId, ...(devicePushToken ? { devicePushToken } : {}) })).data;
           }
         }
         if (disposed) return;

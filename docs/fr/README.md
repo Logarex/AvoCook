@@ -13,6 +13,7 @@ AvoCook est une application gratuite et open source pour iOS et Android. Je la d
   <img src="../../assets/screenshots/fr/recipe.png" width="200" alt="Détail d’une recette" />
   <img src="../../assets/screenshots/fr/planning.png" width="200" alt="Planning de la semaine" />
   <img src="../../assets/screenshots/fr/stock.png" width="200" alt="Réserves de la cuisine" />
+  <img src="../../assets/screenshots/fr/cellar.png" width="200" alt="La cave" />
 </p>
 
 ## Fonctionnalités
@@ -26,12 +27,15 @@ AvoCook est une application gratuite et open source pour iOS et Android. Je la d
 - Livres PDF illustrés, partage de recettes, sauvegardes automatiques quotidiennes et synchronisation facultative de Ma cuisine via Nextcloud.
 - Sur iPhone : minuteurs en Live Activities et Dynamic Island, widget Aujourd’hui, raccourcis Siri et recherche Spotlight.
 - Recettes communautaires à découvrir, traduire et partager, avec signalement et blocage d’auteurs ; assistant facultatif avec votre clé API.
+- Cave à vin avec millésimes, fenêtres de garde, valeur, livre de cave et rappels ; ajout depuis une étiquette, un code-barres, une facture ou un tableur, et étiquettes QR à imprimer. Accords mets et vins hors ligne pour chaque repas prévu, et sommelier facultatif avec votre propre clé d’IA.
+- Cinq palettes de couleurs et les onglets de votre choix.
 
 Les recettes locales fonctionnent hors ligne sans compte. Nextcloud Cookbook reste facultatif ; le planning, les réserves et les notes privées restent sur l’appareil, sauf si vous activez la synchronisation de Ma cuisine avec votre propre Nextcloud.
 
 ## Guides
 
 - [Guide de la cuisine](GUIDE.md)
+- [Ajouter une IA gratuite](AI_GUIDE.md) · [Données de la cave](../CELLAR.md)
 - [Vos données et vos connexions](PRIVACY.md)
 - [Documentation technique](../LOCAL_KITCHEN.md) · [Nextcloud Pantry](../NEXTCLOUD_PANTRY.md) · [Seasonal catalog](../SEASONAL_CATALOG.md)
 
@@ -120,11 +124,11 @@ Les pull requests sont les bienvenues. Consultez [CONTRIBUTING.md](../../.github
 
 ---
 
-## Soutenir le projet ☕
+## Soutenir le projet
 
 Si AvoCook vous est utile, vous pouvez aider à couvrir les frais :
 
-**[→ Faire un don via Revolut](https://revolut.me/logarex)** · **[→ Faire un don via PayPal](https://paypal.me/logarex31)**
+**[Faire un don via Revolut](https://revolut.me/logarex)** · **[Faire un don via PayPal](https://paypal.me/logarex31)**
 
 ---
 
