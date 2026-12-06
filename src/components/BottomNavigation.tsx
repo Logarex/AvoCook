@@ -18,7 +18,7 @@ import { useAppTheme } from "../theme/ThemeProvider";
 import { getBottomNavigationPadding } from "../utils/safeArea";
 import { AppText } from "./AppText";
 import { GlassSurface } from "./GlassSurface";
-import { NativeTabBar, useNativeGlassControls } from "./NativeGlassControls";
+import { NativeTabBar } from "./NativeGlassControls";
 import { useMainTabs, type MainTab } from "../features/preferences/mainTabs";
 import { useBottomSearchState } from "../features/search/BottomSearch";
 import { SearchField } from "./SearchField";
@@ -56,7 +56,6 @@ export function BottomNavigation({
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const nativeUI = useNativeGlassControls();
   const { tabs: visible } = useMainTabs();
   const search = useBottomSearchState();
   // A new list makes the system bar rebuild its tabs (a visible flicker): only send one when it changes.
@@ -107,7 +106,9 @@ export function BottomNavigation({
     />
   ) : null;
 
-  if (nativeUI && NativeTabBar && !rail) {
+  // UIKit handles accessibility/transparency itself. Waiting for the async glass
+  // preference replaces the whole bar just after its first appearance.
+  if (NativeTabBar && !rail) {
     return (
       <>
         <NativeTabBar

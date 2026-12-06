@@ -363,6 +363,8 @@ describe("Lukas recipe synchronization regressions", () => {
   });
 
   it("keeps valid recipes syncing when one detail response or queue row is invalid", async () => {
+    const summary = vi.spyOn(console, "error");
+    const success = vi.spyOn(console, "info");
     const { client, recipes } = recipeServer();
     recipes.set("42", normalizeRecipe({ id: "42", name: "Valid" }));
     const cached = normalizeRecipe({ id: "43", name: "Cached" });
@@ -377,6 +379,8 @@ describe("Lukas recipe synchronization regressions", () => {
     const error = await syncRecipes(client).catch((error: unknown) => error);
     expect(error).toBeInstanceOf(RecipeSyncError);
     expect((error as RecipeSyncError).recipes.map((recipe) => recipe.name)).toEqual(["Valid", "Cached"]);
+    expect(summary).toHaveBeenCalledWith("sync", "Sync incomplete", expect.objectContaining({ count: 2, failureCount: 2 }));
+    expect(success).not.toHaveBeenCalledWith("sync", "Sync finished", expect.anything());
     expect(harness.raw!.prepare("SELECT * FROM sync_queue").all()).toHaveLength(1);
   });
 

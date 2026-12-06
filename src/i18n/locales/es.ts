@@ -22,7 +22,7 @@ export default {
     },
     diagnostics: {
       privacy: "Privacidad reforzada",
-      help: "Hasta 500 entradas, solo para esta sesión. Las contraseñas y los tokens siempre se ocultan. Este modo también oculta URL, correos e IP. Revisa antes de compartir. Correo y GitHub copian el informe: pégalo en el mensaje. Compartir permite adjuntar el archivo.",
+      help: "500 entradas recientes y hasta 50 advertencias o errores conservados en el informe, solo para esta sesión. Las contraseñas y los tokens siempre se ocultan. Este modo también oculta URL, correos e IP. Revisa antes de compartir. Correo y GitHub copian el informe: pégalo en el mensaje. Compartir permite adjuntar el archivo.",
       email: "Correo",
       issue: "Incidencia GitHub",
     },

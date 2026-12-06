@@ -9,7 +9,7 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { KitchenRecipeList } from "../components/KitchenRecipeList";
 import type { Recipe } from "../features/recipes/types";
 
-const mocks = vi.hoisted(() => ({ native: true }));
+const mocks = vi.hoisted(() => ({ native: true, tabsAvailable: true }));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("react-native", () => ({
   View: "View",
@@ -100,7 +100,7 @@ vi.mock("../components/NativeGlassControls", async (importOriginal) => {
   };
   return {
     ...actual,
-    NativeTabBar: "NativeTabs",
+    get NativeTabBar() { return mocks.tabsAvailable ? "NativeTabs" : null; },
     useNativeGlassControls: () => (mocks.native ? ui : null),
   };
 });
@@ -109,6 +109,7 @@ let screen: ReactTestRenderer | undefined;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   mocks.native = true;
+  mocks.tabsAvailable = true;
 });
 afterEach(async () => {
   if (screen) await act(async () => screen?.unmount());
@@ -344,8 +345,19 @@ describe("native Liquid Glass controls", () => {
     expect(tabs.props.selected).toBe("recipes");
   });
 
+  it("keeps the system bar mounted while the transparency preference resolves", async () => {
+    mocks.native = false;
+    await render(React.createElement(BottomNavigation, { current: "recipes", onNavigate: vi.fn() }));
+    const tabs = nodes("NativeTabs")[0];
+    expect(tabs).toBeDefined();
+    mocks.native = true;
+    await act(async () => screen!.update(React.createElement(BottomNavigation, { current: "recipes", onNavigate: vi.fn() })));
+    expect(nodes("NativeTabs")[0]).toBe(tabs);
+  });
+
   it("retains accessible buttons and tabs when native controls are unavailable", async () => {
     mocks.native = false;
+    mocks.tabsAvailable = false;
     await render(
       React.createElement(
         React.Fragment,

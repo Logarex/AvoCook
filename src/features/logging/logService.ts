@@ -12,6 +12,7 @@ export type LogEntry = {
 };
 
 export const MAX_LOGS = 500;
+export const MAX_PROBLEM_LOGS = 50;
 export const MAX_LOG_FIELD_LENGTH = 4000;
 
 function safeGetClipboard() {
@@ -43,6 +44,7 @@ function safeGetFileSystem() {
 
 class LogService {
   private logs: LogEntry[] = [];
+  private problemLogs: LogEntry[] = [];
   private idCounter = 0;
   private privateMode = true;
 
@@ -265,6 +267,12 @@ class LogService {
     };
 
     this.logs.push(entry);
+    // A large recipe sync can fill the main history with successful requests.
+    // Keep a small separate buffer so its original failure still gets exported.
+    if (level === "ERROR" || level === "WARN") {
+      this.problemLogs.push(entry);
+      if (this.problemLogs.length > MAX_PROBLEM_LOGS) this.problemLogs.shift();
+    }
     if (this.logs.length > MAX_LOGS) {
       this.logs.shift();
     }
@@ -287,15 +295,20 @@ class LogService {
   }
 
   public getLogs(): LogEntry[] {
-    return this.logs.map((entry) => ({ ...entry, tag: this.protectPrivacy(entry.tag), message: this.protectPrivacy(entry.message), details: entry.details ? this.protectPrivacy(entry.details) : undefined }));
+    return this.logs.map((entry) => this.protectEntry(entry));
+  }
+
+  private protectEntry(entry: LogEntry): LogEntry {
+    return { ...entry, tag: this.protectPrivacy(entry.tag), message: this.protectPrivacy(entry.message), details: entry.details ? this.protectPrivacy(entry.details) : undefined };
   }
 
   public clearLogs() {
     this.logs = [];
+    this.problemLogs = [];
   }
 
   public isLikelySelfSignedSslError(errorMsg?: string): boolean {
-    const logsText = (errorMsg || "") + " " + this.logs.map((l) => `${l.message} ${l.details || ""}`).join(" ");
+    const logsText = (errorMsg || "") + " " + [...this.problemLogs, ...this.logs].map((l) => `${l.message} ${l.details || ""}`).join(" ");
     return /certificate|cert|ssl|tls|trust anchor|handshake|self-signed/i.test(logsText);
   }
 
@@ -325,6 +338,7 @@ class LogService {
       `Platform: ${osName} (OS Version: ${osVersion})`,
       serverUrl ? `Target Server: ${this.protectPrivacy(this.sanitizeString(serverUrl))}` : null,
       `History: last ${MAX_LOGS} entries in this session; fields capped at ${MAX_LOG_FIELD_LENGTH} characters.`,
+      `Also retains up to ${MAX_PROBLEM_LOGS} recent warnings/errors in this session, even after they leave the main history.`,
       `Privacy mode: ${this.privateMode ? "on" : "off"}. Secrets are always redacted. Review before sharing.`,
       "==========================================",
       ""
@@ -346,14 +360,19 @@ class LogService {
         ].join("\n")
       : "";
 
-    const logLines = this.getLogs()
+    const historyIds = new Set(this.logs.map((entry) => entry.id));
+    const reportLogs = [
+      ...this.problemLogs.filter((entry) => !historyIds.has(entry.id)),
+      ...this.logs,
+    ];
+    const logLines = reportLogs.map((entry) => this.protectEntry(entry))
       .map((log) => {
         const line = `[${log.timestamp}] [${log.level}] [${log.tag}] ${log.message}`;
         return log.details ? `${line}\n  Details: ${log.details}` : line;
       })
       .join("\n");
 
-    return `${header}\n${diagnosis}Log History (${this.logs.length} entries):\n${logLines || "No logs recorded."}\n`;
+    return `${header}\n${diagnosis}Log History (${reportLogs.length} entries):\n${logLines || "No logs recorded."}\n`;
   }
 
   public async copyLogsToClipboard(serverUrl?: string): Promise<boolean> {

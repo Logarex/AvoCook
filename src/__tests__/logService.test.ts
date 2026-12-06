@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { logService } from "../features/logging/logService";
+import { logService, MAX_LOGS, MAX_PROBLEM_LOGS } from "../features/logging/logService";
 
 describe("logService", () => {
   beforeEach(() => {
@@ -124,4 +124,31 @@ it("retains nested error messages and stacks in connection diagnostics", () => {
 it("redacts quoted secrets with spaces and bearer tokens containing base64 characters", () => {
   expect(logService.sanitizeString("password='secret with spaces' cookie=\"private session\" Bearer abc+def/ghi=="))
     .not.toMatch(/secret|with spaces|private session|abc|def|ghi/);
+});
+
+
+it("retains redacted failures after successful requests fill the history", () => {
+  logService.clearLogs();
+  logService.setPrivateMode(true);
+  logService.error("sync", "Original failure at https://private.example", { password: "never-export", error: new Error("Network request failed") });
+  for (let i = 0; i < MAX_LOGS; i++) logService.network(`HTTP 200 ${i}`);
+  expect(logService.getLogs()).toHaveLength(MAX_LOGS);
+  expect(logService.getLogs().some((entry) => entry.level === "ERROR")).toBe(false);
+  const report = logService.generateReport();
+  expect(report).toContain("Original failure");
+  expect(report).toContain("Network request failed");
+  expect(report).not.toMatch(/private.example|never-export/);
+  logService.clearLogs();
+  expect(logService.generateReport()).not.toContain("Original failure");
+});
+
+it("bounds the retained problems and avoids duplicate report entries", () => {
+  logService.clearLogs();
+  for (let i = 0; i < MAX_PROBLEM_LOGS + 2; i++) logService.warn("test", `problem-${i}-end`);
+  expect(logService.generateReport().match(/problem-51-end/g)).toHaveLength(1);
+  for (let i = 0; i < MAX_LOGS; i++) logService.network(`HTTP 200 ${i}`);
+  const report = logService.generateReport();
+  expect(report).not.toContain("problem-0-end");
+  expect(report).not.toContain("problem-1-end");
+  expect(report.match(/problem-\d+-end/g)).toHaveLength(MAX_PROBLEM_LOGS);
 });

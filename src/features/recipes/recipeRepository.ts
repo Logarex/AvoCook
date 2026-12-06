@@ -916,8 +916,11 @@ async function syncRecipes(
   await pruneLocalRecipeImageCache(await loadLocalRecipes());
 
   if (!persistLocal) await clearLocalRecipeCache();
+  if (failures.length) {
+    console.error("sync", "Sync incomplete", { count: recipes.length, failureCount: failures.length, failures });
+    throw new RecipeSyncError(recipes, failures);
+  }
   console.info("sync", "Sync finished", { count: recipes.length });
-  if (failures.length) throw new RecipeSyncError(recipes, failures);
   return recipes;
 }
 

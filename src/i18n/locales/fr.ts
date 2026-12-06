@@ -22,7 +22,7 @@ export default {
     },
     diagnostics: {
       privacy: "Confidentialité renforcée",
-      help: "500 entrées maximum, pour cette session uniquement. Les mots de passe et jetons sont toujours masqués. Ce mode masque aussi les URL, e-mails et adresses IP. Vérifiez le contenu avant de le partager. E-mail et GitHub copient le rapport : collez-le dans votre message. Le partage permet de joindre le fichier.",
+      help: "500 entrées récentes et jusqu’à 50 avertissements ou erreurs conservés dans le rapport, pour cette session uniquement. Les mots de passe et jetons sont toujours masqués. Ce mode masque aussi les URL, e-mails et adresses IP. Vérifiez le contenu avant de le partager. E-mail et GitHub copient le rapport : collez-le dans votre message. Le partage permet de joindre le fichier.",
       email: "E-mail",
       issue: "Issue GitHub",
     },

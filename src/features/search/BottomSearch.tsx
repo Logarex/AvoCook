@@ -1,5 +1,5 @@
-import { useFocusEffect } from "@react-navigation/native";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useIsFocused } from "@react-navigation/native";
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /**
  * The search of the current screen, shown at the bottom next to the tab bar
@@ -78,18 +78,16 @@ export function useBottomSearch(entry: BottomSearchEntry): boolean {
   latest.current = entry;
   const { placeholder, value } = entry;
   const onChangeText = useCallback((text: string) => latest.current.onChangeText(text), []);
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => {
-        setFocused(false);
-        register(owner, null);
-      };
-    }, [owner, register]),
-  );
-  useEffect(() => {
-    if (focused) register(owner, { placeholder, value, onChangeText });
+  const focused = useIsFocused();
+  // Publish before paint instead of waiting for a focus effect, another render
+  // and a passive effect before the bottom bar receives the screen's search.
+  useLayoutEffect(() => {
+    if (!focused) return;
+    register(owner, { placeholder, value, onChangeText });
   }, [focused, owner, placeholder, value, onChangeText, register]);
+  useLayoutEffect(() => {
+    if (!focused) return;
+    return () => register(owner, null);
+  }, [focused, owner, register]);
   return available;
 }

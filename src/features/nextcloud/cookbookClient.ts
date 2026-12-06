@@ -357,6 +357,23 @@ export class CookbookClient {
   }
 
   private async request<T>(path: string, options: RequestOptions = {}) {
+    try {
+      return await this.requestOnce<T>(path, options);
+    } catch (error) {
+      // A brief loss of connectivity must not fail the whole recipe sync.
+      // Writes are never replayed: the server may already have applied them.
+      const transient = error instanceof CookbookApiError
+        ? [502, 503, 504].includes(error.status)
+        : error instanceof TypeError || (error instanceof Error && error.name === "AbortError");
+      if ((options.method ?? "GET").toUpperCase() !== "GET" || options.signal?.aborted || !transient) throw error;
+      logService.warn("network", `Retrying GET ${path} after a transient failure`, error);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (options.signal?.aborted) throw error;
+      return this.requestOnce<T>(path, options);
+    }
+  }
+
+  private async requestOnce<T>(path: string, options: RequestOptions = {}) {
     const headers = new Headers(options.headers);
     headers.set("Accept", "application/json");
     headers.set("Authorization", this.authorization);

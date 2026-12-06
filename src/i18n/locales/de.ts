@@ -22,7 +22,7 @@ export default {
     },
     diagnostics: {
       privacy: "Erweiterter Datenschutz",
-      help: "Maximal 500 Einträge, nur für diese Sitzung. Passwörter und Token bleiben verborgen. Dieser Modus verbirgt auch URLs, E-Mail- und IP-Adressen. Vor dem Teilen prüfen. E-Mail und GitHub kopieren den Bericht: in die Nachricht einfügen. Teilen ermöglicht einen Dateianhang.",
+      help: "500 aktuelle Einträge und bis zu 50 gespeicherte Warnungen oder Fehler im Bericht, nur für diese Sitzung. Passwörter und Token bleiben verborgen. Dieser Modus verbirgt auch URLs, E-Mail- und IP-Adressen. Vor dem Teilen prüfen. E-Mail und GitHub kopieren den Bericht: in die Nachricht einfügen. Teilen ermöglicht einen Dateianhang.",
       email: "E-Mail",
       issue: "GitHub-Issue",
     },

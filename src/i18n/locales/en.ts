@@ -22,7 +22,7 @@ export default {
     },
     diagnostics: {
       privacy: "Enhanced privacy",
-      help: "Up to 500 entries, for this session only. Passwords and tokens are always hidden. This mode also hides URLs, emails and IP addresses. Review before sharing. Email and GitHub copy the report: paste it into your message. Share lets you attach the file.",
+      help: "500 recent entries and up to 50 retained warnings or errors in the report, for this session only. Passwords and tokens are always hidden. This mode also hides URLs, emails and IP addresses. Review before sharing. Email and GitHub copy the report: paste it into your message. Share lets you attach the file.",
       email: "Email",
       issue: "GitHub issue",
     },

@@ -22,7 +22,7 @@ export default {
     },
     diagnostics: {
       privacy: "Privacy avanzata",
-      help: "Fino a 500 voci, solo per questa sessione. Password e token sono sempre nascosti. Questa modalità nasconde anche URL, email e IP. Controlla prima di condividere. Email e GitHub copiano il rapporto: incollalo nel messaggio. Condividi consente di allegare il file.",
+      help: "500 voci recenti e fino a 50 avvisi o errori conservati nel rapporto, solo per questa sessione. Password e token sono sempre nascosti. Questa modalità nasconde anche URL, email e IP. Controlla prima di condividere. Email e GitHub copiano il rapporto: incollalo nel messaggio. Condividi consente di allegare il file.",
       email: "Email",
       issue: "Issue GitHub",
     },

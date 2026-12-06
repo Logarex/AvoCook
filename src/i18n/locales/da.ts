@@ -22,7 +22,7 @@ export default {
     },
     diagnostics: {
       privacy: "Udvidet privatliv",
-      help: "Op til 500 poster, kun for denne session. Adgangskoder og tokens er altid skjult. Denne tilstand skjuler også URL’er, e-mails og IP-adresser. Gennemgå før deling. E-mail og GitHub kopierer rapporten: indsæt den i beskeden. Deling giver mulighed for at vedhæfte filen.",
+      help: "500 seneste poster og op til 50 gemte advarsler eller fejl i rapporten, kun for denne session. Adgangskoder og tokens er altid skjult. Denne tilstand skjuler også URL’er, e-mails og IP-adresser. Gennemgå før deling. E-mail og GitHub kopierer rapporten: indsæt den i beskeden. Deling giver mulighed for at vedhæfte filen.",
       email: "E-mail",
       issue: "GitHub-sag",
     },

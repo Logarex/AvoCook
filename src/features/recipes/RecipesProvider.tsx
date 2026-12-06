@@ -201,6 +201,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       
       setLastError(null);
     } catch (error) {
+      console.error("sync", "Recipe synchronization failed", error);
       setLastError(error instanceof Error ? error.message : String(error));
       try {
         if (error instanceof RecipeSyncError) setRecipes(error.recipes);
