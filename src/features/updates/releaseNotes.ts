@@ -1,9 +1,1 @@
-export const RELEASE_NOTE_KEYS = [
-  "redesign",
-  "cellar",
-  "cellarFill",
-  "sommelier",
-  "freeAi",
-  "reliability",
-  "imports",
-] as const;
+export const RELEASE_NOTE_KEYS = ["home", "shopping", "mealPlan"] as const;

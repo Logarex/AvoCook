@@ -16,6 +16,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { createKitchenStore } from "./kitchenStore";
 import { useAutomaticBackup } from "./useAutomaticBackup";
 import { useKitchenSync } from "./useKitchenSync";
+import { useMealPlanSync } from "./useMealPlanSync";
 import { usePantryInventorySync } from "../pantry/usePantryInventory";
 import { AppleSurfaces } from "./AppleSurfaces";
 
@@ -45,6 +46,7 @@ export function KitchenProvider({ children }: { children: React.ReactNode }) {
 function KitchenBackgroundTasks() {
   const kitchen = useKitchen();
   useAutomaticBackup(kitchen.account, kitchen.ready, kitchen.data);
+  useMealPlanSync(kitchen);
   useKitchenSync(kitchen);
   usePantryInventorySync(kitchen);
   return <AppleSurfaces account={kitchen.account} ready={kitchen.ready} data={kitchen.data} />;

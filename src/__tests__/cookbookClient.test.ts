@@ -11,6 +11,26 @@ vi.mock("expo-file-system", () => ({
 }));
 
 describe("CookbookClient", () => {
+  it("counts direct shares once and preserves read-only permissions", async () => {
+    const api = new CookbookClient({ serverUrl: "https://cloud.example", username: "bob", appPassword: "secret", userId: "bob" });
+    const shared = { share_type: 0, share_with: "bob", share_with_displayname: "Bob", uid_owner: "alice", displayname_owner: "Alice", permissions: 1, path: "/Meals", file_target: "/Meals" };
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => new Response(JSON.stringify({ ocs: { meta: { statuscode: 200 }, data: String(url).includes("/cloud/user") ? { id: "bob" } : [shared, shared] } }), { headers: { "content-type": "application/json" } }));
+    const access = await api.getMealPlanAccess("Meals");
+    expect(access).toEqual({ complete: true, people: [
+      { id: "alice", name: "Alice", owner: true, canEdit: true },
+      { id: "bob", name: "Bob", owner: false, canEdit: false },
+    ] });
+  });
+  it("does not guess participant counts for groups", async () => {
+    const api = new CookbookClient({ serverUrl: "https://cloud.example", username: "alice", appPassword: "secret", userId: "alice" });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => new Response(JSON.stringify({ ocs: { meta: { statuscode: 200 }, data: String(url).includes("/cloud/user") ? { id: "alice" } : [{ share_type: 1, share_with: "family", uid_owner: "alice", permissions: 31, path: "/Meals" }] } }), { headers: { "content-type": "application/json" } }));
+    expect((await api.getMealPlanAccess("Meals")).complete).toBe(false);
+  });
+  it("does not expose access records for another incoming folder", async () => {
+    const api = new CookbookClient({ serverUrl: "https://cloud.example", username: "alice", appPassword: "secret", userId: "alice" });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => new Response(JSON.stringify({ ocs: { meta: { statuscode: 200 }, data: String(url).includes("/cloud/user") ? { id: "alice" } : [{ share_type: 0, share_with: "unrelated", uid_owner: "elsewhere", permissions: 31, path: "/Other", file_target: "/Other" }] } }), { headers: { "content-type": "application/json" } }));
+    expect((await api.getMealPlanAccess("Meals")).people.map((person) => person.id)).toEqual(["alice"]);
+  });
   afterEach(() => {
     vi.restoreAllMocks();
     CookbookClient.setCurrent(null);

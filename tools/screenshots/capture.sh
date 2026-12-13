@@ -78,7 +78,11 @@ wait_for() {
       return
     fi
     attempts=$((attempts + 1))
-    if [ "$status" = screen ] && [ $((attempts % 16)) -eq 0 ]; then open_url "$url"; fi
+    if [ "$status" = screen ] && [ $((attempts % 16)) -eq 0 ]; then
+      # A slow emulator can drop the launch immediately after force-stop.
+      launch || true
+      open_url "$url"
+    fi
     sleep .5
   done
   echo "Timed out waiting for $LANG_CODE $status $screen" >&2

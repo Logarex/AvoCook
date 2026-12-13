@@ -4,6 +4,8 @@ import {
   parseKitchenData,
   type KitchenData,
 } from "./kitchen";
+import { getMealPlanState } from "./mealPlanState";
+import { shareMeals } from "./mealPlanSync";
 
 type Storage = {
   getItem: (key: string) => Promise<string | null>;
@@ -76,10 +78,14 @@ export function createKitchenStore(storage: Storage, account: string) {
           throw error;
         }
       }),
-    update: (change: (data: KitchenData) => KitchenData) =>
+    update: (change: (data: KitchenData) => KitchenData, options?: { remote?: boolean }) =>
       serialize(async () => {
         if (!snapshot.ready) throw new Error("Kitchen storage unavailable");
         const data = parseKitchenData(change(snapshot.data));
+        const plan = getMealPlanState();
+        if (!options?.remote && plan.account === account && plan.config?.mode === "shared" && plan.readOnly &&
+          JSON.stringify(shareMeals(data.meals, [])) !== JSON.stringify(shareMeals(snapshot.data.meals, [])))
+          throw new Error("This shared meal plan is read-only");
         await storage.setItem(kitchenStorageKey(account), JSON.stringify(data));
         publish({
           reminderError: snapshot.reminderError,

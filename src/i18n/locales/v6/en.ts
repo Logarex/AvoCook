@@ -338,6 +338,12 @@ export default {
 };
 
 export const updateEn = {
+  homeTitle: "Your home screen, your recipes",
+  homeBody: "Your favourite categories have home-screen shortcuts again. Community suggestions appear only if you choose them. You'll be asked once, then you can change your choice in Appearance.",
+  mealPlanTitle: "Share your meal plan",
+  mealPlanBody: "Sync meals between different Nextcloud accounts through a shared folder. Choose a plan from Meals, keep personal notes private and see the sync status.",
+  shoppingTitle: "A more compact shopping list",
+  shoppingBody: "See more products at once with a more compact list or a visual grid. Quantities and recipe names stay readable. Use Reorder items to change the order.",
   redesignTitle: "A new look, your colours",
   redesignBody: "Four clear tabs: Recipes, Meals, Stores and Shopping. Community now sits at the top of Recipes. Choose the app’s colour and the tabs you want in Settings > Appearance.",
   cellarTitle: "Your wine cellar",

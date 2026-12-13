@@ -41,6 +41,7 @@ vi.mock("../screens/StockProductLookup", () => ({ StockProductLookup: "Lookup" }
 vi.mock("../screens/StockProductScores", () => ({ StockProductScores: "Scores" }));
 vi.mock("../screens/StockQuickAdd", () => ({ StockQuickAdd: "QuickAdd" }));
 vi.mock("../screens/InventorySyncBar", () => ({ InventorySyncBar: "InventorySyncBar" }));
+vi.mock("../screens/MealPlanSyncControls", () => ({ MealPlanSyncControls: "MealPlanSyncControls" }));
 vi.mock("../screens/InventorySyncSheet", () => ({ InventorySyncSheet: "InventorySyncSheet" }));
 vi.mock("../features/pantry/usePantryInventory", () => ({ usePantryInventoryState: () => ({ config: null, out: [] }), useInventoryFocus: () => undefined, deleteOutOfStock: vi.fn() }));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => ({ credentials: null, isLocalMode: true }) }));

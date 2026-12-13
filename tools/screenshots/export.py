@@ -64,8 +64,7 @@ try:
                 count += 1
 
     # Keep one local rollback copy outside the repository until the work is reviewed.
-    backup = RAW.parent / "previous-images"
-    backup.mkdir(exist_ok=True)
+    backup = Path(tempfile.mkdtemp(prefix="avocook-previous-images-"))
     replacements = [(ROOT / "store/screenshots", store, "stores"), (ROOT / "assets/screenshots", docs, "docs")]
     for _, _, name in replacements:
         previous = backup / name
@@ -79,3 +78,4 @@ try:
 finally:
     shutil.rmtree(stage)
 print(f"{count} screenshots and {len(LANGS)} Google Play feature graphics exported")
+print(f"Previous images preserved in {backup}")

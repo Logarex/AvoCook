@@ -2,6 +2,10 @@ import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Check,
+  ArrowUpDown,
+  LayoutGrid,
+  List,
+  MoreHorizontal,
   ChevronDown,
   ChevronUp,
   Plus,
@@ -36,6 +40,9 @@ import {
   View,
 } from "react-native";
 import { AppText } from "../components/AppText";
+import { AppSheet } from "../components/AppSheet";
+import { ShoppingItemIcon } from "../components/ShoppingItemIcon";
+import { reinstallStorage } from "../features/storage/reinstallStorage";
 import { ConnectionStatus } from "../components/ConnectionStatus";
 import { EmptyState } from "../components/EmptyState";
 import { IconButton } from "../components/IconButton";
@@ -82,6 +89,28 @@ export function ShoppingListScreen({ navigation }: Props) {
     refreshItems,
   } = useShoppingList();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [view, setView] = useState<"list" | "grid">("list");
+  const viewChanged = useRef(false);
+  const [reordering, setReordering] = useState(false);
+  // Large text and reordering use full-width rows without changing the saved view.
+  const columns = view === "grid" && !reordering
+    ? fontScale > 1.6 ? 1 : fontScale > 1.2 || width < 360 ? 2 : 3
+    : 1;
+  const grid = columns > 1;
+  useEffect(() => {
+    let active = true;
+    void reinstallStorage.getItem("shopping.view").then((saved) => {
+      if (active && !viewChanged.current && (saved === "list" || saved === "grid")) setView(saved);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  function changeView(next: "list" | "grid") {
+    viewChanged.current = true;
+    setEditingItemId(null);
+    setReordering(false);
+    setView(next);
+    void reinstallStorage.setItem("shopping.view", next).catch(() => undefined);
+  }
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [showModes, setShowModes] = useState(false);
   const [pantryEditing, setPantryEditing] = useState<PantryItem | null>(null);
@@ -123,13 +152,14 @@ export function ShoppingListScreen({ navigation }: Props) {
   }, [refreshCurrent]);
   const typingRef = useRef(false);
   typingRef.current = Boolean(
-    newItem || pantryEditing || mutating || showModes || showActionsMenu,
+    newItem || editingItemId || pantryEditing || mutating || showModes || showActionsMenu,
   );
   useEffect(() => {
     setEditingItemId(null);
     setPantryEditing(null);
     setNewItem("");
     setShowActionsMenu(false);
+    setReordering(false);
   }, [backendKey]);
   useFocusEffect(
     useCallback(() => {
@@ -291,6 +321,11 @@ export function ShoppingListScreen({ navigation }: Props) {
   const renderItem = useCallback(
     ({ item, index }: { item: ShoppingListItem; index: number }) => (
       <MemoizedShoppingListRow
+        grid={grid}
+        columns={columns}
+        reordering={reordering}
+        first={index === 0}
+        last={index === items.length - 1}
         canMoveDown={canEdit && index < items.length - 1}
         canMoveUp={canEdit && index > 0}
         canCheck={canCheck}
@@ -299,7 +334,7 @@ export function ShoppingListScreen({ navigation }: Props) {
         deleteOnly={
           mode.kind === "pantry" && !permissions.edit && permissions.delete
         }
-        editing={editingItemId === item.id}
+        editing={!grid && editingItemId === item.id}
         item={item}
         onMoveDown={handleMoveDown}
         onMoveUp={handleMoveUp}
@@ -311,6 +346,9 @@ export function ShoppingListScreen({ navigation }: Props) {
       />
     ),
     [
+      grid,
+      columns,
+      reordering,
       mode.kind,
       permissions.edit,
       permissions.delete,
@@ -482,21 +520,8 @@ export function ShoppingListScreen({ navigation }: Props) {
           </View>
         ) : (
           <>
-            {items.length ? (
-              <>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: spacing.sm,
-                    marginHorizontal: spacing.md,
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
-                    borderRadius: radius.md,
-                    flexWrap: "wrap",
-                  }}
-                >
+            <View style={styles.summaryRow}>
+              <View style={styles.summaryCounts}>
                   <AppText
                     muted
                     variant="caption"
@@ -536,11 +561,43 @@ export function ShoppingListScreen({ navigation }: Props) {
                       </AppText>
                     </View>
                   ) : null}
-                </View>
-              </>
-            ) : null}
+              </View>
+            <View style={styles.viewToolbar}>
+              <View style={[styles.viewSwitch, { backgroundColor: colors.backgroundElevated }]}>
+                {(["list", "grid"] as const).map((next) => {
+                  const Icon = next === "list" ? List : LayoutGrid;
+                  return (
+                    <Pressable
+                      key={next}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(next === "list" ? "shoppingList.listView" : "shoppingList.gridView")}
+                      accessibilityState={{ selected: view === next }}
+                      onPress={() => changeView(next)}
+                      style={({ pressed }) => [styles.viewButton, { backgroundColor: view === next ? colors.primary : "transparent", opacity: pressed ? 0.7 : 1 }]}
+                    >
+                      <Icon size={20} color={view === next ? colors.textInverted : colors.text} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {items.length > 1 && canEdit ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t(reordering ? "shoppingList.doneReordering" : "shoppingList.reorderItems")}
+                  accessibilityState={{ selected: reordering }}
+                  onPress={() => { setEditingItemId(null); setReordering((value) => !value); }}
+                  style={styles.reorderButton}
+                >
+                  {reordering ? <Check size={20} color={colors.primary} /> : <ArrowUpDown size={20} color={colors.primary} />}
+                </Pressable>
+              ) : null}
+            </View>
+            </View>
             <View style={{ flex: 1 }}>
               <FlatList
+                key={columns}
+                numColumns={columns}
+                columnWrapperStyle={grid ? styles.gridColumns : undefined}
                 ref={listRef}
                 data={items}
                 keyExtractor={(item) => item.id}
@@ -577,6 +634,22 @@ export function ShoppingListScreen({ navigation }: Props) {
             </View>
           </>
         )}
+
+        {grid && items.some((item) => item.id === editingItemId) && mode.kind !== "pantry" ? (
+          <AppSheet visible title={t("shoppingList.editItem")} onClose={handleStopEditing} compact>
+            {items.filter((item) => item.id === editingItemId).map((item) => (
+              <MemoizedShoppingListRow
+                key={item.id} item={item} editing grid={false} reordering={false} first last
+                canCheck={canCheck} canEdit={canEdit} canDelete={canDelete} deleteOnly={false}
+                canMoveUp={false} canMoveDown={false}
+                onMoveUp={handleMoveUp} onMoveDown={handleMoveDown}
+                onRemove={async (id) => { await handleRemoveItem(id); handleStopEditing(); }}
+                onStartEditing={handleStartEditing} onStopEditing={handleStopEditing}
+                onToggle={handleToggleItem} onUpdate={handleUpdateItem}
+              />
+            ))}
+          </AppSheet>
+        ) : null}
 
         <ShoppingListActionsModal
           visible={showActionsMenu}
@@ -631,6 +704,11 @@ export function ShoppingListScreen({ navigation }: Props) {
 }
 
 function ShoppingListRow({
+  grid,
+  columns = 1,
+  reordering,
+  first,
+  last,
   canCheck,
   canEdit,
   canDelete,
@@ -647,6 +725,11 @@ function ShoppingListRow({
   onToggle,
   onUpdate,
 }: {
+  grid: boolean;
+  columns?: number;
+  reordering: boolean;
+  first: boolean;
+  last: boolean;
   canCheck: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -706,10 +789,47 @@ function ShoppingListRow({
     onStopEditing();
   }
 
+  if (grid) return (
+    <View style={[styles.gridTile, { maxWidth: columns === 3 ? "32%" : "49%", backgroundColor: colors.backgroundElevated, borderColor: colors.border }]}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={item.label}
+        accessibilityHint={item.recipeName}
+        accessibilityState={{ checked: item.checked, disabled: !canCheck }}
+        disabled={!canCheck}
+        onPress={() => { selectionFeedback(); void onToggle(item.id); }}
+        style={({ pressed }) => [styles.gridToggle, { opacity: pressed ? 0.7 : 1 }]}
+      >
+        <View style={[styles.checkbox, { alignSelf: "flex-start", borderColor: item.checked ? colors.primary : colors.border, backgroundColor: item.checked ? colors.primary : "transparent" }]}>
+          {item.checked ? <Check color={colors.textInverted} size={15} strokeWidth={3} /> : null}
+        </View>
+        <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <ShoppingItemIcon label={item.label} color={colors.primary} />
+        </View>
+        <AppText markdown variant="body" style={[styles.gridLabel, item.checked ? styles.checkedText : undefined]}>{item.label}</AppText>
+        {item.recipeName ? <AppText markdown muted variant="caption" style={{ textAlign: "center" }}>{item.recipeName}</AppText> : null}
+      </Pressable>
+      {canEdit || deleteOnly ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(deleteOnly ? "shoppingList.deleteItem" : "shoppingList.editItem") + `: ${item.label}`}
+          disabled={deleteOnly ? !canDelete : !canEdit}
+          onPress={() => deleteOnly ? deleteItem() : onStartEditing(item.id)}
+          style={styles.gridEdit}
+        >
+          {deleteOnly ? <Trash2 size={18} color={colors.danger} /> : <MoreHorizontal size={20} color={colors.textMuted} />}
+        </Pressable>
+      ) : null}
+    </View>
+  );
+
   return (
     <View
       style={[
         styles.itemRow,
+        first && styles.firstRow,
+        last && styles.lastRow,
+        editing && styles.editingRow,
         {
           backgroundColor: colors.backgroundElevated,
           borderColor: colors.border,
@@ -747,7 +867,7 @@ function ShoppingListRow({
           ) : null}
         </View>
       </Pressable>
-      <View style={styles.itemText}>
+      <View style={[styles.itemText, editing && { minWidth: 140 }]}>
         {editing ? (
           <TextInput
             accessibilityLabel={t("shoppingList.editItem")}
@@ -784,14 +904,13 @@ function ShoppingListRow({
               markdown
               style={item.checked ? styles.checkedText : undefined}
               variant="body"
-              numberOfLines={2}
             >
               {item.label}
             </AppText>
           </Pressable>
         )}
         {item.recipeName ? (
-          <AppText markdown muted variant="caption" numberOfLines={1}>
+          <AppText markdown muted variant="caption">
             {item.recipeName}
           </AppText>
         ) : null}
@@ -828,7 +947,7 @@ function ShoppingListRow({
           tone="danger"
           onPress={deleteItem}
         />
-      ) : (
+      ) : reordering ? (
         <View style={styles.itemActions}>
           <View
             style={[
@@ -870,7 +989,7 @@ function ShoppingListRow({
             </Pressable>
           </View>
         </View>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -878,6 +997,20 @@ function ShoppingListRow({
 const MemoizedShoppingListRow = React.memo(ShoppingListRow);
 
 const styles = StyleSheet.create({
+  summaryRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.xs, paddingHorizontal: spacing.md },
+  summaryCounts: { flexShrink: 1, gap: spacing.xxs },
+  viewToolbar: { flexDirection: "row", alignItems: "center", gap: spacing.xxs },
+  viewSwitch: { flexDirection: "row", borderRadius: radius.pill, padding: 2 },
+  viewButton: { width: 48, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
+  reorderButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  gridColumns: { gap: spacing.xs, alignItems: "stretch" },
+  gridTile: { flex: 1, minWidth: 0, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, marginBottom: spacing.xs },
+  gridToggle: { flex: 1, minHeight: 144, padding: spacing.sm, alignItems: "center", gap: spacing.xs },
+  gridEdit: { position: "absolute", right: 0, top: 0, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  gridLabel: { textAlign: "center", fontSize: 15, lineHeight: 20 },
+  firstRow: { borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
+  lastRow: { borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md },
+  editingRow: { flexWrap: "wrap" },
   modeControl: {
     alignSelf: "flex-start",
     maxWidth: "100%",
@@ -930,6 +1063,8 @@ const styles = StyleSheet.create({
     width: 40,
   },
   editActions: {
+    width: "100%",
+    justifyContent: "flex-end",
     flexDirection: "row",
     gap: spacing.xxs,
   },
@@ -943,6 +1078,7 @@ const styles = StyleSheet.create({
   },
   itemLabelButton: {
     justifyContent: "center",
+    minHeight: 44,
   },
   itemInput: {
     borderRadius: radius.sm,
@@ -954,12 +1090,12 @@ const styles = StyleSheet.create({
   },
   itemRow: {
     alignItems: "center",
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xs,
-    minHeight: 60,
-    padding: spacing.sm,
+    minHeight: 56,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
   },
   itemText: {
     flex: 1,
@@ -970,9 +1106,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     minHeight: 44,
+    minWidth: 44,
   },
   listContent: {
-    gap: spacing.xs,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,
   },
@@ -989,9 +1125,9 @@ const styles = StyleSheet.create({
   },
   reorderAction: {
     alignItems: "center",
-    height: 34,
+    height: 44,
     justifyContent: "center",
-    width: 34,
+    width: 44,
   },
   reorderActions: {
     alignItems: "center",

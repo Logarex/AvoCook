@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { useAuth } from "../auth/AuthProvider";
 import type { KitchenData } from "./kitchen";
+import { getMealPlanState, subscribeMealPlan } from "./mealPlanState";
 import { usePantryInventoryState } from "../pantry/usePantryInventory";
 import {
   applySyncedKitchen,
@@ -70,12 +71,15 @@ export function useKitchenSync(store: Store) {
   const latest = useRef(store);
   latest.current = store;
   const { account, ready, data } = store;
+  const plan = useSyncExternalStore(subscribeMealPlan, getMealPlanState, getMealPlanState);
+  const separateMeals = plan.account === account && plan.config !== null && plan.config.mode !== "personal";
   // With Pantry inventory sync on, Pantry owns the stock: My kitchen sync leaves it out on both sides.
   const inventory = usePantryInventoryState();
   const pantryStock = inventory.account === account && Boolean(inventory.config);
   const pantryCellar = inventory.account === account && Boolean(inventory.config?.cellar);
   // Wait for Pantry's configuration before deciding which service owns the stock.
   const available = Boolean(client) && ready && loadedAccount === account &&
+    plan.account === account && plan.loaded &&
     inventory.account === account && inventory.loaded &&
     !["loading", "signed-out", "local"].includes(account);
 
@@ -120,6 +124,7 @@ export function useKitchenSync(store: Store) {
           // Pantry-owned fields stay unchanged in the file; only Pantry can update them locally.
           const maskPantry = (part: SyncedKitchen): SyncedKitchen => ({
             ...part,
+            ...(separateMeals ? { meals: base?.meals ?? [] } : {}),
             ...(pantryStock ? { stock: base?.stock ?? [] } : {}),
             ...(pantryCellar ? { wines: base?.wines ?? [], wineMoves: base?.wineMoves ?? [] } : {}),
           });
@@ -133,6 +138,7 @@ export function useKitchenSync(store: Store) {
             const combined = mergeSyncedKitchen(sent, mine, merged);
             const next = {
               ...combined,
+              ...(separateMeals ? { meals: current.meals } : {}),
               ...(pantryStock ? { stock: current.stock } : {}),
               ...(pantryCellar ? { wines: current.wines, wineMoves: current.wineMoves } : {}),
             };
@@ -171,7 +177,7 @@ export function useKitchenSync(store: Store) {
       subscription.remove();
       requestSync = null;
     };
-  }, [available, enabled, client, account, pantryStock, pantryCellar]);
+  }, [available, enabled, client, account, pantryStock, pantryCellar, separateMeals]);
 
   useEffect(() => {
     const listener = () => setEnabled(state.account === account && state.enabled);
@@ -182,7 +188,7 @@ export function useKitchenSync(store: Store) {
   }, [account]);
 
   const signature = available && enabled
-    ? JSON.stringify({ ...syncedPart(data), ...(pantryStock ? { stock: [] } : {}), ...(pantryCellar ? { wines: [], wineMoves: [] } : {}) })
+    ? JSON.stringify({ ...syncedPart(data), ...(separateMeals ? { meals: [] } : {}), ...(pantryStock ? { stock: [] } : {}), ...(pantryCellar ? { wines: [], wineMoves: [] } : {}) })
     : "";
   const first = useRef(true);
   useEffect(() => {

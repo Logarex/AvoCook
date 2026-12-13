@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import { Check, Star } from 'lucide-react-native';
 import React from "react";
 import { Pressable, View } from "react-native";
 import { AppText } from "../../components/AppText";
@@ -10,11 +10,13 @@ export function CategoryChip({
   label,
   selected,
   onPress,
+  favorite = false,
 }: {
   count: number;
   label: string;
   selected: boolean;
   onPress: () => void;
+  favorite?: boolean;
 }) {
   const { colors } = useAppTheme();
   return (
@@ -37,7 +39,7 @@ export function CategoryChip({
     >
       {selected ? (
         <Check color={colors.textInverted} size={16} strokeWidth={3} />
-      ) : null}
+      ) : favorite ? <Star color={colors.primary} size={15} fill={colors.primary} /> : null}
       <AppText markdown
         variant="label"
         style={{ color: selected ? colors.textInverted : colors.text }}

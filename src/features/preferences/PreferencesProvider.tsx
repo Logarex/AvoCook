@@ -47,6 +47,7 @@ type PreferencesContextValue = {
   showDefaultCategories: boolean | null;
   communityPseudonym: string | null;
   communityTranslationLanguage: RecipeLanguage | null;
+  communityHomeSuggestions: boolean | null;
   nextcloudImageFolder: string;
   setKeepScreenAwake: (enabled: boolean) => Promise<void>;
   setKeepRecipesLocal: (enabled: boolean) => Promise<void>;
@@ -58,6 +59,7 @@ type PreferencesContextValue = {
   setLlmSettings: (settings: LlmSettings) => Promise<void>;
   setCommunityPseudonym: (pseudo: string | null) => Promise<void>;
   setCommunityTranslationLanguage: (language: RecipeLanguage) => Promise<void>;
+  setCommunityHomeSuggestions: (enabled: boolean) => Promise<void>;
   setNextcloudImageFolder: (folder: string) => Promise<void>;
 };
 
@@ -75,6 +77,7 @@ const LLM_MODEL_KEY = "preferences.llm.model";
 const LLM_API_KEY_SECURE = "preferences.llm.apiKey";
 const COMMUNITY_PSEUDONYM_KEY = "preferences.communityPseudonym";
 const COMMUNITY_TRANSLATION_LANGUAGE_KEY = "preferences.communityTranslationLanguage";
+export const COMMUNITY_HOME_SUGGESTIONS_KEY = "preferences.communityHomeSuggestions";
 const NEXTCLOUD_IMAGE_FOLDER_KEY = "preferences.nextcloudImageFolder";
 
 const DEFAULT_PROVIDER = LLM_PROVIDERS[0];
@@ -108,6 +111,7 @@ export function PreferencesProvider({
   );
   const [communityPseudonym, setCommunityPseudonymState] = useState<string | null>(null);
   const [communityTranslationLanguage, setCommunityTranslationLanguageState] = useState<RecipeLanguage | null>(null);
+  const [communityHomeSuggestions, setCommunityHomeSuggestionsState] = useState<boolean | null>(null);
   const [llmSettings, setLlmSettingsState] = useState<LlmSettings>(
     DEFAULT_LLM_SETTINGS
   );
@@ -129,7 +133,8 @@ export function PreferencesProvider({
       SecureStore.getItemAsync(LLM_API_KEY_SECURE),
       reinstallStorage.getItem(COMMUNITY_PSEUDONYM_KEY),
       reinstallStorage.getItem(NEXTCLOUD_IMAGE_FOLDER_KEY),
-      reinstallStorage.getItem(COMMUNITY_TRANSLATION_LANGUAGE_KEY)
+      reinstallStorage.getItem(COMMUNITY_TRANSLATION_LANGUAGE_KEY),
+      reinstallStorage.getItem(COMMUNITY_HOME_SUGGESTIONS_KEY)
     ]).then((results) => results.map((result) => {
       if (result.status === "fulfilled") return result.value;
       console.warn("preferences", "Could not restore setting", result.reason);
@@ -150,7 +155,8 @@ export function PreferencesProvider({
         storedApiKey,
         storedCommunityPseudonym,
         storedNextcloudImageFolder,
-        storedCommunityTranslationLanguage
+        storedCommunityTranslationLanguage,
+        storedCommunityHomeSuggestions
       ]) => {
         if (storedKeepAwake === "true" || storedKeepAwake === "false") {
           setKeepScreenAwakeState(storedKeepAwake === "true");
@@ -203,6 +209,8 @@ export function PreferencesProvider({
         if (isRecipeLanguage(storedCommunityTranslationLanguage)) {
           setCommunityTranslationLanguageState(storedCommunityTranslationLanguage);
         }
+        if (storedCommunityHomeSuggestions === "true" || storedCommunityHomeSuggestions === "false")
+          setCommunityHomeSuggestionsState(storedCommunityHomeSuggestions === "true");
         if (storedNextcloudImageFolder !== null && storedNextcloudImageFolder !== undefined) {
           setNextcloudImageFolderState(storedNextcloudImageFolder);
         }
@@ -286,6 +294,11 @@ export function PreferencesProvider({
     }
   }, []);
 
+  const setCommunityHomeSuggestions = useCallback(async (enabled: boolean) => {
+    await reinstallStorage.setItem(COMMUNITY_HOME_SUGGESTIONS_KEY, String(enabled));
+    setCommunityHomeSuggestionsState(enabled);
+  }, []);
+
   const value = useMemo(
     () => ({
       hydrated,
@@ -299,6 +312,7 @@ export function PreferencesProvider({
       llmSettings,
       communityPseudonym,
       communityTranslationLanguage,
+      communityHomeSuggestions,
       nextcloudImageFolder,
       setKeepScreenAwake,
       setKeepRecipesLocal,
@@ -310,6 +324,7 @@ export function PreferencesProvider({
       setLlmSettings,
       setCommunityPseudonym,
       setCommunityTranslationLanguage,
+      setCommunityHomeSuggestions,
       setNextcloudImageFolder
     }),
     [
@@ -324,6 +339,7 @@ export function PreferencesProvider({
       llmSettings,
       communityPseudonym,
       communityTranslationLanguage,
+      communityHomeSuggestions,
       nextcloudImageFolder,
       setKeepScreenAwake,
       setKeepRecipesLocal,
@@ -335,6 +351,7 @@ export function PreferencesProvider({
       setLlmSettings,
       setCommunityPseudonym,
       setCommunityTranslationLanguage,
+      setCommunityHomeSuggestions,
       setNextcloudImageFolder
     ]
   );
