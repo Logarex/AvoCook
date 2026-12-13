@@ -23,6 +23,7 @@ import { remapKitchenBackup } from "../kitchen/kitchenBackup";
 import { useRecipes } from "../recipes/RecipesProvider";
 import type { RecipeBackup } from "../recipes/recipeBackup";
 import { useShoppingList } from "../shopping/ShoppingListProvider";
+import { usePreferences } from "../preferences/PreferencesProvider";
 
 export const SCREENSHOT_HOST = process.env.EXPO_PUBLIC_SCREENSHOT_HOST?.trim() || "";
 
@@ -47,6 +48,7 @@ export function ScreenshotHarness() {
   const recipes = useRecipes();
   const kitchen = useKitchen();
   const shopping = useShoppingList();
+  const { hydrated: preferencesHydrated, setCommunityHomeSuggestions } = usePreferences();
   const started = useRef(false);
   const state = useRef({ recipes, navigation });
   state.current = { recipes, navigation };
@@ -59,10 +61,11 @@ export function ScreenshotHarness() {
   }, [auth]);
 
   useEffect(() => {
-    if (started.current || !auth.isLocalMode || recipes.loading || !kitchen.ready || shopping.loading) return;
+    if (started.current || !auth.isLocalMode || recipes.loading || !kitchen.ready || shopping.loading || !preferencesHydrated) return;
     started.current = true;
     void (async () => {
       if (await AsyncStorage.getItem(SEEDED_KEY)) return;
+      await setCommunityHomeSuggestions(false);
       const lang = i18n.language;
       const response = await fetch(`${SCREENSHOT_HOST}/seed-${lang}.json`);
       if (!response.ok) throw new Error(`Seed ${lang}: HTTP ${response.status}`);
@@ -112,7 +115,7 @@ export function ScreenshotHarness() {
       await fetch(`${SCREENSHOT_HOST}/capture-state`, { method: "POST", body: JSON.stringify({ lang, status: "ready" }) });
     })().catch((error: unknown) => console.warn("screenshots", "Seed failed", error));
     // Runs once, when every store is ready.
-  }, [auth.isLocalMode, recipes.loading, kitchen.ready, shopping.loading, recipes, kitchen, shopping]);
+  }, [auth.isLocalMode, recipes.loading, kitchen.ready, shopping.loading, recipes, kitchen, shopping, preferencesHydrated, setCommunityHomeSuggestions]);
 
   useEffect(() => {
     const handle = async (url: string | null, command?: string) => {

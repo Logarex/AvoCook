@@ -11,6 +11,8 @@ import { validCellar } from "../cellar/cellar";
 import type { Wine, WineMove } from "../cellar/types";
 
 export type Meal = {
+  sharedRecipeId?: string;
+  sharedRecipeName?: string;
   linkedRecipeId?: string;
   notes?: string;
   kind?: "recipe" | "simple" | "leftovers" | "out";
@@ -578,6 +580,8 @@ export function parseKitchenData(value: unknown): KitchenData {
           ["recipe", "simple", "leftovers", "out"].includes(m.kind)) &&
         (m.title === undefined || text(m.title)) &&
         (m.notes === undefined || text(m.notes)) &&
+        (m.sharedRecipeId === undefined || text(m.sharedRecipeId)) &&
+        (m.sharedRecipeName === undefined || text(m.sharedRecipeName)) &&
         (m.linkedRecipeId === undefined || text(m.linkedRecipeId)) &&
         (m.ingredients === undefined ||
           (Array.isArray(m.ingredients) && m.ingredients.every(text))) &&

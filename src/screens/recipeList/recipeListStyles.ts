@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xs,
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
   },

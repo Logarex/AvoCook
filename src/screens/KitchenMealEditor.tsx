@@ -34,7 +34,7 @@ export function KitchenMealEditor({ meal, onChange, recipes, servings, onServing
     <AppText muted>{t(history ? "kitchen.recordHelp" : "kitchen.planHelp")}</AppText>
     <TextField label={t(history ? "kitchen.mealEatenName" : "kitchen.mealName")} placeholder={t(history ? "kitchen.mealEatenName" : "kitchen.mealName")} value={meal.title ?? (isRecipe ? recipe?.name : "") ?? ""} onChangeText={(title) => onChange({ ...meal, title, ...(isRecipe && !meal.recipeId ? { kind: "simple" as const } : {}) })} />
     <PrimaryButton fillAvailableSpace numberOfLines={0} variant="link" label={recipe ? t("kitchen.recipeSelected", { name: markdownToPlainText(recipe.name) }) : t(isRecipe ? "kitchen.chooseRecipe" : "kitchen.linkRecipe")} onPress={onChooseRecipe} />
-    {recipe && <PrimaryButton fillAvailableSpace numberOfLines={0} variant="ghost" label={t("kitchen.unlinkRecipe")} onPress={() => onChange({ ...meal, kind: "simple", title: meal.title?.trim() || markdownToPlainText(recipe.name), recipeId: "", linkedRecipeId: undefined })} />}
+    {recipe && <PrimaryButton fillAvailableSpace numberOfLines={0} variant="ghost" label={t("kitchen.unlinkRecipe")} onPress={() => onChange({ ...meal, kind: "simple", title: meal.title?.trim() || markdownToPlainText(recipe.name), recipeId: "", linkedRecipeId: undefined, sharedRecipeId: undefined, sharedRecipeName: undefined })} />}
     <View style={{ gap: 8 }}>
     <StockExpiryField label={t("kitchen.mealDate")} allowClear={false} value={meal.date} onChange={(date) => onChange({ ...meal, date, completed: validDate(date) && date < today ? true : past ? false : meal.completed })} />
     <AppText variant="label">{t("kitchen.mealSlot")}</AppText>

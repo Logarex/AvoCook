@@ -338,6 +338,12 @@ export default {
 };
 
 export const updateFr = {
+  homeTitle: "Votre accueil, vos recettes",
+  homeBody: "Vos catégories favorites retrouvent leurs raccourcis sur l'accueil. Les suggestions de la communauté s'affichent seulement si vous les choisissez. Une seule question au premier accès, puis un réglage dans Apparence.",
+  mealPlanTitle: "Partagez votre planning",
+  mealPlanBody: "Synchronisez les repas entre plusieurs comptes Nextcloud via un dossier partagé. Choisissez le planning depuis Repas, gardez vos notes personnelles privées et suivez la synchronisation.",
+  shoppingTitle: "Une liste de courses plus compacte",
+  shoppingBody: "Affichez plus de produits avec une liste plus compacte ou une grille visuelle. Les quantités et les recettes restent lisibles. Utilisez Réorganiser pour changer leur ordre.",
   redesignTitle: "Un nouveau look, à vos couleurs",
   redesignBody: "Quatre onglets clairs : Recettes, Repas, Réserves et Courses. La Communauté est maintenant en haut de Recettes. Choisissez la couleur de l’app et vos onglets dans Réglages > Apparence.",
   cellarTitle: "Votre cave à vin",

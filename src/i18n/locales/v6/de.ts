@@ -338,6 +338,12 @@ export default {
 };
 
 export const updateDe = {
+  homeTitle: "Deine Startseite, deine Rezepte",
+  homeBody: "Deine Lieblingskategorien sind wieder direkt auf der Startseite erreichbar. Community-Vorschläge erscheinen nur, wenn du sie möchtest. Eine einmalige Frage beim ersten Öffnen; danach lässt sich die Auswahl unter Darstellung ändern.",
+  mealPlanTitle: "Speiseplan teilen",
+  mealPlanBody: "Synchronisieren Sie Mahlzeiten zwischen verschiedenen Nextcloud-Konten über einen geteilten Ordner. Wählen Sie den Plan unter Mahlzeiten, behalten Sie persönliche Notizen privat und sehen Sie den Synchronisierungsstatus.",
+  shoppingTitle: "Eine kompaktere Einkaufsliste",
+  shoppingBody: "Mit einer kompakteren Liste oder einem Raster sehen Sie mehr Produkte auf einmal. Mengen und Rezeptnamen bleiben lesbar. Die Reihenfolge ändern Sie über Artikel sortieren.",
   redesignTitle: "Neues Aussehen, deine Farben",
   redesignBody: "Vier klare Tabs: Rezepte, Mahlzeiten, Vorräte und Einkauf. Die Community steht jetzt oben in Rezepte. Wähle die Farbe der App und deine Tabs unter Einstellungen > Darstellung.",
   cellarTitle: "Dein Weinkeller",

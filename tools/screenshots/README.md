@@ -47,7 +47,7 @@ python3 tools/screenshots/export.py <raw-dir>
 
 Capture all ten screens in all six languages on iPhone, iPad and Android before exporting. Duo captures are optional; previous Duo assets are removed when they are not recaptured.
 
-`export.py` adds a background and a short localized caption to store images. iPhone images and Apple banners share a frame with rounded display corners, side buttons and the Dynamic Island. App Store sets contain ten images; Google Play sets contain eight and a 1024 × 500 feature graphic. Raw captures remain in `store/screenshots/raw/`. The exporter keeps a rollback copy next to the raw capture directory and checks every source before replacing assets.
+`export.py` adds a background and a short localized caption to store images. iPhone images and Apple banners share a frame with rounded display corners, side buttons and the Dynamic Island. App Store sets contain ten images; Google Play sets contain eight and a 1024 × 500 feature graphic. Raw captures remain in `store/screenshots/raw/`. The exporter checks every source before replacing assets and prints the location of a rollback copy in the system temporary directory.
 
 `export.py` writes `store/screenshots/ios/<locale>/{iphone,ipad,duo-int,duo-out}/` and `store/screenshots/android/<locale>/phoneScreenshots/` (ignored by Git, upload them by hand or with Fastlane) and replaces `assets/screenshots/<lang>/` used by the README and the website. These images use the same iPhone frame without the store background or captions; transparent corners work on both light and dark pages.
 

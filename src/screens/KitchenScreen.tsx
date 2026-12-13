@@ -17,6 +17,7 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import { KitchenRecipeList } from "../components/KitchenRecipeList";
 import { kitchenHistory } from "../features/kitchen/history";
 import { KitchenDailyScreen } from "./KitchenDailyScreen";
+import { MealPlanSyncControls } from "./MealPlanSyncControls";
 import { useLocalDay } from "../features/kitchen/useLocalDay";
 import {
   repeatMeal,
@@ -483,6 +484,7 @@ function KitchenContent({ navigation, route }: Props) {
               </View>
             ) : null}
           </View>
+          {planning ? <MealPlanSyncControls /> : null}
           {<SegmentedControl
             variant="native"
             options={mainTabs.map((value) => ({
@@ -636,7 +638,7 @@ function KitchenContent({ navigation, route }: Props) {
                                   ? item.title || t(`kitchen.${item.kind}`)
                                   : recipe
                                     ? markdownToPlainText(item.title?.trim() || recipe.name)
-                                    : t("kitchen.unavailableRecipe");
+                                    : item.title || t("kitchen.unavailableRecipe");
                               return (
                                 <View key={item.id} style={styles.panel}>
                                   <KitchenDraggable

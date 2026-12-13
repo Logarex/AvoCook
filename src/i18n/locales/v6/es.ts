@@ -338,6 +338,12 @@ export default {
 };
 
 export const updateEs = {
+  homeTitle: "Tu inicio, tus recetas",
+  homeBody: "Tus categorías favoritas vuelven a tener accesos directos en el inicio. Las sugerencias de la comunidad aparecen solo si las eliges. Te lo preguntaremos una vez y podrás cambiarlo en Apariencia.",
+  mealPlanTitle: "Comparte tu plan de comidas",
+  mealPlanBody: "Sincroniza comidas entre distintas cuentas Nextcloud mediante una carpeta compartida. Elige el plan desde Comidas, mantén tus notas privadas y consulta el estado de sincronización.",
+  shoppingTitle: "Una lista de la compra más compacta",
+  shoppingBody: "Ve más productos con una lista más compacta o una cuadrícula visual. Las cantidades y las recetas siguen siendo legibles. Usa Reordenar para cambiar el orden.",
   redesignTitle: "Nuevo aspecto, tus colores",
   redesignBody: "Cuatro pestañas claras: Recetas, Comidas, Reservas y Compras. La Comunidad está ahora arriba en Recetas. Elige el color de la app y tus pestañas en Ajustes > Apariencia.",
   cellarTitle: "Tu bodega",

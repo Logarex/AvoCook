@@ -291,6 +291,37 @@ export class CookbookClient {
     return (await this.getJsonWebDavVersioned<T>(path)).data;
   }
 
+  /** Folder shares only; no public links or invitations are created by AvoCook. */
+  async getMealPlanAccess(folder: string) {
+    const path = normalizeWebDavPath(folder);
+    const user = await this.getCurrentUser();
+    const rows: { share_type: number; share_with?: string; share_with_displayname?: string; uid_owner?: string; displayname_owner?: string; permissions: number; path?: string; file_target?: string }[] = [];
+    for (const incoming of [false, true]) {
+      const payload = await this.request<OcsResponse<typeof rows>>(
+        `/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json&path=${encodeURIComponent(path)}&reshares=true${incoming ? "&shared_with_me=true" : ""}`,
+        { ocs: true },
+      );
+      if (!Array.isArray(payload.ocs?.data) || ![100, 200].includes(payload.ocs?.meta?.statuscode ?? 0))
+        throw new CookbookApiError("Could not read Nextcloud shares", 403);
+      rows.push(...payload.ocs.data.filter((row) => {
+        const target = incoming ? row.file_target || row.path : row.path;
+        return !target || normalizeWebDavPath(target) === path;
+      }));
+    }
+    const people = new Map<string, { id: string; name: string; owner: boolean; canEdit: boolean }>();
+    const me = user.id || this.username;
+    const owner = rows.find((row) => row.uid_owner)?.uid_owner ?? me;
+    const ownerName = rows.find((row) => row.uid_owner === owner)?.displayname_owner ?? owner;
+    people.set(owner, { id: owner, name: ownerName, owner: true, canEdit: true });
+    for (const row of rows) {
+      if (row.share_type !== 0 || !row.share_with) continue;
+      const previous = people.get(row.share_with);
+      people.set(row.share_with, { id: row.share_with, name: row.share_with_displayname || row.share_with, owner: row.share_with === owner, canEdit: Boolean(previous?.canEdit || (row.permissions & 2)) });
+    }
+    // Group/public/federated shares cannot be counted accurately from this response.
+    return { people: [...people.values()], complete: rows.every((row) => row.share_type === 0) && people.has(me) };
+  }
+
   async getJsonWebDavVersioned<T>(path: string): Promise<{ data: T | null; etag: string | null }> {
     try {
       let etag: string | null = null;

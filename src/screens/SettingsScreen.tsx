@@ -96,6 +96,7 @@ import { useAppTheme, type ThemeMode } from "../theme/ThemeProvider";
 import { containsProfanity } from "../utils/profanityFilter";
 import { APP_VERSION } from "../version";
 import { CommunityPrivacyPanel } from "./CommunityPrivacyPanel";
+import { CommunityHomeSettings } from "./settings/CommunityHomeSettings";
 import { ShoppingModeModal } from "./ShoppingModeModal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
@@ -659,6 +660,8 @@ export function SettingsScreen({ navigation, route }: Props) {
             />
 
             <MainTabsPicker />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <CommunityHomeSettings onOpen={() => navigation.navigate("Community")} />
             <View
               style={[styles.divider, { backgroundColor: colors.border }]}
             />

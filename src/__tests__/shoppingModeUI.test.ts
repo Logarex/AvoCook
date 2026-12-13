@@ -26,11 +26,14 @@ const mocks = vi.hoisted(() => ({
   disableReminders: vi.fn(async () => {}),
   createShare: vi.fn(async () => "ABC123"),
   switchPantry: vi.fn(async () => {}),
+  readView: vi.fn(async (): Promise<string | null> => null),
+  saveView: vi.fn(async () => {}),
+  dimensions: { width: 390, fontScale: 1 },
 }));
 vi.mock("react-native", async () => {
   const React = await import("react");
   return {
-    useWindowDimensions: () => ({ fontScale: 1 }),
+    useWindowDimensions: () => mocks.dimensions,
     View: "View",
     Pressable: "Pressable",
     Modal: "Modal",
@@ -65,14 +68,16 @@ vi.mock("react-native", async () => {
       data,
       renderItem,
       ListEmptyComponent,
+      numColumns,
     }: {
       data: unknown[];
       renderItem: (args: { item: unknown; index: number }) => React.ReactNode;
       ListEmptyComponent: React.ReactNode;
+      numColumns?: number;
     }) =>
       React.createElement(
         "FlatList",
-        {},
+        { numColumns },
         data.length
           ? data.map((item, index) =>
               React.createElement(
@@ -113,6 +118,11 @@ vi.mock("lucide-react-native", () =>
       "BellOff",
       "LogOut",
       "Sparkles",
+      "List",
+      "LayoutGrid",
+      "ArrowUpDown",
+      "MoreHorizontal",
+      "Apple", "Banana", "Beef", "Carrot", "Coffee", "Egg", "Fish", "Leaf", "Milk", "ShoppingBasket", "Wheat",
     ].map((name) => [name, name]),
   ),
 );
@@ -130,6 +140,9 @@ vi.mock("react-native-safe-area-context", () => ({
 }));
 vi.mock("../features/accessibility/haptics", () => ({
   selectionFeedback: vi.fn(),
+}));
+vi.mock("../features/storage/reinstallStorage", () => ({
+  reinstallStorage: { getItem: mocks.readView, setItem: mocks.saveView },
 }));
 vi.mock("../features/accessibility/useReducedMotion", () => ({
   useReducedMotion: () => false,
@@ -206,6 +219,8 @@ const item = {
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.clearAllMocks();
+  mocks.dimensions = { width: 390, fontScale: 1 };
+  mocks.readView.mockResolvedValue(null);
   navigate.mockClear();
   mocks.credentials = {
     serverUrl: "https://cloud.example",
@@ -310,6 +325,88 @@ async function sheet(close = vi.fn()) {
   return close;
 }
 describe("one shopping screen and one configuration sheet", () => {
+  async function localShopping() {
+    mocks.state = {
+      ...baseState(),
+      items: [
+        { id: "milk", label: "1 L Milk", checked: false, recipeName: "Pancakes" },
+        { id: "eggs", label: "6 eggs", checked: true },
+        { id: "flour", label: "500 g flour", checked: false },
+      ],
+      updateItem: mocks.update,
+      sharedList: { active: true, participantCount: 3 },
+    };
+    await act(async () => {
+      screen = create(React.createElement(ShoppingListScreen, { navigation: { navigate } } as never));
+    });
+  }
+  it("keeps participants, quantities, recipe names and checking in both views", async () => {
+    await localShopping();
+    for (const label of [en.translation.shoppingList.listView, en.translation.shoppingList.gridView]) {
+      await act(async () => accessible(label).props.onPress());
+      const output = JSON.stringify(screen.toJSON());
+      expect(output).toContain("3 participant");
+      expect(output).toContain("1 L Milk");
+      expect(output).toContain("Pancakes");
+      expect(accessible("6 eggs").props.accessibilityState.checked).toBe(true);
+      await act(async () => accessible("1 L Milk").props.onPress());
+      expect(mocks.toggle).toHaveBeenLastCalledWith("milk");
+    }
+    expect(mocks.saveView).toHaveBeenLastCalledWith("shopping.view", "grid");
+    expect(screen.root.findByType("FlatList" as never).props.numColumns).toBe(3);
+  });
+  it("restores the saved grid, exposes reordering in rows and returns to the grid", async () => {
+    mocks.readView.mockResolvedValue("grid");
+    await localShopping();
+    expect(accessible(en.translation.shoppingList.gridView).props.accessibilityState.selected).toBe(true);
+    expect(accessible(en.translation.shoppingList.moveItemUp)).toBeUndefined();
+    await act(async () => accessible(en.translation.shoppingList.reorderItems).props.onPress());
+    expect(screen.root.findByType("FlatList" as never).props.numColumns).toBe(1);
+    expect(accessible(en.translation.shoppingList.moveItemUp).props.disabled).toBe(true);
+    await act(async () => accessible(en.translation.shoppingList.moveItemDown).props.onPress());
+    expect(mocks.move).toHaveBeenCalledWith("milk", 1);
+    await act(async () => accessible(en.translation.shoppingList.doneReordering).props.onPress());
+    expect(screen.root.findByType("FlatList" as never).props.numColumns).toBe(3);
+  });
+  it("edits a grid item in a sheet without altering its quantity or recipe source", async () => {
+    await localShopping();
+    await act(async () => accessible(en.translation.shoppingList.gridView).props.onPress());
+    await act(async () => accessible("Edit item: 1 L Milk").props.onPress());
+    const input = screen.root.findByType("TextInput" as never);
+    expect(input.props.value).toBe("1 L Milk");
+    await act(async () => input.props.onChangeText("2 L Milk"));
+    await act(async () => host(en.translation.common.save).props.onPress());
+    expect(mocks.update).toHaveBeenCalledWith("milk", "2 L Milk");
+    expect(screen.root.findAllByType("TextInput" as never)).toHaveLength(0);
+    expect(screen.root.findByType("FlatList" as never).props.numColumns).toBe(3);
+  });
+  it("uses fewer columns for narrow screens and enlarged text", async () => {
+    mocks.readView.mockResolvedValue("grid");
+    mocks.dimensions = { width: 320, fontScale: 1 };
+    await localShopping();
+    expect(screen.root.findByType("FlatList" as never).props.numColumns).toBe(2);
+    mocks.dimensions = { width: 390, fontScale: 1.8 };
+    await act(async () => screen.update(React.createElement(ShoppingListScreen, { navigation: { navigate } } as never)));
+    expect(screen.root.findByType("FlatList" as never).props.numColumns).toBe(1);
+    expect(accessible("1 L Milk")).toBeDefined();
+  });
+  it("keeps Pantry read-only and delete-only permissions in the grid", async () => {
+    mocks.readView.mockResolvedValue("grid");
+    await shoppingScreen(false);
+    expect(accessible("500 g Tomatoes").props.disabled).toBe(true);
+    expect(accessible("Edit item: 500 g Tomatoes")).toBeUndefined();
+    mocks.state = {
+      ...mocks.state,
+      mode: { kind: "pantry", selection: { house: { ...house, isAdmin: false, permissions: { canDeleteItems: true } }, list }, accountKey: "alice" },
+      pantry: { ...(mocks.state.pantry as object), fresh: true, selection: { house: { ...house, isAdmin: false, permissions: { canDeleteItems: true } }, list } },
+    };
+    await act(async () => screen.update(React.createElement(ShoppingListScreen, { navigation: { navigate } } as never)));
+    expect(accessible("Edit item: 500 g Tomatoes")).toBeUndefined();
+    await act(async () => accessible("Delete item: 500 g Tomatoes").props.onPress());
+    const buttons = mocks.alert.mock.calls.at(-1)?.[2] as { style?: string; onPress?: () => void }[];
+    await act(async () => buttons.find((button) => button.style === "destructive")?.onPress?.());
+    expect(mocks.remove).toHaveBeenCalledWith("pantry-1-2-3");
+  });
   it("offers exactly three exclusive modes and moves to local through the provider", async () => {
     const close = await sheet();
     const choices = screen.root.findAll(

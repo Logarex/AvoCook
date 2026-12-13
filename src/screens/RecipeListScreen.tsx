@@ -1,4 +1,8 @@
 import { DebugLogModal } from "../components/DebugLogModal";
+import { useIsFocused } from "@react-navigation/native";
+import { usePreferences } from "../features/preferences/PreferencesProvider";
+import { CommunityHomeIntro } from "./recipeList/CommunityHomeIntro";
+import { FavoriteCategoryBar } from "./recipeList/FavoriteCategoryBar";
 import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
 import { useKitchen } from "../features/kitchen/KitchenProvider";
 import { matchesDietPreference, matchesFoodPreferences } from "../features/kitchen/kitchen";
@@ -79,6 +83,8 @@ type CategoryOption = {
 
 export function RecipeListScreen({ navigation }: Props) {
   const kitchen = useKitchen();
+  const focused = useIsFocused();
+  const { hydrated: preferencesHydrated, communityHomeSuggestions } = usePreferences();
   const { t } = useTranslation();
   const { fontScale, width } = useWindowDimensions();
   const navigationContentInset = useNavigationContentInset(fontScale);
@@ -116,7 +122,7 @@ export function RecipeListScreen({ navigation }: Props) {
   const [pullRefreshing, setPullRefreshing] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
-  const showStrip = tiles && !query.trim() && category === null;
+  const showStrip = communityHomeSuggestions === true && !query.trim() && category === null;
   const searchAtBottom = useBottomSearch({ placeholder: t("common.search"), value: query, onChangeText: setQuery });
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [showCategoryCreator, setShowCategoryCreator] = useState(false);
@@ -190,8 +196,10 @@ export function RecipeListScreen({ navigation }: Props) {
       });
     }
 
-    return [...result, ...options];
-  }, [customCategories, recipes, t]);
+    const all = [...result, ...options];
+    return [all[0], ...all.slice(1).filter((option) => favoriteCategories.includes(option.id ?? "")),
+      ...all.slice(1).filter((option) => !favoriteCategories.includes(option.id ?? ""))];
+  }, [customCategories, favoriteCategories, recipes, t]);
 
   const deferredQuery = useDeferredValue(query);
   const searchIndex = useMemo(() => createRecipeSearchIndex(recipes), [recipes]);
@@ -476,7 +484,8 @@ export function RecipeListScreen({ navigation }: Props) {
             <SearchField onChangeText={setQuery} placeholder={t("common.search")} value={query} style={styles.searchField} />
           </View>
         )}
-        {category !== null ? (
+        <FavoriteCategoryBar options={categoryOptions} favorites={favoriteCategories} selected={category} onSelect={setCategory} />
+        {category !== null && !favoriteCategories.includes(category) ? (
           // The chosen category, easy to clear; every category is in the filter sheet.
           <View style={styles.activeFilterRow}>
             <Pressable
@@ -490,6 +499,8 @@ export function RecipeListScreen({ navigation }: Props) {
             </Pressable>
           </View>
         ) : null}
+
+        {preferencesHydrated && communityHomeSuggestions === null && focused && !loading && !showCategoryPicker && !showCategoryCreator && !showAddMenu && !selectedRecipe && !showLogs ? <CommunityHomeIntro /> : null}
 
         <CategoryEditorModal
           editingCategory={editingCategory}

@@ -338,6 +338,12 @@ export default {
 };
 
 export const updateDa = {
+  homeTitle: "Din startside, dine opskrifter",
+  homeBody: "Dine favoritkategorier har igen genveje på startsiden. Forslag fra fællesskabet vises kun, hvis du vælger dem. Du bliver spurgt én gang og kan derefter ændre valget under Udseende.",
+  mealPlanTitle: "Del din madplan",
+  mealPlanBody: "Synkroniser måltider mellem forskellige Nextcloud-konti via en delt mappe. Vælg planen fra Måltider, hold personlige noter private, og se synkroniseringsstatus.",
+  shoppingTitle: "En mere kompakt indkøbsliste",
+  shoppingBody: "Se flere varer med en mere kompakt liste eller et gitter. Mængder og opskrifter er stadig lette at læse. Brug Omarranger til at ændre rækkefølgen.",
   redesignTitle: "Nyt udseende, dine farver",
   redesignBody: "Fire klare faner: Opskrifter, Måltider, Forråd og Indkøb. Fællesskab ligger nu øverst i Opskrifter. Vælg appens farve og dine faner under Indstillinger > Udseende.",
   cellarTitle: "Din vinkælder",

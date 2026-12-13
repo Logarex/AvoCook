@@ -338,6 +338,12 @@ export default {
 };
 
 export const updateIt = {
+  homeTitle: "La tua schermata, le tue ricette",
+  homeBody: "Le categorie preferite tornano nella schermata iniziale. I suggerimenti della comunità compaiono solo se li scegli. Una domanda al primo accesso, poi puoi cambiare la scelta in Aspetto.",
+  mealPlanTitle: "Condividi il piano pasti",
+  mealPlanBody: "Sincronizza i pasti tra diversi account Nextcloud tramite una cartella condivisa. Scegli il piano da Pasti, mantieni private le note personali e controlla la sincronizzazione.",
+  shoppingTitle: "Una lista della spesa più compatta",
+  shoppingBody: "Visualizza più prodotti con un elenco più compatto o una griglia. Quantità e ricette restano leggibili. Usa Riordina per cambiare l’ordine.",
   redesignTitle: "Un nuovo look, i tuoi colori",
   redesignBody: "Quattro schede chiare: Ricette, Pasti, Scorte e Spesa. La Community è ora in cima a Ricette. Scegli il colore dell'app e le tue schede in Impostazioni > Aspetto.",
   cellarTitle: "La tua cantina",
