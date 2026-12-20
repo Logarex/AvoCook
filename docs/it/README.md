@@ -30,9 +30,7 @@ AvoCook è un’app gratuita e open source per iOS e Android. La sviluppo insiem
 - Cantina con annate, finestre di invecchiamento, valore, registro di cantina e promemoria; aggiungi bottiglie da un'etichetta, un codice a barre, una fattura o un foglio di calcolo, e stampa adesivi QR. Abbinamenti cibo e vino offline per ogni pasto previsto e un sommelier facoltativo con la tua chiave IA.
 - Cinque palette di colori e le schede che preferisci.
 
-Le ricette locali funzionano offline senza account. Nextcloud Cookbook è facoltativo; piano, scorte e note private restano sul dispositivo, salvo se attivi la sincronizzazione di La mia cucina con il tuo Nextcloud.
-
-Copia ricette e foto di Nextcloud prima di passare alla modalità locale. Su iPhone e iPad puoi sincronizzare ricette, menu, spesa personale e La mia cucina con iCloud.
+Le ricette locali funzionano offline senza account. Nextcloud Cookbook è facoltativo; piano, scorte e note private restano sul dispositivo, salvo se attivi la sincronizzazione di La mia cucina con il tuo Nextcloud. Copia ricette e foto di Nextcloud prima di passare alla modalità locale. Su iPhone e iPad puoi sincronizzare ricette, menu, spesa personale e La mia cucina con iCloud.
 
 ## Guide
 
