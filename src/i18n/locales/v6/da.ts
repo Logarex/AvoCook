@@ -338,6 +338,10 @@ export default {
 };
 
 export const updateDa = {
+  securityTitle: "Sikkerhedsrettelser",
+  securityBody: "Flere afhængigheder er opdateret med sikkerhedsrettelser.",
+  recipeEditorTitle: "Rediger ingredienser og trin",
+  recipeEditorBody: "Skriv mængder separat, gruppér ingredienserne, og vælg, hvilke ingredienser og redskaber der vises under hvert trin.",
   homeTitle: "Din startside, dine opskrifter",
   homeBody: "Dine favoritkategorier har igen genveje på startsiden. Forslag fra fællesskabet vises kun, hvis du vælger dem. Du bliver spurgt én gang og kan derefter ændre valget under Udseende.",
   mealPlanTitle: "Del din madplan",

@@ -338,6 +338,10 @@ export default {
 };
 
 export const updateFr = {
+  securityTitle: "Correctifs de sécurité",
+  securityBody: "Plusieurs dépendances ont été mises à jour.",
+  recipeEditorTitle: "Modifier les ingrédients et les étapes",
+  recipeEditorBody: "Saisissez les quantités à part, regroupez les ingrédients et choisissez ce qui s'affiche sous chaque étape.",
   homeTitle: "Votre accueil, vos recettes",
   homeBody: "Vos catégories favorites retrouvent leurs raccourcis sur l'accueil. Les suggestions de la communauté s'affichent seulement si vous les choisissez. Une seule question au premier accès, puis un réglage dans Apparence.",
   mealPlanTitle: "Partagez votre planning",

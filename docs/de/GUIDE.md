@@ -2,6 +2,12 @@
 
 Die vier Tabs heißen Rezepte, Mahlzeiten, Vorräte und Einkauf. Die Community steht oben in Rezepte, der Weinkeller in Vorräte; beide können unter Einstellungen › Darstellung einen eigenen Tab bekommen, wo du auch die Farbe der App wählst. Große Bildschirme können eine seitliche Navigation und mehrspaltige Ansichten nutzen; die Schriftgröße wird berücksichtigt. Unterstützte iPhones verwenden native Liquid Glass-Bedienelemente.
 
+## Ein Rezept organisieren
+
+Gib die Menge im Rezepteditor separat ein, zum Beispiel `250 g`. Zutaten, die zusammengehören, erhalten denselben Gruppennamen, etwa Teig oder Soße. Füge Küchenutensilien hinzu und ordne Zutaten und Utensilien den einzelnen Schritten zu. Die Zuordnungen erscheinen im Rezept und im Kochmodus. Zutaten und Küchenutensilien lassen sich auch direkt im Schritt hinzufügen. **Hinzufügen und zuordnen** speichert sie im Rezept und verknüpft sie mit diesem Schritt.
+
+Bei Nextcloud Cookbook werden Mengen als Teil des Zutatentexts synchronisiert. Die separaten Felder, Gruppen und Zuordnungen bleiben auf dem Gerät und sind in JSON-Exporten und AvoCook-Sicherungen enthalten.
+
 ## Markdown
 
 Rezepttexte unterstützen `**fett**`, `*kursiv*` und Links wie `[https://example.com](https://example.com)`. Markdown ist optional; einfacher Text funktioniert ebenfalls.
@@ -48,6 +54,10 @@ Unter jeder geplanten Mahlzeit schlägt AvoCook eine Flasche aus deinem Keller v
 
 Rezepte funktionieren lokal ohne Konto. Nextcloud Cookbook verbindet die Rezeptsammlung mit dem eigenen Server. Standardmäßig wird die Rezeptliste jede Minute von Nextcloud aktualisiert, solange die App geöffnet ist; unter Einstellungen → Erweitert → Speicher und Wartung lässt sich dieser Abstand verlängern oder die automatische Aktualisierung ausschalten, um stattdessen die Aktualisieren-Taste oder Ziehen zum Aktualisieren zu verwenden. Planung, Vorräte und private Notizen werden nach Konto getrennt gespeichert. Sie bleiben auf dem Gerät, sofern du nicht die Küchensynchronisierung mit deinem Nextcloud-Server oder die Inventarsynchronisierung mit Pantry aktivierst. Nur Rezepte exportieren oder eine vollständige Küchensicherung mit verfügbaren Fotos und privaten Daten erstellen.
 
+Exportieren Sie auf dem Sicherungsbildschirm Rezepte und Meine Küche. Speichern Sie die JSON-Datei in iCloud Drive oder teilen Sie sie mit Google Drive, falls verfügbar. Jeder Export erstellt eine Kopie, die Sie auch bei aktiver Nextcloud-Synchronisierung später wiederherstellen können.
+
 Community und geteilte Listen nutzen Firebase, einschließlich einer anonymen Sitzung beim Start. Webimporte, Produktsuche und der optionale Assistent kontaktieren ihre jeweiligen Dienste. Die Spracherkennung verwendet eine unterstützte lokale Engine ohne Cloud-Ersatz.
+
+Kopiere deine Nextcloud-Rezepte und Fotos vor dem Wechsel in den lokalen Modus. Auf iPhone und iPad kannst du Rezepte, Speisepläne, persönliche Einkäufe und Meine Küche mit iCloud synchronisieren.
 
 [README](README.md)

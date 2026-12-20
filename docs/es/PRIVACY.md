@@ -50,6 +50,10 @@ Tus vinos, libro de bodega, catas, precios y ventanas de guarda se guardan en Mi
 
 El sumiller opcional envía un breve resumen de los vinos que siguen en tu bodega, el plato del que preguntas y tu pregunta al proveedor de IA configurado en Ajustes, con tu clave. Las comidas previstas, las notas y los precios solo se envían si lo permites, y puedes leer el texto exacto antes de enviarlo. En los planes gratuitos, los proveedores pueden usar las solicitudes para mejorar sus modelos.
 
+## iCloud
+
+Si activas la sincronización con iCloud en iOS, AvoCook guarda tus recetas personales y sus fotos, categorías y favoritos, planes de comidas, existencias, notas, bodega, lista de compra personal y preferencias de avisos en la base de datos privada de CloudKit de tu cuenta de Apple. Apple aloja estos datos. Los permisos, los tokens de notificaciones y los temporizadores en marcha se quedan en el dispositivo. Al desactivar la sincronización se interrumpe el intercambio desde ese dispositivo. La copia de iCloud sigue disponible en otros dispositivos con la misma cuenta.
+
 ## Recordatorios de Apple, actualizaciones y diagnóstico
 
 Si la activas, la sincronización de compras lee y escribe en Recordatorios. Apple puede sincronizar los productos a través de tu cuenta, incluidas listas compartidas de iCloud, según tus ajustes.

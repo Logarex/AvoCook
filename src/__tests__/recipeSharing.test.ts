@@ -62,6 +62,8 @@ import {
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { getRecipeShareFilename } from "../features/recipes/recipeShareFilenames";
+import { serializeRecipeEditorRows } from "../features/recipes/recipeLayout";
+import { parseRecipeBackup, serializeRecipeBackup } from "../features/recipes/recipeBackup";
 import { normalizeRecipe } from "../features/recipes/types";
 
 const labels: RecipePrintLabels = {
@@ -160,6 +162,21 @@ describe("recipe print and share content", () => {
     for (const value of ["<strong>Soup</strong>", "<h2>Sauce</h2>", "<em>Cool</em>", "<strong>Main</strong>", "<em>Quick</em>", '<a href="https://example.com">Chef</a>', "<strong>200 g</strong>", "<h3>Mix</h3>", "<em>Whisk</em>", "<strong>420</strong>"]) expect(html).toContain(value);
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain("<script>");
+  });
+
+  it("prints ingredient groups and step tags and preserves them in the shared backup", async () => {
+    const { layout, ...lists } = serializeRecipeEditorRows(
+      [{ id: 1, text: "flour", quantity: "250 g", group: "Dough" }],
+      [{ id: 2, text: "Mix", ingredients: [1], tools: [3] }],
+      [{ id: 3, text: "Whisk" }],
+    );
+    const recipe = normalizeRecipe({ ...lists, name: "Bread", localMeta: { layout } });
+    const html = await createRecipePrintHtml(recipe, labels, null);
+    expect(html).toContain("<h3>Dough</h3>");
+    expect(html).toContain('<div class="step-tags"><span>250 g flour</span><span>Whisk</span></div>');
+    const { backup } = await createRecipeShareBackup(recipe, null);
+    expect(parseRecipeBackup(serializeRecipeBackup(backup)).recipes[0].recipe.localMeta?.layout)
+      .toEqual(recipe.localMeta?.layout);
   });
 
   it("keeps all recipe data needed by another AvoCook user", async () => {

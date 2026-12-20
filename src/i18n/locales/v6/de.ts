@@ -338,6 +338,10 @@ export default {
 };
 
 export const updateDe = {
+  securityTitle: "Sicherheitsupdates",
+  securityBody: "Abhängigkeiten wurden mit Sicherheitskorrekturen aktualisiert.",
+  recipeEditorTitle: "Zutaten und Schritte bearbeiten",
+  recipeEditorBody: "Mengen separat eingeben, Zutaten gruppieren und Zutaten und Küchenutensilien einzelnen Schritten zuordnen.",
   homeTitle: "Deine Startseite, deine Rezepte",
   homeBody: "Deine Lieblingskategorien sind wieder direkt auf der Startseite erreichbar. Community-Vorschläge erscheinen nur, wenn du sie möchtest. Eine einmalige Frage beim ersten Öffnen; danach lässt sich die Auswahl unter Darstellung ändern.",
   mealPlanTitle: "Speiseplan teilen",

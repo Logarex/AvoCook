@@ -1,3 +1,4 @@
+import { CryptoDigestAlgorithm, digestStringAsync } from "expo-crypto";
 import { importRecipeFromWeb } from "../import/schemaRecipeParser";
 import { CookbookApiError, CookbookClient } from "../nextcloud/cookbookClient";
 import {
@@ -17,6 +18,8 @@ import {
 import { withInferredCategory } from "./categories";
 import {
   acknowledgeQueuedRecipeUpdate,
+  applyCloudRecipeChanges,
+  hasUnreadableLocalRecipes,
   completeRecipeSync,
   saveRecipeForSync,
   recoverUnqueuedChanges,
@@ -1693,8 +1696,38 @@ function serializeRepositoryOperation<Args extends unknown[], Result>(
   };
 }
 
+async function readCloudRecipes() {
+  await migrateDatabase();
+  if (await hasUnreadableLocalRecipes()) throw new Error("Unreadable local recipes");
+  return loadLocalRecipes();
+}
+
+async function copyNextcloudLibraryToLocal(client: CookbookClient) {
+  const recipes = await syncRecipes(client, true);
+  const accountHash = await digestStringAsync(CryptoDigestAlgorithm.SHA256, client.getAccountKey());
+  const copies = recipes.map((recipe) => {
+    if (!recipe.id) throw new Error("Missing Nextcloud recipe ID");
+    const id = `local-nextcloud-${accountHash}-${recipe.id}`;
+    const photo = [getCachedRecipeImage(recipe), getLocalRecipeImage(recipe)].find(recipeImageExists);
+    if (!photo && hasRecipeImageReference(recipe) && !hasRecipeImageRemovalIntent(recipe)) {
+      throw new Error("Nextcloud recipe photo unavailable offline");
+    }
+    const local = withoutRecipeImages({ ...recipe, id, recipe_id: undefined });
+    return { id, after: photo ? withCachedRecipeImage(local, photo) : local };
+  });
+
+  await selectRecipeDatabase("local");
+  await migrateDatabase();
+  if (await hasUnreadableLocalRecipes()) throw new Error("Unreadable local recipes");
+  // An existing copy may have been edited in local mode or synced from iCloud.
+  await applyCloudRecipeChanges(copies, () => true);
+}
+
 export function createRecipeRepository(accountKey: string | null) {
+  const cloudAccount = accountKey === "local" ? accountKey : null;
   return {
+    readCloudRecipes: serializeRepositoryOperation(readCloudRecipes, cloudAccount),
+    applyCloudRecipeChanges: serializeRepositoryOperation(applyCloudRecipeChanges, cloudAccount),
     initialiseRecipeStore: serializeRepositoryOperation(initialiseRecipeStore, accountKey),
     clearSyncedLocalRecipes: serializeRepositoryOperation(clearSyncedLocalRecipes, accountKey),
     updateRecipeLocalPreferences: serializeRepositoryOperation(updateRecipeLocalPreferences, accountKey),
@@ -1707,6 +1740,7 @@ export function createRecipeRepository(accountKey: string | null) {
     importRecipe: serializeRepositoryOperation(importRecipe, accountKey),
     updateRecipeFromSource: serializeRepositoryOperation(updateRecipeFromSource, accountKey),
     syncRecipes: serializeRepositoryOperation(syncRecipes, accountKey),
+    copyNextcloudLibraryToLocal: serializeRepositoryOperation(copyNextcloudLibraryToLocal, accountKey),
     exportRecipeBackup: serializeRepositoryOperation(exportRecipeBackup, accountKey),
     importRecipeBackup: serializeRepositoryOperation(importRecipeBackup, accountKey),
     importRecipeBackupFile: serializeRepositoryOperation(importRecipeBackupFile, accountKey)

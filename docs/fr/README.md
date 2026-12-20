@@ -19,6 +19,7 @@ AvoCook est une application gratuite et open source pour iOS et Android. Je la d
 ## Fonctionnalités
 
 - Recettes avec photos, catégories, portions ajustables, import web et Markdown facultatif. Scan gratuit des pages de livres, recettes imprimées et PDF, directement sur l’appareil.
+- Saisissez les quantités à part, regroupez les ingrédients, puis retrouvez les ingrédients et les ustensiles utiles sous chaque étape.
 - Réserves du frigo, du placard et du congélateur, avec codes-barres, dates et rappels de péremption ; rangement des courses et mise à jour du stock après la cuisson ; synchronisation facultative dans les deux sens avec les inventaires Nextcloud Pantry pour le partager avec le foyer.
 - Planning du jour et de la semaine, repas simples, restes, menus enregistrés et historique.
 - Cuisine étape par étape, minuteurs sauvegardés, commandes vocales locales et notes privées.
@@ -30,7 +31,9 @@ AvoCook est une application gratuite et open source pour iOS et Android. Je la d
 - Cave à vin avec millésimes, fenêtres de garde, valeur, livre de cave et rappels ; ajout depuis une étiquette, un code-barres, une facture ou un tableur, et étiquettes QR à imprimer. Accords mets et vins hors ligne pour chaque repas prévu, et sommelier facultatif avec votre propre clé d’IA.
 - Cinq palettes de couleurs et les onglets de votre choix.
 
-Les recettes locales fonctionnent hors ligne sans compte. Nextcloud Cookbook reste facultatif ; le planning, les réserves et les notes privées restent sur l’appareil, sauf si vous activez la synchronisation de Ma cuisine avec votre propre Nextcloud.
+Les recettes locales fonctionnent hors ligne sans compte. Sur iOS, vous pouvez synchroniser votre bibliothèque personnelle et Ma cuisine avec iCloud. Vous pouvez aussi utiliser votre propre serveur Nextcloud pour Cookbook, Ma cuisine et Pantry. AvoCook met iCloud en pause lorsque vous utilisez une bibliothèque Nextcloud Cookbook.
+
+Copiez vos recettes Nextcloud et leurs photos avant de passer en mode local.
 
 ## Guides
 

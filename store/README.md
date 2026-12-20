@@ -5,7 +5,7 @@ Les textes sont conservés dans Git pour éviter de les ressaisir à chaque vers
 ## Préparer une version
 
 1. Modifier une fois les textes permanents dans les fichiers de `store/locales/` (français, anglais, allemand, espagnol, italien et danois) : nom, sous-titre iOS, texte promotionnel iOS, description courte Android, description complète et mots-clés iOS.
-2. Dans `store/release.json`, renseigner la version de `app.json` et les nouveautés par langue. Décrire les changements réels de la version. Le même texte alimente les deux stores, avec un maximum commun de 500 caractères.
+2. Dans `store/release.json`, renseigner la version de `app.json` et les nouveautés communes aux deux stores par langue. Pour une nouveauté réservée à l’iPhone et à l’iPad, ajouter le texte à `iosNotesAddition`. La limite est de 500 caractères par store, complément compris.
 3. Exécuter :
 
 ```sh
@@ -16,6 +16,8 @@ npm run store:prepare
 La préparation crée `store/generated/ios` et `store/generated/android`, aux formats Fastlane. Les fichiers `.txt` peuvent aussi être copiés dans les consoles, sans configurer de compte technique. Le dossier généré est ignoré par Git et recréé à chaque préparation réussie. Une validation en échec ne produit aucun fichier ; ne pas utiliser d'anciens fichiers après un échec.
 
 Google Play n'a pas d'équivalent direct au texte promotionnel iOS dans cette fiche : sa description courte est conservée séparément.
+
+Pour compléter la description de l’App Store seulement, utiliser `iosDescriptionAddition` dans les fichiers de `store/locales/`. La description complète reste limitée à 4 000 caractères sur chaque store.
 
 Pour ajouter une langue, copier un fichier JSON, traduire tous ses champs et ajouter ses nouveautés dans `release.json`. Identifiants pris en charge : `fr-FR`, `en-US`, `de-DE`, `es-ES`, `it-IT`, `da-DK`.
 

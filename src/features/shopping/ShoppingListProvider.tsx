@@ -29,6 +29,7 @@ type ShoppingListContextValue = {
   removeItem: (id: string, options?: { skipSync?: boolean }) => Promise<void>;
   toggleItem: (id: string, options?: { skipSync?: boolean }) => Promise<void>;
   updateItem: (id: string, label: string, options?: { skipSync?: boolean }) => Promise<void>;
+  applyCloudItems: ShoppingModeController["applyCloudItems"];
   refreshItems: () => Promise<void>; sync: UseRemindersSyncReturn; sharedList: SharedListState;
   pantry: ShoppingModeState["pantry"];
   switchToLocal: () => Promise<void>;
@@ -147,6 +148,7 @@ export function ShoppingListProvider({ children }: { children: React.ReactNode }
   const value = useMemo<ShoppingListContextValue>(() => ({
     items: state.items, loading: state.loading, mode: state.mode, switching: state.switching, pantry: state.pantry, sync,
     ...operations,
+    applyCloudItems: (merge, isActive) => requireController().applyCloudItems(merge, isActive),
     sharedList: {
       active: state.mode.kind === "firebase", code: state.mode.kind === "firebase" ? state.mode.code : null,
       notificationStatus,

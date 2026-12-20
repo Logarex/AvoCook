@@ -1,3 +1,4 @@
+import { normalizeRecipeLayout, type RecipeLayout } from "./recipeLayout";
 import { splitRecipeText, trimMarkdownText } from "../markdown/markdown";
 
 export type NutritionValue = string | number;
@@ -34,6 +35,7 @@ export type RecipeLocalMeta = {
   servingOverride?: number;
   timers?: RecipeLocalTimer[];
   communityId?: string;
+  layout?: RecipeLayout;
 };
 
 export type Recipe = {
@@ -115,6 +117,11 @@ export function normalizeRecipe(input: Partial<Recipe>): Recipe {
   const empty = createEmptyRecipe();
   const raw = input as Record<string, unknown>;
   const recipeYield = normalizePositiveInteger(raw.recipeYield, empty.recipeYield);
+  const lists = {
+    tool: normalizeRecipeStringArray(raw.tool),
+    recipeIngredient: normalizeRecipeStringArray(raw.recipeIngredient),
+    recipeInstructions: normalizeRecipeInstructions(raw.recipeInstructions),
+  };
   return {
     ...empty,
     ...input,
@@ -137,14 +144,12 @@ export function normalizeRecipe(input: Partial<Recipe>): Recipe {
     totalTime: normalizeNullableString(raw.totalTime),
     recipeYield,
     recipeCategory: toRecipeString(raw.recipeCategory),
-    tool: normalizeRecipeStringArray(raw.tool),
-    recipeIngredient: normalizeRecipeStringArray(raw.recipeIngredient),
-    recipeInstructions: normalizeRecipeInstructions(raw.recipeInstructions),
+    ...lists,
     nutrition:
       raw.nutrition === undefined
         ? empty.nutrition
         : normalizeNutrition(raw.nutrition),
-    localMeta: normalizeLocalMeta(input.localMeta)
+    localMeta: normalizeLocalMeta(input.localMeta, lists)
   };
 }
 
@@ -165,14 +170,7 @@ export function hasLocalMetadata(recipe: Recipe) {
     return false;
   }
 
-  return Boolean(
-    meta.communityId ||
-      meta.nutriScoreOverride ||
-      meta.hideServings ||
-      meta.imageRemoved ||
-      meta.servingOverride ||
-      (meta.timers && meta.timers.length > 0)
-  );
+  return hasMeaningfulLocalMeta(meta);
 }
 
 export function hasNutritionValues(
@@ -263,7 +261,8 @@ function normalizeOptionalNutritionValue(value: unknown) {
 }
 
 function normalizeLocalMeta(
-  localMeta?: RecipeLocalMeta
+  localMeta: RecipeLocalMeta | undefined,
+  lists: Pick<Recipe, "tool" | "recipeIngredient" | "recipeInstructions">
 ): RecipeLocalMeta | undefined {
   if (!localMeta) {
     return undefined;
@@ -309,12 +308,16 @@ function normalizeLocalMeta(
       .filter((timer) => timer.id && timer.label && timer.minutes > 0);
   }
 
+  const layout = normalizeRecipeLayout(localMeta.layout, lists);
+  if (layout) normalized.layout = layout;
+
   return hasPersistableLocalMeta(normalized) ? normalized : undefined;
 }
 
 function hasMeaningfulLocalMeta(localMeta: RecipeLocalMeta) {
   return Boolean(
-    localMeta.communityId ||
+    localMeta.layout ||
+      localMeta.communityId ||
       localMeta.nutriScoreOverride ||
       localMeta.hideServings ||
       localMeta.imageRemoved ||

@@ -50,6 +50,10 @@ Dine vine, kælderbog, smagninger, priser og lagringsvinduer gemmes i Mit køkke
 
 Den valgfri sommelier sender et kort resumé af vinene, der stadig er i kælderen, den ret, du spørger om, og dit spørgsmål til den AI-udbyder, der er valgt i Indstillinger, med din nøgle. Planlagte måltider, noter og priser sendes kun, hvis du tillader det, og du kan læse den præcise tekst, før den sendes. På gratis planer må udbyderne bruge forespørgsler til at forbedre deres modeller.
 
+## iCloud
+
+Hvis du slår iCloud-synkronisering til på iOS, gemmer AvoCook dine personlige opskrifter og billeder, kategorier og favoritter, madplaner, lager, noter, vinkælder, din personlige indkøbsliste og indstillinger for påmindelser i den private CloudKit-database på din Apple-konto. Apple opbevarer disse data. Tilladelser, push-tokens og igangværende timere bliver på enheden. Når du slår synkroniseringen fra, stopper udvekslingen fra den pågældende enhed. Kopien i iCloud er stadig tilgængelig på andre enheder med den samme konto.
+
 ## Apple Påmindelser, opdateringer og diagnostik
 
 Hvis du aktiverer indkøbssynkronisering, læser og skriver den i Apple Påmindelser. Apple kan synkronisere varerne via din konto, også i delte iCloud-lister, afhængigt af dine indstillinger.

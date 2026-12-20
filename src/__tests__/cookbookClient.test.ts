@@ -742,3 +742,48 @@ describe("transient Cookbook read recovery", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Nextcloud servers whose proxy strips the GET ETag", () => {
+  const client = () => new CookbookClient({ serverUrl: "https://cloud.example", username: "alice", userId: "alice", appPassword: "secret" });
+  const property = (tag: string) => new Response(
+    `<d:multistatus xmlns:d="DAV:"><d:response><d:propstat><d:prop><d:getetag>&quot;${tag}&quot;</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>`,
+    { status: 207 },
+  );
+  afterEach(() => vi.restoreAllMocks());
+
+  it("uses the strong DAV tag only for an unchanged fresh read", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response('{"version":"old"}', { headers: { ETag: 'W/"old"' } }))
+      .mockResolvedValueOnce(property("latest"))
+      .mockResolvedValueOnce(new Response('{"version":"latest"}'))
+      .mockResolvedValueOnce(property("latest"))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const cookbook = client();
+    const result = await cookbook.getJsonWebDavVersioned("AvoCook/kitchen.json");
+    expect(result).toEqual({ data: { version: "latest" }, etag: '"latest"' });
+    expect(fetchMock.mock.calls.map(([, options]) => options?.method)).toEqual(["GET", "PROPFIND", "GET", "PROPFIND"]);
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("Depth")).toBe("0");
+    await cookbook.putJsonWebDav("AvoCook/kitchen.json", {}, result.etag);
+    expect(new Headers(fetchMock.mock.calls[4][1]?.headers).get("If-Match")).toBe('"latest"');
+  });
+
+  it("does not offer a write tag when the remote changes mid-read", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response('{"version":"old"}'))
+      .mockResolvedValueOnce(property("first"))
+      .mockResolvedValueOnce(new Response('{"version":"new"}'))
+      .mockResolvedValueOnce(property("second"));
+    expect(await client().getJsonWebDavVersioned("AvoCook/kitchen.json"))
+      .toEqual({ data: { version: "old" }, etag: null });
+  });
+
+  it("keeps the HTTP status and request ID without retaining the server's HTML error page", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(
+      "<!DOCTYPE html><html><script>window.privateSessionDetails = true;</script><li>Request ID: RequestABC123</li></html>",
+      { status: 500, headers: { "Content-Type": "text/html" } },
+    ));
+    await expect(client().updateRecipe(normalizeRecipe({ id: "13994", name: "Test" })))
+      .rejects.toMatchObject({ status: 500, body: { format: "html", requestId: "RequestABC123" } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

@@ -48,6 +48,7 @@ import { WineEditorScreen } from "./screens/cellar/WineEditorScreen";
 import { CellarImportScreen } from "./screens/cellar/CellarImportScreen";
 import { CellarHistoryScreen } from "./screens/cellar/CellarHistoryScreen";
 import { SommelierScreen } from "./screens/cellar/SommelierScreen";
+import { ICloudSyncProvider } from "./features/icloud/ICloudSyncProvider";
 import { KitchenProvider } from "./features/kitchen/KitchenProvider";
 import { KitchenScreen } from "./screens/KitchenScreen";
 import { FridgeRecipeScreen } from "./screens/FridgeRecipeScreen";
@@ -105,10 +106,12 @@ export default function App() {
                   <RecipesProvider>
                     <ShoppingListProvider>
                       <KitchenProvider>
-                        <TimersProvider>
-                          <CookingTimerPersistence />
-                          <RootNavigator />
-                        </TimersProvider>
+                        <ICloudSyncProvider>
+                          <TimersProvider>
+                            <CookingTimerPersistence />
+                            <RootNavigator />
+                          </TimersProvider>
+                        </ICloudSyncProvider>
                       </KitchenProvider>
                     </ShoppingListProvider>
                   </RecipesProvider>

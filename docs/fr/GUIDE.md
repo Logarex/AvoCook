@@ -2,6 +2,12 @@
 
 Les quatre onglets sont Recettes, Repas, Réserves et Courses. La Communauté est en haut de Recettes et la cave dans Réserves ; les deux peuvent avoir leur propre onglet dans Réglages › Apparence, où vous choisissez aussi la couleur de l’app. Les grands écrans peuvent afficher une navigation latérale et des vues en colonnes ; la taille du texte est prise en compte. Les iPhone compatibles utilisent les commandes natives Liquid Glass.
 
+## Organiser une recette
+
+Dans l'éditeur, saisissez la quantité à part, par exemple `250 g`. Donnez le même nom de groupe aux ingrédients qui vont ensemble, comme Pâte ou Sauce. Ajoutez vos ustensiles, puis touchez **Lier des ingrédients et des ustensiles** sous chaque étape. Les étiquettes s'affichent sur la fiche et en mode cuisine. Vous pouvez aussi ajouter un ingrédient ou un ustensile depuis l’étape elle-même. **Ajouter et lier** l’ajoute à la recette et l’associe à l’étape en cours.
+
+Avec Nextcloud Cookbook, les quantités font partie du texte des ingrédients synchronisés. Les champs séparés, les groupes et les liens sont gardés sur votre appareil et inclus dans les exports JSON et les sauvegardes AvoCook.
+
 ## Markdown
 
 Dans les textes des recettes, utilisez `**gras**`, `*italique*` et des liens comme `[https://example.com](https://example.com)`. Le Markdown reste facultatif : le texte simple fonctionne aussi.
@@ -47,6 +53,12 @@ Sous chaque repas prévu, AvoCook propose une bouteille de votre cave avec la ra
 ## Vos données et vos connexions
 
 Les recettes fonctionnent en local sans créer de compte. Connectez Nextcloud Cookbook pour synchroniser les recettes avec votre serveur. Par défaut, la liste des recettes est actualisée depuis Nextcloud toutes les minutes lorsque l’app est ouverte ; dans Réglages → Avancé → Stockage et maintenance, vous pouvez allonger cet intervalle ou désactiver l’actualisation automatique et utiliser le bouton d’actualisation ou le tirer-pour-actualiser. Le planning, les réserves et les notes privées sont séparés par compte. Ils restent sur l’appareil, sauf si vous activez la synchronisation de Ma cuisine avec votre serveur Nextcloud ou celle des inventaires avec Pantry. Exportez seulement les recettes ou créez une sauvegarde complète avec les photos disponibles et les données privées de votre cuisine.
+
+Dans Sauvegardes, exportez vos recettes et Ma cuisine. Vous pouvez enregistrer le fichier JSON dans iCloud Drive ou le partager vers Google Drive si cette option est disponible. Chaque export crée une copie à restaurer plus tard, même si la synchronisation Nextcloud est activée.
+
+Pour quitter Nextcloud en emportant vos recettes et leurs photos, choisissez **Réglages → Compte → Passer en mode local → Copier et passer en local**. Gardez la connexion jusqu’à la fin du téléchargement. Les recettes déjà présentes en local sont conservées. Vous pouvez ensuite activer iCloud sur iOS ou exporter une sauvegarde JSON vers Google Drive sur Android.
+
+Sur iPhone et iPad, activez **Réglages → Compte → Synchroniser avec iCloud** sur chaque appareil connecté au même compte Apple. AvoCook synchronise vos recettes personnelles et leurs photos, vos catégories et favoris, le planning, les stocks, les notes, la cave, vos courses personnelles et vos préférences de rappel quand l’app est ouverte. Les changements sont aussi récupérés au retour dans l’app. Si vous passez à une bibliothèque Nextcloud Cookbook, iCloud se met en pause. Les listes partagées Firebase et Pantry continuent à se synchroniser avec leurs services respectifs.
 
 La communauté et les listes partagées utilisent Firebase, avec une session anonyme au démarrage. Les imports web, la recherche de produits et l’assistant facultatif contactent leurs services respectifs. La reconnaissance vocale utilise un moteur local compatible, sans relais dans le cloud.
 

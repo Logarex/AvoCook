@@ -338,6 +338,10 @@ export default {
 };
 
 export const updateEs = {
+  securityTitle: "Correcciones de seguridad",
+  securityBody: "Hemos actualizado varias dependencias con correcciones de seguridad.",
+  recipeEditorTitle: "Editar ingredientes y pasos",
+  recipeEditorBody: "Indica las cantidades por separado, agrupa los ingredientes y elige qué ingredientes y utensilios aparecen en cada paso.",
   homeTitle: "Tu inicio, tus recetas",
   homeBody: "Tus categorías favoritas vuelven a tener accesos directos en el inicio. Las sugerencias de la comunidad aparecen solo si las eliges. Te lo preguntaremos una vez y podrás cambiarlo en Apariencia.",
   mealPlanTitle: "Comparte tu plan de comidas",

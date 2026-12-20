@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ArrowRight, CalendarDays, ShoppingCart, Star } from "lucide-react-native";
+import { ArrowRight, CalendarDays, Cloud, NotebookPen, ShieldCheck, ShoppingCart, Star } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +7,7 @@ import { AppLogo } from "../components/AppLogo";
 import { AppText } from "../components/AppText";
 import { GlassPanel } from "../components/GlassPanel";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { useICloudSync } from "../features/icloud/ICloudSyncProvider";
 import { useOnboarding } from "../features/onboarding/useOnboarding";
 import { RELEASE_NOTE_KEYS } from "../features/updates/releaseNotes";
 import type { RootStackParamList } from "../navigation/types";
@@ -14,7 +15,7 @@ import { spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { APP_VERSION } from "../version";
 
-const featureIcons = { home: Star, shopping: ShoppingCart, mealPlan: CalendarDays };
+const featureIcons = { recipeEditor: NotebookPen, security: ShieldCheck, home: Star, shopping: ShoppingCart, mealPlan: CalendarDays, icloud: Cloud };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Update">;
 
@@ -23,6 +24,8 @@ export function UpdateScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { markUpdateSeen } = useOnboarding();
+  const iCloud = useICloudSync();
+  const notes = iCloud?.available ? [...RELEASE_NOTE_KEYS, "icloud" as const] : RELEASE_NOTE_KEYS;
 
   const backgroundColor = colors.background;
 
@@ -61,8 +64,10 @@ export function UpdateScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.featuresColumn}>
-          {RELEASE_NOTE_KEYS.map((key) => {
+          {notes.map((key) => {
             const Icon = featureIcons[key];
+            const title = key === "icloud" ? t("icloud.title") : t(`update.${key}Title`);
+            const body = key === "icloud" ? t("icloud.help") : t(`update.${key}Body`);
             return (
               <GlassPanel key={key} style={styles.featureCardHorizontal}>
                 <View
@@ -74,8 +79,8 @@ export function UpdateScreen({ navigation }: Props) {
                   <Icon color={colors.primary} size={22} />
                 </View>
                 <View style={styles.featureText}>
-                  <AppText variant="label">{t(`update.${key}Title`)}</AppText>
-                  <AppText muted>{t(`update.${key}Body`)}</AppText>
+                  <AppText variant="label">{title}</AppText>
+                  <AppText muted>{body}</AppText>
                 </View>
               </GlassPanel>
             );

@@ -1,3 +1,4 @@
+import { renderIngredientLists, renderInstructionItems } from "./recipeLayoutHtml";
 import { markdownToPlainText, renderMarkdownHtml } from "../markdown/markdown";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Print from "expo-print";
@@ -416,6 +417,7 @@ async function createRecipePrintDocument(
         font-size: 10.5px;
         padding: 3px 7px;
       }
+      .step-tags span { display: inline-block; border: 1px solid #d8ded4; border-radius: 8px; padding: 1px 5px; margin: 0 4px 3px 0; }
       .source {
         color: #315948;
         overflow-wrap: anywhere;
@@ -456,12 +458,12 @@ async function createRecipePrintDocument(
 
     <section class="content">
       <div>
-        ${renderListSection(labels.ingredients, normalizedRecipe.recipeIngredient, false)}
+        ${normalizedRecipe.recipeIngredient.length ? `<div class="markdown"><h2>${escapeHtml(labels.ingredients)}</h2>${renderIngredientLists(normalizedRecipe)}</div>` : ""}
         ${renderListSection(labels.tools, normalizedRecipe.tool, false)}
         ${renderNutritionSection(labels.nutrition, nutritionEntries)}
       </div>
       <div>
-        ${renderListSection(labels.instructions, normalizedRecipe.recipeInstructions, true)}
+        ${normalizedRecipe.recipeInstructions.length ? `<div class="markdown"><h2>${escapeHtml(labels.instructions)}</h2><ol>${renderInstructionItems(normalizedRecipe)}</ol></div>` : ""}
         ${renderSourceSection(labels.source, normalizedRecipe)}
       </div>
     </section>

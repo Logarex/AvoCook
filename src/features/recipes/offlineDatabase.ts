@@ -183,6 +183,24 @@ export async function hasUnreadableLocalRecipes() {
   });
 }
 
+export type CloudRecipeChange = { id: string; before?: Recipe; after?: Recipe };
+
+export async function applyCloudRecipeChanges(changes: CloudRecipeChange[], active: () => boolean) {
+  return withDatabase((db) => db.withTransactionAsync(async () => {
+    for (const { id, before, after } of changes) {
+      if (!active()) throw new Error("iCloud synchronization paused");
+      const row = await db.getFirstAsync<RecipeRow>("SELECT * FROM recipes WHERE id = ? AND deleted = 0", id);
+      const current = row ? parseRecipe(row.payload, row.id) : undefined;
+      // Preserve an edit made while the cloud request or photo download was in flight.
+      if (JSON.stringify(current) !== JSON.stringify(before)) continue;
+      if (after) await writeLocalRecipe(db, after, false, false);
+      else await db.runAsync("DELETE FROM recipes WHERE id = ?", id);
+      await db.runAsync("DELETE FROM sync_queue WHERE recipe_id = ?", id);
+    }
+    if (!active()) throw new Error("iCloud synchronization paused");
+  }));
+}
+
 export async function saveLocalRecipe(
   recipe: Recipe,
   dirty = false,

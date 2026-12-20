@@ -50,6 +50,10 @@ Vos vins, livre de cave, dégustations, prix et fenêtres de garde sont enregist
 
 Le sommelier facultatif envoie un court résumé des vins encore dans votre cave, le plat concerné et votre question au fournisseur d’IA configuré dans les Réglages, avec votre clé. Les repas prévus, les notes et les prix ne sont envoyés que si vous l’autorisez, et vous pouvez lire le texte exact avant l’envoi. Avec les offres gratuites, les fournisseurs peuvent utiliser les requêtes pour améliorer leurs modèles.
 
+## iCloud
+
+Si vous activez la synchronisation iCloud sur iOS, AvoCook envoie vos recettes personnelles et leurs photos, catégories et favoris, planning, stocks, notes, cave, liste de courses personnelle et préférences de rappel dans la base CloudKit privée de votre compte Apple. Ces données sont hébergées par Apple. Les autorisations, les jetons de notification et les minuteurs en cours restent sur l’appareil. Désactiver la synchronisation arrête les échanges depuis cet appareil. La copie iCloud reste accessible aux autres appareils connectés au même compte.
+
 ## Rappels Apple, mises à jour et diagnostic
 
 Si vous l’activez, la synchronisation des courses lit et écrit dans Rappels. Apple peut synchroniser ces articles via votre compte, notamment les listes iCloud partagées, selon vos réglages.

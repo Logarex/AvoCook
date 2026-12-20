@@ -3,7 +3,7 @@ import { usePreventRemove } from "@react-navigation/native";
 import { Image as ExpoImage } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { Check, ImagePlus, Link, Plus, X } from "lucide-react-native";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -25,7 +25,6 @@ import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/AuthProvider";
 import {
   markdownToPlainText,
-  trimMarkdownText,
 } from "../features/markdown/markdown";
 import { getRecipeCategoryLabel } from "../features/recipes/categories";
 import {
@@ -33,6 +32,13 @@ import {
   isCookbookImageEndpoint,
 } from "../features/recipes/recipeImageReferences";
 import { persistRecipeImage } from "../features/recipes/recipeImages";
+import {
+  createRecipeEditorRows,
+  ingredientLine,
+  serializeRecipeEditorRows,
+  type RecipeEditorRow,
+  type StepEditorRow,
+} from "../features/recipes/recipeLayout";
 import { useRecipes } from "../features/recipes/RecipesProvider";
 import {
   createEmptyRecipe,
@@ -41,6 +47,7 @@ import {
   type NutritionValue,
 } from "../features/recipes/types";
 import type { RootStackParamList } from "../navigation/types";
+import { StepTags, StepTag } from "./recipeDetail/StepTags";
 import { spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { isoDurationToMinutes, minutesToIsoDuration } from "../utils/duration";
@@ -124,13 +131,11 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
   const [totalMinutes, setTotalMinutes] = useState(
     minutesToString(initialRecipe.totalTime),
   );
-  const [ingredients, setIngredients] = useState(
-    createEditableList(initialRecipe.recipeIngredient),
-  );
-  const [instructions, setInstructions] = useState(
-    createEditableList(initialRecipe.recipeInstructions),
-  );
-  const [tools, setTools] = useState(createEditableList(initialRecipe.tool));
+  const rowSequence = useRef(0);
+  const nextRowId = useCallback(() => ++rowSequence.current, []);
+  const [rows, setRows] = useState(() => createRecipeEditorRows(initialRecipe, nextRowId));
+  const { ingredients, steps, tools } = rows;
+  const [linkEditorId, setLinkEditorId] = useState<number>();
   const initialNutrition = useMemo(
     () => normalizeNutritionForEditor(initialRecipe.nutrition),
     [initialRecipe.nutrition],
@@ -220,9 +225,8 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
     setPrepMinutes(minutesToString(initialRecipe.prepTime));
     setCookMinutes(minutesToString(initialRecipe.cookTime));
     setTotalMinutes(minutesToString(initialRecipe.totalTime));
-    setIngredients(createEditableList(initialRecipe.recipeIngredient));
-    setInstructions(createEditableList(initialRecipe.recipeInstructions));
-    setTools(createEditableList(initialRecipe.tool));
+    setRows(createRecipeEditorRows(initialRecipe, nextRowId));
+    setLinkEditorId(undefined);
     setCalories(initialNutrition.calories);
     setCarbohydrates(initialNutrition.carbohydrates);
     setSugar(initialNutrition.sugar);
@@ -231,7 +235,7 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
     setSodium(initialNutrition.sodium);
     setFiber(initialNutrition.fiber);
     setProtein(initialNutrition.protein);
-  }, [initialRecipe, initialNutrition]);
+  }, [initialRecipe, initialNutrition, nextRowId]);
 
   async function handleSave() {
     if (!name.trim()) {
@@ -267,6 +271,7 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
         photoLocalMeta,
         showServings,
       );
+      const { layout, ...lists } = serializeRecipeEditorRows(ingredients, steps, tools);
       const recipe = normalizeRecipe({
         ...initialRecipe,
         name,
@@ -274,16 +279,14 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
         sourceName,
         url: sourceUrl,
         ...imageFields,
-        localMeta,
+        localMeta: { ...localMeta, layout },
         recipeCategory: category,
         keywords,
         recipeYield: Number.parseInt(recipeYield, 10) || 1,
         prepTime: minutesToIsoDuration(Number.parseInt(prepMinutes, 10)),
         cookTime: minutesToIsoDuration(Number.parseInt(cookMinutes, 10)),
         totalTime: minutesToIsoDuration(Number.parseInt(totalMinutes, 10)),
-        recipeIngredient: cleanEditableList(ingredients),
-        recipeInstructions: cleanEditableList(instructions),
-        tool: cleanEditableList(tools),
+        ...lists,
         nutrition: mergeNutritionForSave(initialRecipe.nutrition, {
           "@type": "NutritionInformation",
           calories: formatNutritionValue(calories, "kcal"),
@@ -427,12 +430,42 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
         addLabel={t("editor.addIngredient")}
         itemLabel={(index) => t("editor.ingredientItem", { count: index + 1 })}
         label={t("editor.ingredients")}
-        onChange={setIngredients}
+        nextId={nextRowId}
+        onChange={(ingredients) => setRows((current) => ({ ...current, ingredients }))}
         placeholder={t("editor.ingredientPlaceholder")}
         removeLabel={t("editor.removeIngredient")}
-        splitPastedLines
+        renderDetails={(row, update) => (
+          <View style={styles.lineItem}>
+            <TextField
+              containerStyle={styles.lineInput}
+              label={t("editor.ingredientQuantity")}
+              onChangeText={(quantity) => update({ ...row, quantity })}
+              value={row.quantity ?? ""}
+            />
+            <TextField
+              containerStyle={styles.lineInput}
+              label={t("editor.ingredientGroup")}
+              onChangeText={(group) => update({ ...row, group })}
+              value={row.group ?? ""}
+            />
+          </View>
+        )}
         values={ingredients}
       />
+      <DisclosureSection title={t("editor.tools")} initiallyExpanded={false}>
+        <EditableLineList
+          addLabel={t("editor.addTool")}
+          itemLabel={(index) => t("editor.toolItem", { count: index + 1 })}
+          label={t("editor.tools")}
+          hideHeading
+          multiline
+          nextId={nextRowId}
+          onChange={(tools) => setRows((current) => ({ ...current, tools }))}
+          placeholder={t("editor.tools")}
+          removeLabel={t("editor.removeTool")}
+          values={tools}
+        />
+      </DisclosureSection>
       <EditableLineList
         addLabel={t("editor.addInstruction")}
         itemLabel={(index) => t("editor.instructionItem", { count: index + 1 })}
@@ -440,12 +473,51 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
         multiline
         moveDownLabel={t("editor.moveInstructionDown")}
         moveUpLabel={t("editor.moveInstructionUp")}
-        onChange={setInstructions}
+        nextId={nextRowId}
+        onChange={(steps) => setRows((current) => ({ ...current, steps }))}
         placeholder={t("editor.instructionPlaceholder")}
-        reorderable
         removeLabel={t("editor.removeInstruction")}
-        splitPastedLines
-        values={instructions}
+        renderDetails={(row, update) => (
+          <View style={styles.stepLinks}>
+            {linkEditorId === row.id ? (
+              <StepLinkPicker
+                key={row.id}
+                ingredients={ingredients}
+                tools={tools}
+                row={row}
+                onChange={update}
+                onAdd={(kind, draft) => {
+                  const item = { ...draft, id: nextRowId() };
+                  setRows((current) => {
+                    const existing = current[kind];
+                    const first = existing[0];
+                    const isPlaceholder = existing.length === 1 && !first.text &&
+                      !("quantity" in first && first.quantity) && !("group" in first && first.group);
+                    return {
+                      ...current,
+                      [kind]: isPlaceholder ? [item] : [...existing, item],
+                      steps: current.steps.map((step) => step.id === row.id
+                        ? { ...step, [kind]: [...(step[kind] ?? []), item.id] }
+                        : step),
+                    };
+                  });
+                }}
+              />
+            ) : (
+              <StepTags
+                ingredients={row.ingredients?.length ? ingredients.filter((item) => item.text.trim() && row.ingredients?.includes(item.id)).map((item) => ingredientLine(item.text, item.quantity ?? "")) : []}
+                tools={row.tools?.length ? tools.filter((item) => item.text.trim() && row.tools?.includes(item.id)).map((item) => item.text) : []}
+              />
+            )}
+            <PrimaryButton
+              compact
+              label={linkEditorId === row.id ? t("common.close") : t("editor.stepLinks")}
+              onPress={() => setLinkEditorId(linkEditorId === row.id ? undefined : row.id)}
+              variant="ghost"
+            />
+          </View>
+        )}
+        values={steps}
       />
       <DisclosureSection title={t("ui.details")}>
         <TextField
@@ -634,17 +706,6 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
             ))}
           </View>
         ) : null}
-        <EditableLineList
-          addLabel={t("editor.addTool")}
-          itemLabel={(index) => t("editor.toolItem", { count: index + 1 })}
-          label={t("editor.tools")}
-          multiline
-          onChange={setTools}
-          placeholder={t("editor.tools")}
-          removeLabel={t("editor.removeTool")}
-          splitPastedLines
-          values={tools}
-        />
         <AppText muted variant="caption">
           {t("editor.markdownHelp")}
         </AppText>
@@ -730,53 +791,153 @@ export function RecipeEditorScreen({ navigation, route }: Props) {
   );
 }
 
-function EditableLineList({
+function StepLinkPicker({ ingredients, tools, row, onChange, onAdd }: {
+  ingredients: { id: number; text: string; quantity?: string; group?: string }[];
+  tools: RecipeEditorRow[];
+  row: StepEditorRow;
+  onChange: (row: StepEditorRow) => void;
+  onAdd: (kind: "ingredients" | "tools", item: { text: string; quantity?: string; group?: string }) => void;
+}) {
+  const { t } = useTranslation();
+  const [adding, setAdding] = useState<"ingredients" | "tools">();
+  const [draft, setDraft] = useState({ text: "", quantity: "", group: "" });
+  const choices = {
+    ingredients: ingredients.map(({ id, text, quantity, group }) => ({
+      id,
+      text: text.trim() ? [ingredientLine(text, quantity ?? ""), group?.trim()].filter(Boolean).join(" · ") : "",
+    })),
+    tools,
+  };
+
+  return (
+    <>
+      {(["ingredients", "tools"] as const).map((kind) => {
+        const options = choices[kind].filter((item) => item.text.trim());
+        const selected = row[kind] ?? [];
+        const addLabel = t(kind === "ingredients" ? "editor.addIngredient" : "editor.addTool");
+        return (
+          <View key={kind} style={styles.stepLinks}>
+            <AppText variant="label">{t(`editor.${kind}`)}</AppText>
+            {options.length ? (
+              <View style={styles.suggestionList}>
+                {options.map(({ id, text }) => (
+                  <StepTag
+                    key={id}
+                    kind={kind}
+                    label={text}
+                    selected={selected.includes(id)}
+                    onPress={() => onChange({
+                      ...row,
+                      [kind]: selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
+                    })}
+                  />
+                ))}
+              </View>
+            ) : null}
+            {adding === kind ? (
+              <View style={styles.stepLinks}>
+                <TextField
+                  label={t("editor.name")}
+                  value={draft.text}
+                  onChangeText={(text) => setDraft((current) => ({ ...current, text }))}
+                />
+                {kind === "ingredients" ? (
+                  <View style={styles.lineItem}>
+                    <TextField
+                      containerStyle={styles.lineInput}
+                      label={t("editor.ingredientQuantity")}
+                      value={draft.quantity}
+                      onChangeText={(quantity) => setDraft((current) => ({ ...current, quantity }))}
+                    />
+                    <TextField
+                      containerStyle={styles.lineInput}
+                      label={t("editor.ingredientGroup")}
+                      value={draft.group}
+                      onChangeText={(group) => setDraft((current) => ({ ...current, group }))}
+                    />
+                  </View>
+                ) : null}
+                <PrimaryButton
+                  compact
+                  disabled={!draft.text.trim()}
+                  label={t("editor.addAndLink")}
+                  onPress={() => {
+                    if (!draft.text.trim()) return;
+                    onAdd(kind, kind === "ingredients" ? draft : { text: draft.text });
+                    setAdding(undefined);
+                  }}
+                  variant="secondary"
+                />
+                <PrimaryButton compact label={t("common.cancel")} onPress={() => setAdding(undefined)} variant="ghost" />
+              </View>
+            ) : (
+              <PrimaryButton
+                compact
+                icon={Plus}
+                label={addLabel}
+                onPress={() => {
+                  setDraft({ text: "", quantity: "", group: "" });
+                  setAdding(kind);
+                }}
+                variant="ghost"
+              />
+            )}
+          </View>
+        );
+      })}
+    </>
+  );
+}
+
+function EditableLineList<Row extends RecipeEditorRow>({
   addLabel,
+  hideHeading,
   itemLabel,
   label,
   multiline = false,
   moveDownLabel,
   moveUpLabel,
+  nextId,
   onChange,
   placeholder,
-  reorderable = false,
   removeLabel,
-  splitPastedLines = false,
+  renderDetails,
   values,
 }: {
   addLabel: string;
+  hideHeading?: boolean;
   itemLabel: (index: number) => string;
   label: string;
   multiline?: boolean;
   moveDownLabel?: string;
   moveUpLabel?: string;
-  onChange: (values: string[]) => void;
+  nextId: () => number;
+  onChange: (values: Row[]) => void;
   placeholder: string;
-  reorderable?: boolean;
   removeLabel: string;
-  splitPastedLines?: boolean;
-  values: string[];
+  renderDetails?: (row: Row, update: (row: Row) => void) => React.ReactNode;
+  values: Row[];
 }) {
+  const blankRow = (text = "") => ({ id: nextId(), text }) as Row;
+
   function updateItem(index: number, value: string) {
-    const isPaste = isMultilinePaste(values[index], value);
-    onChange(
-      splitPastedLines && isPaste
-        ? expandEditableListItem(values, index, value)
-        : values.map((item, itemIndex) => (itemIndex === index ? value : item)),
-    );
+    const row = values[index];
+    const lines = isMultilinePaste(row.text, value)
+      ? expandEditableListItem([row.text], 0, value)
+      : [value];
+    onChange(values.flatMap((item, itemIndex) => itemIndex === index
+      ? [{ ...row, text: lines[0] }, ...lines.slice(1).map(blankRow)]
+      : [item]));
   }
 
   function removeItem(index: number) {
     const nextValues = values.filter((_, itemIndex) => itemIndex !== index);
-    onChange(nextValues.length ? nextValues : [""]);
+    onChange(nextValues.length ? nextValues : [blankRow()]);
   }
 
   function moveItem(index: number, direction: -1 | 1) {
     const nextIndex = index + direction;
-    if (nextIndex < 0 || nextIndex >= values.length) {
-      return;
-    }
-
+    if (nextIndex < 0 || nextIndex >= values.length) return;
     const nextValues = [...values];
     const [item] = nextValues.splice(index, 1);
     nextValues.splice(nextIndex, 0, item);
@@ -785,69 +946,38 @@ function EditableLineList({
 
   return (
     <View style={styles.lineList}>
-      <AppText variant="subtitle">{label}</AppText>
-      {values.map((value, index) => (
-        <View key={index} style={styles.lineItem}>
-          <TextField
-            markdown
-            containerStyle={styles.lineInput}
-            label={itemLabel(index)}
-            hideLabel
-            multiline={multiline || splitPastedLines}
-            onChangeText={(nextValue) => updateItem(index, nextValue)}
-            placeholder={placeholder}
-            style={multiline ? styles.instructionInput : styles.compactInput}
-            value={value}
-          />
-          {values.length > 1 || value.trim() ? (
-            <ActionMenu
-              label={`${label}: ${index + 1}`}
-              actions={[
-                ...(reorderable && index > 0
-                  ? [
-                      {
-                        id: "up",
-                        label: moveUpLabel ?? "",
-                        onPress: () => moveItem(index, -1),
-                      },
-                    ]
-                  : []),
-                ...(reorderable && index < values.length - 1
-                  ? [
-                      {
-                        id: "down",
-                        label: moveDownLabel ?? "",
-                        onPress: () => moveItem(index, 1),
-                      },
-                    ]
-                  : []),
-                {
-                  id: "delete",
-                  label: removeLabel,
-                  destructive: true,
-                  onPress: () => removeItem(index),
-                },
-              ]}
+      {hideHeading ? null : <AppText variant="subtitle">{label}</AppText>}
+      {values.map((row, index) => (
+        <View key={row.id} style={styles.stepLinks}>
+          <View style={styles.lineItem}>
+            <TextField
+              markdown
+              containerStyle={styles.lineInput}
+              label={itemLabel(index)}
+              hideLabel
+              multiline
+              onChangeText={(nextValue) => updateItem(index, nextValue)}
+              placeholder={placeholder}
+              style={multiline ? styles.instructionInput : styles.compactInput}
+              value={row.text}
             />
-          ) : null}
+            {values.length > 1 || row.text.trim() ? (
+              <ActionMenu
+                label={`${label}: ${index + 1}`}
+                actions={[
+                  ...(moveUpLabel && index > 0 ? [{ id: "up", label: moveUpLabel, onPress: () => moveItem(index, -1) }] : []),
+                  ...(moveDownLabel && index < values.length - 1 ? [{ id: "down", label: moveDownLabel, onPress: () => moveItem(index, 1) }] : []),
+                  { id: "delete", label: removeLabel, destructive: true, onPress: () => removeItem(index) },
+                ]}
+              />
+            ) : null}
+          </View>
+          {renderDetails?.(row, (updated) => onChange(values.map((item) => item.id === row.id ? updated : item)))}
         </View>
       ))}
-      <PrimaryButton
-        icon={Plus}
-        label={addLabel}
-        onPress={() => onChange([...values, ""])}
-        variant="ghost"
-      />
+      <PrimaryButton icon={Plus} label={addLabel} onPress={() => onChange([...values, blankRow()])} variant="ghost" />
     </View>
   );
-}
-
-function createEditableList(items: string[]) {
-  return items.length ? items : [""];
-}
-
-function cleanEditableList(items: string[]) {
-  return items.map(trimMarkdownText).filter((item) => item.trim());
 }
 
 function minutesToString(value: string | null) {
@@ -994,6 +1124,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: spacing.sm,
+  },
+  stepLinks: {
+    gap: spacing.xs,
   },
   lineList: {
     gap: spacing.md,

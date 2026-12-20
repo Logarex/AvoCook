@@ -3,7 +3,7 @@
     "name": "AvoCook",
     "slug": "avocook",
     "scheme": "avocook",
-    "version": "6.0.1",
+    "version": "6.1.0",
     "locales": {
       "en": "./locales/en.json",
       "fr": "./locales/fr.json",
@@ -20,9 +20,17 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "bundleIdentifier": "org.epimac.avocook",
       "appleTeamId": "E5L7NC8M9T",
+      "entitlements": {
+        "com.apple.developer.icloud-container-identifiers": [
+          "iCloud.org.epimac.avocook"
+        ],
+        "com.apple.developer.icloud-services": [
+          "CloudKit"
+        ]
+      },
       "appStoreUrl": "https://apps.apple.com/fr/app/avocook/id6769012665",
       "icon": {
         "light": "./assets/icon.png",
@@ -120,6 +128,7 @@
     },
     "android": {
       "package": "app.avocook.mobile",
+      "versionCode": 45,
       "playStoreUrl": "https://play.google.com/store/apps/details?id=app.avocook.mobile",
       "permissions": [
         "android.permission.RECORD_AUDIO"

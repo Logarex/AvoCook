@@ -323,6 +323,13 @@ export class ShoppingModeController {
     }
     return { added, items: this.state.items };
   });
+  applyCloudItems = (merge: (current: ShoppingListItem[]) => ShoppingListItem[], active: () => boolean) => this.enqueue(async () => {
+    if (!active() || this.state.mode.kind !== "local" || this.state.switching || this.state.loading) return false;
+    const items = merge(this.state.items);
+    if (JSON.stringify(items) !== JSON.stringify(this.state.items)) await this.persist(items);
+    return true;
+  });
+
   replaceGeneratedIngredients = (ingredients: string[], source: ShoppingListSource & { recipeId: string }): Promise<ShoppingListAddResult> => this.enqueue(async () => {
     if (this.state.mode.kind !== "local") throw new Error("Generated list replacement requires local shopping mode");
     const result = replaceGeneratedShoppingItems(this.state.items, ingredients, source, { createId: this.dependencies.createId });

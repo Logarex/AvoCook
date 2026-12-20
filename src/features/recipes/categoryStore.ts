@@ -325,3 +325,18 @@ function compactCategoryRenames(renames: CategoryRename[]) {
     new Map(compacted.map((rename) => [rename.from, rename])).values()
   ).sort((a, b) => a.from.localeCompare(b.from));
 }
+
+export async function readCloudCategories() {
+  const [categories, hiddenCategories, favorites] = await Promise.all([
+    loadStoredCustomCategories(), loadHiddenDefaultCategories(), loadFavoriteCategories(),
+  ]);
+  return { categories, hiddenCategories, favorites };
+}
+
+export async function writeCloudCategories(values: Awaited<ReturnType<typeof readCloudCategories>>) {
+  await AsyncStorage.multiSet([
+    [CUSTOM_CATEGORIES_KEY, JSON.stringify(sortCategories(values.categories))],
+    [HIDDEN_DEFAULT_CATEGORIES_KEY, JSON.stringify(sortCategories(values.hiddenCategories))],
+    [FAVORITE_CATEGORIES_KEY, JSON.stringify(sortCategories(values.favorites))],
+  ]);
+}

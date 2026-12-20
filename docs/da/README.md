@@ -19,6 +19,7 @@ AvoCook er en gratis open source-app til iOS og Android. Jeg udvikler den ved si
 ## Funktioner
 
 - Opskrifter med fotos, kategorier, justerbare portioner, webimport og valgfri Markdown. Gratis scanning af kogebogssider, trykte opskrifter og PDF'er direkte på enheden.
+- Skriv mængder separat, gruppér ingredienserne, og se de nødvendige ingredienser og redskaber under hvert trin.
 - Køleskab, skab og fryser med stregkoder, datoer og udløbspåmindelser; valgfri tovejssynkronisering med Nextcloud Pantry-lagre for at dele dem med husstanden.
 - Dags- og ugeplan, enkle måltider, rester, gemte menuer og historik.
 - Trinvis madlavning, gemte timere, lokale stemmekommandoer og private noter.
@@ -30,6 +31,8 @@ AvoCook er en gratis open source-app til iOS og Android. Jeg udvikler den ved si
 - Fem farvepaletter og de faner, du vælger.
 
 Lokale opskrifter fungerer offline uden konto. Nextcloud Cookbook er valgfrit; madplan, forråd og private noter bliver på enheden, medmindre du slår synkronisering af Mit køkken til med din egen Nextcloud.
+
+Kopiér dine Nextcloud-opskrifter og billeder, før du skifter til lokal tilstand. På iPhone og iPad kan du synkronisere opskrifter, madplaner, personlige indkøb og Mit køkken med iCloud.
 
 ## Vejledninger
 

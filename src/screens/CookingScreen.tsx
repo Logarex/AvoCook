@@ -1,3 +1,5 @@
+import { StepTags } from "./recipeDetail/StepTags";
+import { scaleRecipeIngredients } from "../utils/servings";
 import { useAdaptiveLayout } from "../hooks/useAdaptiveLayout";
 import { cookingTimerScope } from "../features/kitchen/cookingTimerState";
 import { useCookingVoice } from "../features/kitchen/useCookingVoice";
@@ -93,6 +95,11 @@ function CookingSteps({
   );
   const [busy, setBusy] = useState(false);
   const safeStep = Math.min(step, recipe.recipeInstructions.length - 1);
+  const stepLinks = recipe.localMeta?.layout?.steps[safeStep];
+  const servingFactor = !recipe.localMeta?.hideServings && recipe.localMeta?.servingOverride
+    ? recipe.localMeta.servingOverride / recipe.recipeYield
+    : 1;
+  const ingredients = useMemo(() => scaleRecipeIngredients(recipe, servingFactor), [recipe, servingFactor]);
   const timerScope = cookingTimerScope(kitchen.account, route.params.id);
   const { timers, toggleTimer, resetTimer, notificationStatus } =
     useRecipeTimers(
@@ -211,6 +218,12 @@ function CookingSteps({
         <MarkdownText style={styles.step}>
           {recipe.recipeInstructions[safeStep]}
         </MarkdownText>
+        {stepLinks ? (
+          <StepTags
+            ingredients={stepLinks.ingredients.map((index) => ingredients[index])}
+            tools={stepLinks.tools.map((index) => recipe.tool[index])}
+          />
+        ) : null}
       </GlassPanel>
       <View style={styles.row}>
         <PrimaryButton
@@ -237,7 +250,7 @@ function CookingSteps({
       />}
       {(sideBySide || showIngredients) && (
         <GlassPanel>
-          {recipe.recipeIngredient.map((line, i) => (
+          {ingredients.map((line, i) => (
             <MarkdownText key={i}>{`• ${line}`}</MarkdownText>
           ))}
         </GlassPanel>

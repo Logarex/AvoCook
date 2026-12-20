@@ -338,6 +338,10 @@ export default {
 };
 
 export const updateEn = {
+  securityTitle: "Security updates",
+  securityBody: "Updated dependencies contain security fixes.",
+  recipeEditorTitle: "Edit ingredients and steps",
+  recipeEditorBody: "Give each ingredient a quantity and a group, then choose which ingredients and tools appear under each step.",
   homeTitle: "Your home screen, your recipes",
   homeBody: "Your favourite categories have home-screen shortcuts again. Community suggestions appear only if you choose them. You'll be asked once, then you can change your choice in Appearance.",
   mealPlanTitle: "Share your meal plan",

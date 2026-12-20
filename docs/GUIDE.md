@@ -2,6 +2,12 @@
 
 The four tabs are Recipes, Meals, Stores and Shopping. Community is at the top of Recipes and the cellar is in Stores; both can get a tab of their own in Settings › Appearance, where you also choose the app’s colour. Wide screens can use side navigation and split layouts; text size is taken into account. Supported iPhones use native Liquid Glass controls.
 
+## Organize a recipe
+
+In the recipe editor, fill in the quantity separately (for example, `250 g`). Enter the same group name for ingredients that go together, such as Dough or Sauce. Add your tools and use **Link ingredients and tools** under each step. The tags appear on the recipe and in cooking mode. You can also add an ingredient or a tool from the step itself. **Add and link** saves it to the recipe and attaches it to the current step.
+
+With Nextcloud Cookbook, ingredient quantities are included in the synced ingredient text. The separate fields, groups and links are stored on your device and included in AvoCook JSON exports and backups.
+
 ## Markdown
 
 In recipe text, use `**bold**`, `*italic*` and links such as `[https://example.com](https://example.com)`. Markdown is optional: plain text works too.
@@ -47,6 +53,12 @@ Under each planned meal, AvoCook suggests a bottle from your cellar with the rea
 ## Your data and connections
 
 Recipes work locally without creating an account. Connect Nextcloud Cookbook if you want to sync recipes with your own server. By default the recipe list refreshes from Nextcloud every minute while the app is open; in Settings → Advanced → Storage and maintenance you can lengthen that interval or turn automatic refresh off and use the refresh button or pull-to-refresh instead. Meal plans, stock and private notes are kept separately for each account. They stay on the device unless you turn on My kitchen sync with your Nextcloud server or inventory sync with Pantry. Export recipes alone or make a complete kitchen backup with available photos and private data.
+
+From the backup screen, export recipes and My kitchen. Save the JSON file to iCloud Drive or share it to Google Drive if available. Each export is a copy you can restore later, even when Nextcloud sync is active.
+
+To bring your Nextcloud recipes and photos with you, choose **Settings → Account → Switch to Local Mode → Copy and switch to local**. Keep the connection until the download finishes. Existing local recipes are kept. You can then turn on iCloud on iOS or export a JSON backup to Google Drive on Android.
+
+On iPhone and iPad, turn on **Settings → Account → Sync with iCloud** on each device using the same Apple Account. AvoCook syncs your personal recipes and photos, categories and favourites, meal plans, stock, notes, cellar, personal groceries and reminder preferences while the app is open. It picks up changes when you return to the app. iCloud pauses when you switch to a Nextcloud Cookbook library. Shared Firebase and Pantry lists continue to sync through their own services.
 
 Community and shared lists use Firebase, including an anonymous session at startup. Web imports, product lookup and the optional assistant contact their respective services. Voice recognition uses a compatible on-device engine, without a cloud fallback.
 

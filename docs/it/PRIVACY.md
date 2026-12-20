@@ -50,6 +50,10 @@ I tuoi vini, il registro di cantina, le degustazioni, i prezzi e le finestre di 
 
 Il sommelier facoltativo invia un breve riassunto dei vini ancora in cantina, il piatto di cui chiedi e la tua domanda al fornitore di IA configurato nelle Impostazioni, con la tua chiave. Pasti previsti, note e prezzi vengono inviati solo se lo consenti, e puoi leggere il testo esatto prima dell'invio. Con i piani gratuiti i fornitori possono usare le richieste per migliorare i loro modelli.
 
+## iCloud
+
+Se attivi la sincronizzazione con iCloud su iOS, AvoCook salva le tue ricette personali e le foto, le categorie e i preferiti, i menu, le scorte, le note, la cantina, la lista della spesa personale e le preferenze dei promemoria nel database CloudKit privato del tuo Apple Account. Questi dati sono ospitati da Apple. Le autorizzazioni, i token delle notifiche e i timer in corso rimangono sul dispositivo. Disattivando la sincronizzazione interrompi gli scambi da quel dispositivo. La copia in iCloud rimane disponibile sugli altri dispositivi con lo stesso account.
+
 ## Promemoria Apple, aggiornamenti e diagnostica
 
 Se attivata, la sincronizzazione della spesa legge e scrive in Promemoria. Apple può sincronizzare gli articoli tramite il tuo account, comprese le liste iCloud condivise, secondo le impostazioni.

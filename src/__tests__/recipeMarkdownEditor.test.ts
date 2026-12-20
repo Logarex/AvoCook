@@ -49,6 +49,8 @@ vi.mock("lucide-react-native", () =>
       "Trash2",
       "X",
       "ChevronDown",
+      "Carrot",
+      "CookingPot",
     ].map((name) => [name, name]),
   ),
 );
@@ -143,6 +145,7 @@ function input(label: string) {
 }
 async function reveal(label: string) {
   for (const title of [
+    en.translation.editor.tools,
     en.translation.ui.details,
     en.translation.ui.optional,
     en.translation.ui.nutrition,
@@ -294,7 +297,8 @@ describe("Markdown recipe editing and saving", () => {
     const textInputs = screen.root.findAll(
       (node) =>
         String(node.type) === "Input" &&
-        !["url", "number-pad"].includes(node.props.keyboardType),
+        !["url", "number-pad"].includes(node.props.keyboardType) &&
+        ![en.translation.editor.ingredientQuantity, en.translation.editor.ingredientGroup].includes(node.props.label),
     );
     expect(textInputs.every((node) => node.props.markdown)).toBe(true);
   });
@@ -482,5 +486,68 @@ describe("Recipe photo selection and saving", () => {
       finish({ canceled: true, assets: null });
     });
     expect(photoButton().props.disabled).toBe(false);
+  });
+});
+
+describe("structured recipe editing", () => {
+  it("can add and link ingredients and tools from a new recipe step", async () => {
+    await render();
+    await enter(en.translation.editor.name, "Pancakes");
+    const button = (label: string) => screen.root.findAll((node) =>
+      String(node.type) === "Button" && node.props.label === label,
+    ).at(-1)!;
+    const press = async (label: string) => act(async () => button(label).props.onPress());
+    await press(en.translation.editor.stepLinks);
+    await press(en.translation.editor.addIngredient);
+    const inputs = (label: string) => screen.root.findAll((node) =>
+      String(node.type) === "Input" && node.props.label === label,
+    );
+    await act(async () => inputs(en.translation.editor.name).at(-1)!.props.onChangeText("Flour"));
+    await act(async () => inputs(en.translation.editor.ingredientQuantity).at(-1)!.props.onChangeText("250 g"));
+    await act(async () => inputs(en.translation.editor.ingredientGroup).at(-1)!.props.onChangeText("Batter"));
+    await press(en.translation.editor.addAndLink);
+    await press(en.translation.editor.addTool);
+    await act(async () => inputs(en.translation.editor.name).at(-1)!.props.onChangeText("Whisk"));
+    await press(en.translation.editor.addAndLink);
+    await enter("Step 1", "Mix");
+    await save();
+    expect(mocks.save.mock.calls[0][0]).toMatchObject({
+      recipeIngredient: ["250 g Flour"],
+      tool: ["Whisk"],
+      recipeInstructions: ["Mix"],
+      localMeta: { layout: {
+        ingredients: [{ name: "Flour", quantity: "250 g", group: "Batter" }],
+        steps: [{ ingredients: [0], tools: [0] }],
+      } },
+    });
+  });
+
+  it("keeps links with the step and ingredient rows through paste, reorder, save and reopen", async () => {
+    await render();
+    await enter(en.translation.editor.name, "Pancakes");
+    await enter("Ingredient 1", "**Flour**");
+    await enter(en.translation.editor.ingredientQuantity, "1½ cups");
+    await enter(en.translation.editor.ingredientGroup, "Batter");
+    await enter("Tool 1", "Whisk");
+    await enter("Step 1", "Mix the batter\nCook the pancakes");
+    const findControl = (type: string, label: string) => screen.root.findAll((node) =>
+      String(node.type) === type && (node.props.label ?? node.props.accessibilityLabel) === label)[0];
+    await act(async () => findControl("Button", en.translation.editor.stepLinks).props.onPress());
+    await act(async () => findControl("Pressable", "Ingredients: 1½ cups Flour · Batter").props.onPress());
+    await act(async () => findControl("Pressable", "Tools: Whisk").props.onPress());
+    const menu = findControl("ActionMenu", `${en.translation.editor.instructions}: 1`);
+    await act(async () => menu.props.actions.find((action: { id: string }) => action.id === "down").onPress());
+    await save();
+    const saved = mocks.save.mock.calls[0][0];
+    expect(saved.recipeIngredient).toEqual(["1½ cups **Flour**"]);
+    expect(saved.recipeInstructions).toEqual(["Cook the pancakes", "Mix the batter"]);
+    expect(saved.localMeta?.layout?.steps).toEqual([null, { ingredients: [0], tools: [0] }]);
+
+    await act(async () => screen.unmount());
+    mocks.recipe = { ...saved, id: "local-test" };
+    await render();
+    expect(input("Ingredient 1").props.value).toBe("**Flour**");
+    expect(input(en.translation.editor.ingredientQuantity).props.value).toBe("1½ cups");
+    expect(input(en.translation.editor.ingredientGroup).props.value).toBe("Batter");
   });
 });

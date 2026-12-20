@@ -1,3 +1,4 @@
+import { CookbookApiError } from "../nextcloud/cookbookClient";
 import React, {
   createContext,
   useCallback,
@@ -48,6 +49,7 @@ type RecipesContextValue = {
   lastError: string | null;
   getRecipe: (id: string) => Recipe | undefined;
   reloadLocal: () => Promise<void>;
+  reloadCloudLibrary: () => Promise<void>;
   sync: () => Promise<void>;
   createRecipe: (recipe: Recipe) => Promise<Recipe>;
   updateRecipe: (recipe: Recipe) => Promise<Recipe>;
@@ -101,7 +103,10 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
   const [loading, setLoading] = useState(true);
   const [localHydrated, setLocalHydrated] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [lastError, setLastError] = useState<string | null>(null);
+  const [lastFailure, setLastFailure] = useState<string | { nextcloudServerError: true } | null>(null);
+  const lastError = lastFailure && typeof lastFailure === "object"
+    ? t("editor.nextcloudSyncFailed")
+    : lastFailure;
   const syncInFlightRef = useRef(false);
   const mounted = useRef(true);
   useEffect(() => {
@@ -151,16 +156,27 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       if (!mounted.current) return;
       setRecipes(restored);
       console.info("startup", "Local recipes restored", { count: restored.length, durationMs: Date.now() - started });
-      setLastError(null);
+      setLastFailure(null);
     } catch (error) {
       console.error("startup", "Local recipe restoration failed", error);
       if (!mounted.current) return;
-      setLastError(error instanceof Error ? error.message : String(error));
+      setLastFailure(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
       setLocalHydrated(true);
     }
   }, [accountKey, initialiseRecipeStore]);
+
+  const reloadCloudLibrary = useCallback(async () => {
+    if (accountKey !== "local") return;
+    const [items, categories, favorites] = await Promise.all([
+      initialiseRecipeStore(), loadCustomCategories(effectiveShowDefaultCategories), loadFavoriteCategories(),
+    ]);
+    if (!mounted.current) return;
+    setRecipes(items);
+    setCustomCategories(categories);
+    setFavoriteCategories(favorites);
+  }, [accountKey, initialiseRecipeStore, effectiveShowDefaultCategories]);
 
   useEffect(() => {
     void reloadLocal();
@@ -199,10 +215,14 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
           .catch((error: unknown) => console.warn("local", "Could not save first sync status", error));
       }
       
-      setLastError(null);
+      setLastFailure(null);
     } catch (error) {
       console.error("sync", "Recipe synchronization failed", error);
-      setLastError(error instanceof Error ? error.message : String(error));
+      const failures = error instanceof RecipeSyncError ? error.failures : [error];
+      const serverFailed = failures.some((failure) => failure instanceof CookbookApiError && failure.status >= 500);
+      setLastFailure(serverFailed
+        ? { nextcloudServerError: true }
+        : error instanceof Error ? error.message : String(error));
       try {
         if (error instanceof RecipeSyncError) setRecipes(error.recipes);
         else if (keepRecipesLocal) setRecipes(await initialiseRecipeStore());
@@ -255,7 +275,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
   useEffect(() => {
     if (accountKey && credentials && !keepRecipesLocal && !isLocalMode) {
       void clearSyncedLocalRecipes().catch((error: unknown) => {
-        setLastError(error instanceof Error ? error.message : String(error));
+        setLastFailure(error instanceof Error ? error.message : String(error));
       });
     }
   }, [accountKey, credentials, isLocalMode, keepRecipesLocal, clearSyncedLocalRecipes]);
@@ -501,6 +521,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       lastError,
       getRecipe,
       reloadLocal,
+      reloadCloudLibrary,
       sync,
       createRecipe,
       updateRecipe,
@@ -528,6 +549,7 @@ function AccountRecipesProvider({ children, accountKey }: { children: React.Reac
       lastError,
       getRecipe,
       reloadLocal,
+      reloadCloudLibrary,
       sync,
       createRecipe,
       updateRecipe,

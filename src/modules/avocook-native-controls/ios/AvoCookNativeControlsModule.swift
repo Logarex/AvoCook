@@ -10,6 +10,24 @@ struct TabItemRecord: Record {
 public final class AvoCookNativeControlsModule: Module {
   public func definition() -> ModuleDefinition {
     Name("AvoCookNativeControls")
+    AsyncFunction("cloudAccount") { () async throws -> String in
+      try await AvoCookCloudStore().account()
+    }
+    AsyncFunction("cloudReadLibrary") { (account: String, destination: String) async throws -> String? in
+      try await AvoCookCloudStore().readLibrary(owner: account, destination: destination)
+    }
+    AsyncFunction("cloudWriteLibrary") { (account: String, source: String, revision: String?) async throws -> Bool in
+      try await AvoCookCloudStore().writeLibrary(owner: account, source: source, expectedRevision: revision)
+    }
+    AsyncFunction("cloudUploadPhoto") { (account: String, source: String) async throws -> String in
+      try await AvoCookCloudStore().uploadPhoto(owner: account, source: source)
+    }
+    AsyncFunction("cloudDownloadPhoto") { (account: String, name: String, destination: String) async throws in
+      try await AvoCookCloudStore().downloadPhoto(owner: account, name: name, destination: destination)
+    }
+    AsyncFunction("cloudSaveBase") { (contents: String, destination: String) throws in
+      try AvoCookCloudStore().saveBase(contents, destination: destination)
+    }
     View(NativeTabBarView.self) {
       Events("onSelect")
       Prop("items") { (view, items: [TabItemRecord]) in view.setItems(items) }

@@ -33,14 +33,22 @@ for (const source of sources) {
       errors.push(`${locale}.${field}: required text, maximum ${limit} characters`);
       continue;
     }
-    if (ios) files.push([`ios/${locale}/${ios}.txt`, value]);
+    const iosValue = field === 'description' && text.iosDescriptionAddition
+      ? `${value}\n\n${text.iosDescriptionAddition}` : value;
+    if (ios && [...iosValue].length > iosLimit) {
+      errors.push(`${locale}.${field}: iOS text exceeds ${iosLimit} characters`);
+    } else if (ios) {
+      files.push([`ios/${locale}/${ios}.txt`, iosValue]);
+    }
     if (android) files.push([`android/${locales[locale]}/${android}.txt`, value]);
   }
   const notes = release.notes?.[locale];
   if (typeof notes !== 'string' || !notes.trim() || [...notes].length > 500) {
     errors.push(`${locale}: add release notes in store/release.json (1–500 characters)`);
   } else {
-    files.push([`ios/${locale}/release_notes.txt`, notes]);
+    const iosNotes = [notes, release.iosNotesAddition?.[locale]].filter(Boolean).join('\n\n');
+    if ([...iosNotes].length > 500) errors.push(`${locale}: iOS release notes exceed 500 characters`);
+    else files.push([`ios/${locale}/release_notes.txt`, iosNotes]);
     files.push([`android/${locales[locale]}/changelogs/default.txt`, notes]);
   }
 }

@@ -2,6 +2,12 @@
 
 Las cuatro pestañas son Recetas, Comidas, Reservas y Compras. La Comunidad está arriba en Recetas y la bodega en Reservas; ambas pueden tener su propia pestaña en Ajustes › Apariencia, donde también eliges el color de la app. Las pantallas grandes pueden usar navegación lateral y vistas en columnas, teniendo en cuenta el tamaño del texto. Los iPhone compatibles usan controles Liquid Glass nativos.
 
+## Organiza una receta
+
+En el editor, indica la cantidad por separado, por ejemplo `250 g`. Usa el mismo nombre de grupo para los ingredientes que van juntos, como Masa o Salsa. Añade los utensilios y vincula los ingredientes y utensilios que necesitas en cada paso. Las etiquetas aparecen en la receta y en el modo cocina. También puedes añadir un ingrediente o utensilio desde el propio paso. **Añadir y vincular** lo guarda en la receta y lo asocia al paso actual.
+
+Con Nextcloud Cookbook, las cantidades se sincronizan como parte del texto del ingrediente. Los campos separados, los grupos y los vínculos se guardan en el dispositivo y se incluyen en las exportaciones JSON y las copias de seguridad de AvoCook.
+
 ## Markdown
 
 En los textos de las recetas puedes usar `**negrita**`, `*cursiva*` y enlaces como `[https://example.com](https://example.com)`. Markdown es opcional; también puedes escribir texto normal.
@@ -48,6 +54,10 @@ Bajo cada comida prevista, AvoCook propone una botella de tu bodega con el motiv
 
 Las recetas funcionan localmente sin crear una cuenta. Conecta Nextcloud Cookbook para sincronizarlas con tu servidor. De forma predeterminada, la lista de recetas se actualiza desde Nextcloud cada minuto mientras la app está abierta; en Ajustes → Avanzado → Almacenamiento y mantenimiento puedes alargar ese intervalo o desactivar la actualización automática y usar el botón de actualizar o deslizar para actualizar. El menú, las existencias y las notas privadas se guardan por separado para cada cuenta. Se quedan en el dispositivo salvo que actives la sincronización de Mi cocina con tu servidor Nextcloud o la de inventarios con Pantry. Exporta solo las recetas o crea una copia completa con las fotos disponibles y los datos privados de tu cocina.
 
+Desde la pantalla de copias de seguridad, exporta las recetas y Mi cocina. Guarda el archivo JSON en iCloud Drive o compártelo con Google Drive si está disponible. Cada exportación crea una copia que puedes restaurar más adelante, incluso con la sincronización de Nextcloud activada.
+
 La comunidad y las listas compartidas usan Firebase, con una sesión anónima al iniciar. Los enlaces web, la búsqueda de productos y el asistente opcional usan sus respectivos servicios. La voz utiliza un motor local compatible, sin recurrir a la nube.
+
+Copia las recetas y fotos de Nextcloud antes de pasar al modo local. En el iPhone y el iPad puedes sincronizar recetas, menús, tu lista de compra y Mi cocina con iCloud.
 
 [README](README.md)

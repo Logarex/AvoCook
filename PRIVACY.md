@@ -50,6 +50,10 @@ Your wines, cellar book, tastings, prices and cellaring windows are stored in My
 
 The optional sommelier sends a short summary of the wines still in your cellar, the dish you ask about and your question to the AI provider configured in Settings, with your key. Planned meals, notes and prices are sent only if you allow them, and you can read the exact text before sending. On free plans, providers may use requests to improve their models.
 
+## iCloud
+
+If you turn on iCloud sync on iOS, AvoCook sends your personal recipes and photos, categories and favourites, meal plans, stock, notes, cellar, personal shopping list and reminder preferences to the private CloudKit database of your Apple Account. Apple hosts this data. Device permissions, push tokens and running timers stay on the device. Turning sync off stops exchanges from that device. The copy in iCloud remains available to other devices using the same account.
+
 ## Apple Reminders, updates and diagnostics
 
 If enabled, shopping sync reads and writes Apple Reminders. Apple may sync those items through your account, including shared iCloud lists, according to your settings.

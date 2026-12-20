@@ -1,3 +1,5 @@
+import type { RecipeLayout } from "../../features/recipes/recipeLayout";
+import { StepTags } from "./StepTags";
 import { Check } from "lucide-react-native";
 import React from "react";
 import { Pressable, View } from "react-native";
@@ -11,6 +13,9 @@ import { styles } from "./recipeDetailStyles";
 export function InstructionSection({
   title,
   items,
+  links,
+  ingredients,
+  tools,
   checkedIndexes,
   checkedCount,
   onResetChecked,
@@ -18,6 +23,9 @@ export function InstructionSection({
 }: {
   title: string;
   items: string[];
+  links?: RecipeLayout["steps"];
+  ingredients: string[];
+  tools: string[];
   checkedIndexes: Set<number>;
   checkedCount: number;
   onResetChecked: () => void;
@@ -47,6 +55,7 @@ export function InstructionSection({
       <View style={styles.sectionItems}>
         {items.map((item, index) => {
           const checked = checkedIndexes.has(index);
+          const stepLinks = links?.[index];
           return (
             <Pressable
               key={`${item}-${index}`}
@@ -65,16 +74,17 @@ export function InstructionSection({
               <AppText muted variant="label" style={styles.rowIndex}>
                 {index + 1}
               </AppText>
-              <MarkdownText
-                containerStyle={styles.rowText}
-                style={[
-                  checked
-                    ? [styles.checkedItemText, { color: colors.textMuted }]
-                    : undefined,
-                ]}
-              >
-                {item}
-              </MarkdownText>
+              <View style={styles.rowText}>
+                <MarkdownText style={checked ? [styles.checkedItemText, { color: colors.textMuted }] : undefined}>
+                  {item}
+                </MarkdownText>
+                {stepLinks ? (
+                  <StepTags
+                    ingredients={stepLinks.ingredients.map((item) => ingredients[item])}
+                    tools={stepLinks.tools.map((item) => tools[item])}
+                  />
+                ) : null}
+              </View>
               <View
                 style={[
                   styles.checkCircle,

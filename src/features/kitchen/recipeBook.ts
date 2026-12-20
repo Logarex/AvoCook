@@ -1,3 +1,4 @@
+import { renderIngredientLists, renderInstructionItems } from "../recipes/recipeLayoutHtml";
 import { markdownToPlainText, renderMarkdownHtml } from "../markdown/markdown";
 import type { Recipe } from "../recipes/types";
 import { humanDuration } from "../../utils/duration";
@@ -66,6 +67,8 @@ export function createRecipeBookHtml(recipes: Recipe[], labels: BookLabels, imag
     .steps > li::before { content: counter(step, decimal-leading-zero); position: absolute; top: 0; left: 0; color: #a45132; font-size: 13pt; font-weight: 700; }
     .steps p { margin-bottom: 7pt; } ul, ol { padding-left: 19pt; } pre { white-space: pre-wrap; }
     .recipe-end { border-top: 1pt solid #dbe5dc; padding-top: 9pt; margin-top: 24pt; color: #6e7b74; font-size: 8pt; letter-spacing: 1pt; }
+    .ingredients h3 { font-size: 10pt; margin: 9pt 0 3pt; break-after: avoid; }
+    .step-tags span { display: inline-block; background: #edf3ec; border-radius: 6pt; padding: 1pt 5pt; margin: 0 4pt 3pt 0; font-size: 9pt; }
     .ingredients, .steps { orphans: 3; widows: 3; } .recipe-photo, .meta { break-inside: avoid; }
   </style></head><body>
     <section class="cover"><div class="brand">AVOCOOK</div><div class="rule"></div><h1>${inline(labels.title)}</h1>
@@ -83,8 +86,8 @@ export function createRecipeBookHtml(recipes: Recipe[], labels: BookLabels, imag
         <h1 id="recipe-${index}">${inline(recipe.name)}</h1>${photo(index, "recipe-photo")}
         ${recipe.description ? `<div class="description">${renderMarkdownHtml(recipe.description)}</div>` : ""}
         <div class="meta">${recipe.recipeYield ? `<span>${escape(recipe.recipeYield)} ${text(labels.servings)}</span>` : ""}${prep && labels.prepTime ? `<span>${text(labels.prepTime)} · ${escape(prep)}</span>` : ""}${cook && labels.cookTime ? `<span>${text(labels.cookTime)} · ${escape(cook)}</span>` : ""}</div>
-        <div class="recipe-body${compact ? " compact" : ""}"><div class="ingredient-column"><section class="ingredients"><h2>${text(labels.ingredients)}</h2><ul>${recipe.recipeIngredient.map((line) => `<li>${renderMarkdownHtml(line)}</li>`).join("")}</ul></section></div>
-        <div class="method-column"><h2>${text(labels.instructions)}</h2><ol class="steps">${recipe.recipeInstructions.map((step) => `<li>${renderMarkdownHtml(step)}</li>`).join("")}</ol></div></div>
+        <div class="recipe-body${compact ? " compact" : ""}"><div class="ingredient-column"><section class="ingredients"><h2>${text(labels.ingredients)}</h2>${renderIngredientLists(recipe)}</section></div>
+        <div class="method-column"><h2>${text(labels.instructions)}</h2><ol class="steps">${renderInstructionItems(recipe)}</ol></div></div>
         <div class="recipe-end">AVOCOOK &nbsp; · &nbsp; ${number(index)}</div></article>`;
     }).join("")}</body></html>`;
 }

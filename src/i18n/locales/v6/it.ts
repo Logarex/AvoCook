@@ -338,6 +338,10 @@ export default {
 };
 
 export const updateIt = {
+  securityTitle: "Correzioni di sicurezza",
+  securityBody: "Abbiamo aggiornato diverse dipendenze con correzioni di sicurezza.",
+  recipeEditorTitle: "Modifica ingredienti e passaggi",
+  recipeEditorBody: "Inserisci le quantità a parte, raggruppa gli ingredienti e scegli quali ingredienti e utensili mostrare sotto ogni passaggio.",
   homeTitle: "La tua schermata, le tue ricette",
   homeBody: "Le categorie preferite tornano nella schermata iniziale. I suggerimenti della comunità compaiono solo se li scegli. Una domanda al primo accesso, poi puoi cambiare la scelta in Aspetto.",
   mealPlanTitle: "Condividi il piano pasti",

@@ -97,6 +97,8 @@ import { containsProfanity } from "../utils/profanityFilter";
 import { APP_VERSION } from "../version";
 import { CommunityPrivacyPanel } from "./CommunityPrivacyPanel";
 import { CommunityHomeSettings } from "./settings/CommunityHomeSettings";
+import { ICloudSyncSettings } from "./ICloudSyncSettings";
+import { createRecipeRepository } from "../features/recipes/recipeRepository";
 import { ShoppingModeModal } from "./ShoppingModeModal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Settings">;
@@ -108,6 +110,8 @@ export function SettingsScreen({ navigation, route }: Props) {
   const { watchLongAction } = useLongActionToast();
   const { credentials, getClient, isLocalMode, logout, startLocalMode } =
     useAuth();
+  const activeClient = React.useRef(getClient);
+  activeClient.current = getClient;
   const {
     exportBackup,
     findDuplicateGroups,
@@ -142,6 +146,8 @@ export function SettingsScreen({ navigation, route }: Props) {
     setNextcloudImageFolder,
   } = usePreferences();
   const [message, setMessage] = useState<string | null>(null);
+  const [switchingLibrary, setSwitchingLibrary] = useState(false);
+  const switchingLibraryRef = React.useRef(false);
   const [llmMessage, setLlmMessage] = useState<string | null>(null);
   const [llmTest, setLlmTest] = useState<{ state: "running" | "ok" | "failed"; text?: string; detail?: string } | null>(null);
   const llmSaveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -341,6 +347,7 @@ export function SettingsScreen({ navigation, route }: Props) {
   }
 
   async function handleSwitchMode() {
+    if (switchingLibraryRef.current) return;
     if (isLocalMode) {
       Alert.alert(
         t("settings.switchToNextcloudConfirmTitle"),
@@ -364,16 +371,39 @@ export function SettingsScreen({ navigation, route }: Props) {
         [
           { text: t("common.cancel"), style: "cancel" },
           {
-            text: t("settings.switchToLocal"),
-            style: "destructive",
-            onPress: () => {
-              void startLocalMode().then(() => {
-                navigation.replace("Recipes");
-              });
-            },
+            text: t("settings.switchToLocalOnly"),
+            onPress: () => void finishSwitchToLocal(false),
+          },
+          {
+            text: t("settings.copyAndSwitchToLocal"),
+            isPreferred: true,
+            onPress: () => void finishSwitchToLocal(true),
           },
         ],
       );
+    }
+  }
+
+  async function finishSwitchToLocal(copy: boolean) {
+    if (switchingLibraryRef.current) return;
+    switchingLibraryRef.current = true;
+    setSwitchingLibrary(true);
+    const stop = copy ? watchLongAction("longActions.importBackup") : undefined;
+    try {
+      if (copy) {
+        const client = getClient();
+        if (!client) throw new Error("Nextcloud account unavailable");
+        await createRecipeRepository(client.getAccountKey()).copyNextcloudLibraryToLocal(client);
+        if (activeClient.current()?.getAccountKey() !== client.getAccountKey()) return;
+      }
+      await startLocalMode();
+      navigation.replace("Recipes");
+    } catch {
+      Alert.alert(t("common.error"), t(copy ? "settings.copyToLocalFailed" : "settings.switchToLocalFailed"));
+    } finally {
+      stop?.();
+      switchingLibraryRef.current = false;
+      setSwitchingLibrary(false);
     }
   }
 
@@ -831,6 +861,7 @@ export function SettingsScreen({ navigation, route }: Props) {
               setLocalPseudonym("");
             }}
           />
+          <ICloudSyncSettings />
           <GlassPanel style={styles.section}>
             <View style={styles.rowSectionInner}>
               <View style={styles.rowText}>
@@ -992,6 +1023,7 @@ export function SettingsScreen({ navigation, route }: Props) {
                   : t("settings.switchToLocal")
               }
               onPress={() => void handleSwitchMode()}
+              disabled={switchingLibrary}
               variant="secondary"
             />
             {!isLocalMode ? (
@@ -999,6 +1031,7 @@ export function SettingsScreen({ navigation, route }: Props) {
                 icon={LogOut}
                 label={t("common.logout")}
                 onPress={() => void handleLogout()}
+                disabled={switchingLibrary}
                 variant="danger"
               />
             ) : null}

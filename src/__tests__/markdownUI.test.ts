@@ -224,6 +224,8 @@ describe("native Markdown display", () => {
     await render(
       React.createElement(InstructionSection, {
         title: "Steps",
+        ingredients: [],
+        tools: [],
         items: ["**Mix**\n\n- salt\n- water"],
         checkedIndexes: new Set([0]),
         checkedCount: 1,

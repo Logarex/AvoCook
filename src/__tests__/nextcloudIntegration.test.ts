@@ -17,6 +17,7 @@ vi.mock("expo-sqlite", async () => {
     return {
       execAsync: async (sql: string) => { raw.exec(sql); },
       getAllAsync: async (sql: string, ...params: SQLInputValue[]) => raw.prepare(sql).all(...params),
+      getFirstAsync: async (sql: string, ...params: SQLInputValue[]) => raw.prepare(sql).get(...params) ?? null,
       runAsync: async (sql: string, ...params: SQLInputValue[]) => {
         const result = raw.prepare(sql).run(...params);
         return { changes: Number(result.changes), lastInsertRowId: Number(result.lastInsertRowid) };
@@ -230,6 +231,34 @@ describe("Cookbook synchronization over HTTP with SQLite", () => {
     expect(await bob.store.syncRecipes(bob.client)).toEqual([]);
     expect(vi.mocked(pruneRecipeImageCache).mock.lastCall?.[0].some((item) => item.id === recipe.id)).toBe(true);
     expect((await local.initialiseRecipeStore())[0].name).toBe("Local");
+  });
+
+  it("copies Nextcloud recipes and photos into the local library used by iCloud, and preserves local edits on retry", async () => {
+    const local = createRecipeRepository("local");
+    const { client, store } = session();
+    const source = normalizeRecipe({ id: "42", recipe_id: 42, name: "Soup", image: "/Photos/soup.jpg", recipeIngredient: ["200 g peas"] });
+    accounts.set("lukas", new Map([["42", source]]));
+    vi.mocked(persistRecipeImage).mockResolvedValueOnce("file:///recipe-images/soup.jpg");
+    await local.createRecipe(normalizeRecipe({ name: "Local bread" }), null);
+
+    await store.copyNextcloudLibraryToLocal(client);
+    const copied = (await local.readCloudRecipes()).find(({ name }) => name === "Soup")!;
+    expect(copied.id).toMatch(/^local-nextcloud-/);
+    expect(copied.recipe_id).toBeUndefined();
+    expect(copied.image).toBe("file:///recipe-images/soup.jpg");
+    expect(copied.recipeIngredient).toEqual(["200 g peas"]);
+    await local.updateRecipe({ ...copied, name: "My soup" }, null);
+    await store.copyNextcloudLibraryToLocal(client);
+    expect((await local.readCloudRecipes()).map(({ name }) => name).sort()).toEqual(["Local bread", "My soup"]);
+    expect(accounts.get("lukas")!.get("42")?.name).toBe("Soup");
+  });
+
+  it("rejects a partial Nextcloud download before inserting anything into the local library", async () => {
+    const { client, store } = session();
+    accounts.set("lukas", new Map([["42", normalizeRecipe({ id: "42", name: "Soup" })]]));
+    failRead = true;
+    await expect(store.copyNextcloudLibraryToLocal(client)).rejects.toThrow();
+    expect(await createRecipeRepository("local").readCloudRecipes()).toEqual([]);
   });
 
   it("surfaces fallback 503 errors without treating them as confirmed deletions", async () => {

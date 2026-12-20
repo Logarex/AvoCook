@@ -1,11 +1,19 @@
 {
-  "version": "6.0.1",
+  "version": "6.1.0",
   "notes": {
-    "fr-FR": "Catégories favorites accessibles depuis l'accueil. Suggestions de la communauté au choix, avec une seule demande au premier accès. Courses plus compactes en liste ou en grille et mode pour réorganiser les produits. Planning partagé entre plusieurs comptes Nextcloud via un dossier commun, avec notes personnelles privées. Correctifs de sécurité des dépendances.",
-    "en-US": "Favourite categories are back on the home screen. Community suggestions are optional, with a one-time choice. More compact shopping in list or grid view, with a mode for reordering items. Meal plans shared between separate Nextcloud accounts through a shared folder, while personal notes stay private. Dependency security fixes.",
-    "de-DE": "Lieblingskategorien sind wieder direkt auf der Startseite erreichbar. Community-Vorschläge sind optional, mit einer einmaligen Auswahl. Kompakte Einkaufslisten mit Listen- oder Rasteransicht und Sortiermodus. Geteilte Speisepläne zwischen verschiedenen Nextcloud-Konten über einen gemeinsamen Ordner; persönliche Notizen bleiben privat. Sicherheitsupdates für Abhängigkeiten.",
-    "es-ES": "Las categorías favoritas vuelven al inicio. Sugerencias de la comunidad opcionales, con una única pregunta. Compra más compacta en lista o cuadrícula y modo para reordenar. Planes compartidos entre distintas cuentas Nextcloud mediante una carpeta común, con notas personales privadas. Correcciones de seguridad de las dependencias.",
-    "it-IT": "Le categorie preferite tornano nella schermata iniziale. Suggerimenti della comunità facoltativi, con una sola domanda. Spesa più compatta in elenco o griglia e modalità per riordinare. Piani pasti condivisi tra account Nextcloud diversi tramite una cartella comune, con note personali private. Correzioni di sicurezza delle dipendenze.",
-    "da-DK": "Favoritkategorier er igen tilgængelige fra startsiden. Forslag fra fællesskabet er valgfrie, og du bliver kun spurgt én gang. Mere kompakte indkøb i liste eller gitter med omarrangeringstilstand. Delte madplaner mellem forskellige Nextcloud-konti via en fælles mappe med private personlige noter. Sikkerhedsrettelser til afhængighederne."
+    "fr-FR": "Quantités séparées, groupes d’ingrédients et liens vers les ingrédients et ustensiles à chaque étape. Favoris sur l’accueil et suggestions de la communauté au choix. Courses en liste compacte ou en grille, avec réorganisation. Planning partagé entre comptes Nextcloud, avec notes privées. Correctifs de sécurité. Copiez vos recettes Nextcloud et leurs photos avant de passer en mode local.",
+    "en-US": "Separate quantities, ingredient groups and links to ingredients and tools for each step. Favourite categories on the home screen and optional community suggestions. Compact shopping lists and grids with reordering. Shared meal plans across Nextcloud accounts, with private notes. Security fixes. Copy your Nextcloud recipes and photos before switching to local mode.",
+    "de-DE": "Separate Mengen, Zutatengruppen und Zutaten und Utensilien pro Schritt. Lieblingskategorien auf der Startseite und optionale Community-Vorschläge. Kompakte Einkaufsliste oder Raster mit Sortiermodus. Geteilte Speisepläne zwischen Nextcloud-Konten mit privaten Notizen. Sicherheitskorrekturen. Kopiere deine Nextcloud-Rezepte und Fotos vor dem Wechsel in den lokalen Modus.",
+    "es-ES": "Cantidades por separado, grupos de ingredientes y vínculos a los ingredientes y utensilios de cada paso. Favoritos en el inicio y sugerencias de la comunidad opcionales. Compra compacta en lista o cuadrícula con opción de reordenar. Menús compartidos entre cuentas Nextcloud con notas privadas. Correcciones de seguridad. Copia las recetas y fotos de Nextcloud antes de pasar al modo local.",
+    "it-IT": "Quantità separate, gruppi di ingredienti e ingredienti e utensili collegati ai passaggi. Preferiti nella schermata iniziale e suggerimenti della community facoltativi. Spesa compatta in elenco o griglia con riordino. Piani pasti condivisi tra account Nextcloud con note private. Correzioni di sicurezza. Copia ricette e foto di Nextcloud prima di passare alla modalità locale.",
+    "da-DK": "Separate mængder, ingrediensgrupper og links til ingredienser og redskaber for hvert trin. Favoritter på forsiden og valgfrie forslag fra fællesskabet. Kompakt indkøbsliste eller gitter med sortering. Delte madplaner mellem Nextcloud-konti med private noter. Sikkerhedsrettelser. Kopiér dine Nextcloud-opskrifter og billeder, før du skifter til lokal tilstand."
+  },
+  "iosNotesAddition": {
+    "fr-FR": "iCloud sur iPhone et iPad.",
+    "en-US": "iCloud sync on iPhone and iPad.",
+    "de-DE": "iCloud-Sync auf iPhone und iPad.",
+    "es-ES": "iCloud en iPhone y iPad.",
+    "it-IT": "iCloud su iPhone e iPad.",
+    "da-DK": "iCloud på iPhone og iPad."
   }
 }

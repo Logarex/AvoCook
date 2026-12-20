@@ -50,6 +50,10 @@ Deine Weine, das Kellerbuch, Verkostungen, Preise und Trinkfenster werden in Mei
 
 Der optionale Sommelier sendet eine kurze Zusammenfassung der Weine, die noch im Keller sind, das betreffende Gericht und deine Frage an den in den Einstellungen gewählten KI-Anbieter, mit deinem Schlüssel. Geplante Mahlzeiten, Notizen und Preise werden nur gesendet, wenn du es erlaubst, und du kannst den genauen Text vorher lesen. In kostenlosen Tarifen dürfen Anbieter Anfragen nutzen, um ihre Modelle zu verbessern.
 
+## iCloud
+
+Wenn du die iCloud-Synchronisierung unter iOS aktivierst, speichert AvoCook deine persönlichen Rezepte und Fotos, Kategorien und Favoriten, Speisepläne, Vorräte, Notizen, deinen Weinkeller, deine persönliche Einkaufsliste und deine Erinnerungseinstellungen in der privaten CloudKit-Datenbank deines Apple Accounts. Apple hostet diese Daten. Berechtigungen, Push-Tokens und laufende Timer bleiben auf dem Gerät. Wenn du die Synchronisierung ausschaltest, stoppt der Datenaustausch auf diesem Gerät. Die Kopie bleibt für andere Geräte mit demselben Apple Account verfügbar.
+
 ## Apple Erinnerungen, Updates und Diagnose
 
 Wenn aktiviert, liest und schreibt die Einkaufssynchronisierung Apple Erinnerungen. Apple kann die Artikel entsprechend deinen Einstellungen über dein Konto synchronisieren, auch in geteilten iCloud-Listen.

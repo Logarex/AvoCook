@@ -464,6 +464,7 @@ function mergeLocalMeta(recipes: Recipe[]) {
 
   return {
     ...metaWithOverride,
+    layout: recipes.find((recipe) => recipe.localMeta?.layout)?.localMeta?.layout,
     timers: timers.length ? timers : metaWithOverride?.timers
   };
 }

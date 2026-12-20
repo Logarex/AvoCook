@@ -68,7 +68,7 @@ import { useRecipeTimers } from "../features/timers/TimersProvider";
 import type { RootStackParamList } from "../navigation/types";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { humanDuration } from "../utils/duration";
-import { scaleIngredientLine } from "../utils/servings";
+import { scaleRecipeIngredients } from "../utils/servings";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RecipeDetail">;
 export function RecipeDetailScreen({ navigation, route }: Props) {
@@ -226,10 +226,8 @@ function RecipeDetailContent({
   const servingFactor = showServings ? selectedServings / baseServings : 1;
   const scaledIngredients = useMemo(
     () =>
-      recipe?.recipeIngredient.map((ingredient) =>
-        scaleIngredientLine(ingredient, servingFactor),
-      ) ?? [],
-    [recipe?.recipeIngredient, servingFactor],
+      recipe ? scaleRecipeIngredients(recipe, servingFactor) : [],
+    [recipe, servingFactor],
   );
   useEffect(() => {
     setCheckedIngredientIndexes(new Set());
@@ -807,30 +805,34 @@ function RecipeDetailContent({
       {!sideBySide ? servingsControl : null}
 
       <View style={{ flexDirection: sideBySide ? "row" : "column", gap: 16, alignItems: "stretch" }}>
-      <View style={{ flex: sideBySide ? 1 : undefined, minWidth: 0 }}>
-      <IngredientSection
-        checkedCount={checkedIngredientCount}
-        checkedIndexes={checkedIngredientIndexes}
-        items={scaledIngredients}
-        onAddAll={() => void handleAddToShoppingList()}
-        onAddItem={(ingredient) =>
-          void handleAddIngredientToShoppingList(ingredient)
-        }
-        onResetChecked={handleResetIngredientChecks}
-        onToggleItem={handleToggleIngredientCheck}
-        title={t("recipes.ingredients")}
-      />
-      </View>
-      <View style={{ flex: sideBySide ? 1 : undefined, minWidth: 0 }}>
-      <InstructionSection
-        checkedCount={checkedStepCount}
-        checkedIndexes={checkedStepIndexes}
-        title={t("recipes.instructions")}
-        items={recipe.recipeInstructions}
-        onResetChecked={handleResetStepChecks}
-        onToggleItem={handleToggleStepCheck}
-      />
-      </View>
+        <View style={{ flex: sideBySide ? 1 : undefined, minWidth: 0 }}>
+          <IngredientSection
+            checkedCount={checkedIngredientCount}
+            checkedIndexes={checkedIngredientIndexes}
+            items={scaledIngredients}
+            details={recipe.localMeta?.layout?.ingredients}
+            onAddAll={() => void handleAddToShoppingList()}
+            onAddItem={(ingredient) =>
+              void handleAddIngredientToShoppingList(ingredient)
+            }
+            onResetChecked={handleResetIngredientChecks}
+            onToggleItem={handleToggleIngredientCheck}
+            title={t("recipes.ingredients")}
+          />
+        </View>
+        <View style={{ flex: sideBySide ? 1 : undefined, minWidth: 0 }}>
+          <InstructionSection
+            checkedCount={checkedStepCount}
+            checkedIndexes={checkedStepIndexes}
+            title={t("recipes.instructions")}
+            items={recipe.recipeInstructions}
+            links={recipe.localMeta?.layout?.steps}
+            ingredients={scaledIngredients}
+            tools={recipe.tool}
+            onResetChecked={handleResetStepChecks}
+            onToggleItem={handleToggleStepCheck}
+          />
+        </View>
       </View>
       <TimerSection
         presets={timerPresets}

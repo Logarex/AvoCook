@@ -288,7 +288,7 @@ export class CookbookClient {
   }
 
   async getJsonWebDav<T>(path: string): Promise<T | null> {
-    return (await this.getJsonWebDavVersioned<T>(path)).data;
+    return (await this.getJsonWebDavVersioned<T>(path, false)).data;
   }
 
   /** Folder shares only; no public links or invitations are created by AvoCook. */
@@ -322,17 +322,55 @@ export class CookbookClient {
     return { people: [...people.values()], complete: rows.every((row) => row.share_type === 0) && people.has(me) };
   }
 
-  async getJsonWebDavVersioned<T>(path: string): Promise<{ data: T | null; etag: string | null }> {
-    try {
+  async getJsonWebDavVersioned<T>(path: string, recoverVersion = true): Promise<{ data: T | null; etag: string | null }> {
+    const read = async () => {
       let etag: string | null = null;
       const text = await this.requestWebDav(path, { method: "GET" }, (response) => {
         etag = response.headers.get("etag");
       });
       return { data: text ? JSON.parse(text) as T : null, etag };
+    };
+
+    let original: Awaited<ReturnType<typeof read>>;
+    try {
+      original = await read();
     } catch (error) {
       if (error instanceof CookbookApiError && error.status === 404) return { data: null, etag: null };
       throw error;
     }
+
+    if (!recoverVersion || strongDavEtag(original.etag) || original.data === null) return original;
+
+    // A proxy can strip or weaken the GET header while DAV exposes a strong
+    // file tag. Only use that tag if it brackets a fresh read of the same version.
+    try {
+      const before = await this.getDavFileEtag(path);
+      if (!before) return original;
+      const fresh = await read();
+      if (strongDavEtag(fresh.etag)) return fresh;
+      const after = await this.getDavFileEtag(path);
+      if (fresh.data !== null && before === after) return { data: fresh.data, etag: after };
+    } catch (error) {
+      logService.warn("network", "Could not recover a WebDAV file version", {
+        status: error instanceof CookbookApiError ? error.status : null,
+      });
+    }
+    return original;
+  }
+
+  private async getDavFileEtag(path: string) {
+    const xml = await this.requestWebDav(path, {
+      method: "PROPFIND",
+      headers: { Depth: "0", "Content-Type": "application/xml" },
+      body: '<d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>',
+    });
+    const blocks = [...xml.matchAll(/<(?:[\w.-]+:)?propstat\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?propstat>/gi)];
+    const tags = blocks.flatMap(([, block]) => {
+      if (!/<(?:[\w.-]+:)?status>\s*HTTP\/\S+\s+200\b/i.test(block)) return [];
+      return [...block.matchAll(/<(?:[\w.-]+:)?getetag\b[^>]*>([^<]*)<\/(?:[\w.-]+:)?getetag>/gi)]
+        .map(([, tag]) => strongDavEtag(tag.trim().replace(/&quot;|&#34;|&#x22;/gi, '"').replace(/&amp;/g, "&")));
+    });
+    return tags.length === 1 ? tags[0] : null;
   }
 
   async putJsonWebDav(path: string, data: unknown, expectedEtag?: string | null): Promise<void> {
@@ -457,11 +495,12 @@ export class CookbookClient {
         : await response.text();
 
       if (!response.ok) {
-        logService.error("network", `HTTP Response Error ${response.status} for ${path}`, { payload });
+        const errorBody = summarizeHttpError(response, payload);
+        logService.error("network", `HTTP Response Error ${response.status} for ${path}`, { payload: errorBody });
         throw new CookbookApiError(
           `Cookbook API returned ${response.status}`,
           response.status,
-          payload
+          errorBody
         );
       }
 
@@ -512,7 +551,7 @@ export class CookbookClient {
         throw new CookbookApiError(
           `Nextcloud returned ${response.status}`,
           response.status,
-          body
+          summarizeHttpError(response, body)
         );
       }
 
@@ -764,6 +803,20 @@ export class CookbookClient {
 
     return value;
   }
+}
+
+function strongDavEtag(value: string | null) {
+  return value && /^"[\x21\x23-\x7e\x80-\xff]*"$/.test(value) ? value : null;
+}
+
+function summarizeHttpError(response: Response, body: unknown) {
+  if (typeof body !== "string" ||
+      !(response.headers.get("content-type")?.toLowerCase().includes("text/html") || /^\s*<(?:!doctype html|html)\b/i.test(body))) {
+    return body;
+  }
+  const candidate = response.headers.get("x-request-id") ?? body.match(/Request ID:\s*([\w-]{4,128})/i)?.[1];
+  const requestId = candidate && /^[\w-]{4,128}$/.test(candidate) ? candidate : undefined;
+  return { format: "html", ...(requestId ? { requestId } : {}) };
 }
 
 function normalizeWebDavPath(path: string) {

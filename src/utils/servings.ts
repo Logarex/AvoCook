@@ -1,3 +1,5 @@
+import { ingredientLine } from "../features/recipes/recipeLayout";
+import type { Recipe } from "../features/recipes/types";
 import i18n from "../i18n";
 
 const unicodeFractions: Record<string, number> = {
@@ -77,4 +79,14 @@ function formatScaledQuantity(value: number) {
   }
 
   return new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(rounded);
+}
+
+export function scaleRecipeIngredients(recipe: Recipe, factor: number) {
+  const details = recipe.localMeta?.layout?.ingredients;
+  return recipe.recipeIngredient.map((line, index) => {
+    const item = details?.[index];
+    return item?.quantity
+      ? ingredientLine(item.name, scaleIngredientLine(item.quantity, factor))
+      : scaleIngredientLine(line, factor);
+  });
 }
