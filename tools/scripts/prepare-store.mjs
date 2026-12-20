@@ -46,8 +46,10 @@ for (const source of sources) {
   if (typeof notes !== 'string' || !notes.trim() || [...notes].length > 500) {
     errors.push(`${locale}: add release notes in store/release.json (1–500 characters)`);
   } else {
-    const iosNotes = [notes, release.iosNotesAddition?.[locale]].filter(Boolean).join('\n\n');
-    if ([...iosNotes].length > 500) errors.push(`${locale}: iOS release notes exceed 500 characters`);
+    const iosNotes = release.iosNotes?.[locale] ?? notes;
+    if (typeof iosNotes !== 'string' || !iosNotes.trim() || [...iosNotes].length > 4000) {
+      errors.push(`${locale}: iOS release notes must contain 1–4000 characters`);
+    }
     else files.push([`ios/${locale}/release_notes.txt`, iosNotes]);
     files.push([`android/${locales[locale]}/changelogs/default.txt`, notes]);
   }

@@ -5,7 +5,7 @@ Les textes sont conservés dans Git pour éviter de les ressaisir à chaque vers
 ## Préparer une version
 
 1. Modifier une fois les textes permanents dans les fichiers de `store/locales/` (français, anglais, allemand, espagnol, italien et danois) : nom, sous-titre iOS, texte promotionnel iOS, description courte Android, description complète et mots-clés iOS.
-2. Dans `store/release.json`, renseigner la version de `app.json` et les nouveautés communes aux deux stores par langue. Pour une nouveauté réservée à l’iPhone et à l’iPad, ajouter le texte à `iosNotesAddition`. La limite est de 500 caractères par store, complément compris.
+2. Dans `store/release.json`, reprendre la version de `app.json` et écrire les nouveautés Google Play dans `notes` (500 caractères par langue). Renseigner `iosNotes` pour la version détaillée destinée à l’App Store (4 000 caractères par langue). Si ce champ est absent pour une langue, l’App Store reprend le texte commun.
 3. Exécuter :
 
 ```sh
