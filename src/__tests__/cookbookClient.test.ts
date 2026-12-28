@@ -84,7 +84,7 @@ describe("CookbookClient", () => {
   );
 
   it.each(["https://cloud.example.com", "http://192.168.1.50:8080/nextcloud"])(
-    "preserves the POST body and authentication when falling back to index.php on %s",
+    "preserves the POST body and authentication when falling back to pretty URLs on %s",
     async (serverUrl) => {
       const fetchMock = vi.spyOn(globalThis, "fetch")
         .mockResolvedValueOnce(new Response("Not found", { status: 404 }))
@@ -92,8 +92,8 @@ describe("CookbookClient", () => {
       const client = new CookbookClient({ serverUrl, username: "user", appPassword: "secret" });
       expect(await client.createRecipe(normalizeRecipe({ name: "Cake" }))).toBe(123);
       expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
-        `${serverUrl}/apps/cookbook/api/v1/recipes`,
-        `${serverUrl}/index.php/apps/cookbook/api/v1/recipes`
+        `${serverUrl}/index.php/apps/cookbook/api/v1/recipes`,
+        `${serverUrl}/apps/cookbook/api/v1/recipes`
       ]);
       const [first, fallback] = fetchMock.mock.calls.map(([, options]) => options!);
       expect(fallback.body).toBe(first.body);
@@ -123,7 +123,7 @@ describe("CookbookClient", () => {
     expect(await client.validateConnection()).toEqual({ id: "reedstrm" });
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
       `${serverUrl}/ocs/v2.php/cloud/user?format=json`,
-      `${serverUrl}/apps/cookbook/api/v1/recipes`
+      `${serverUrl}/index.php/apps/cookbook/api/v1/recipes`
     ]);
     for (const [, options] of fetchMock.mock.calls) {
       expect(new Headers(options?.headers).get("Authorization")).toBe(
@@ -131,7 +131,7 @@ describe("CookbookClient", () => {
       );
     }
     expect(client.getRecipeImageUrl("123")).toBe(
-      `${serverUrl}/apps/cookbook/api/v1/recipes/123/image?size=thumb`
+      `${serverUrl}/index.php/apps/cookbook/api/v1/recipes/123/image?size=thumb`
     );
   });
 
@@ -171,7 +171,7 @@ describe("CookbookClient", () => {
       expect(body.nutrition).toBeUndefined();
       expect(body.name).toBe("Chocolate cake");
       expect(String(fetchMock.mock.calls[0][0])).toBe(
-        `${serverUrl}/apps/cookbook/api/v1/recipes`
+        `${serverUrl}/index.php/apps/cookbook/api/v1/recipes`
       );
     }
   );
@@ -205,13 +205,13 @@ describe("CookbookClient", () => {
       const recipe = await client.getRecipe("3254");
 
       expect(recipe.image).toBe(
-        `${serverUrl}/apps/cookbook/api/v1/recipes/3254/image?size=full`
+        `${serverUrl}/index.php/apps/cookbook/api/v1/recipes/3254/image?size=full`
       );
       expect(recipe.imageUrl).toBe(
-        `${serverUrl}/apps/cookbook/api/v1/recipes/3254/image?size=thumb`
+        `${serverUrl}/index.php/apps/cookbook/api/v1/recipes/3254/image?size=thumb`
       );
       expect(recipe.imagePlaceholderUrl).toBe(
-        `${serverUrl}/apps/cookbook/api/v1/recipes/3254/image?size=thumb16`
+        `${serverUrl}/index.php/apps/cookbook/api/v1/recipes/3254/image?size=thumb16`
       );
     }
   );
@@ -248,10 +248,10 @@ describe("CookbookClient", () => {
       "https://cloud.example.com/apps/cookbook/api/v1/recipes/1380499/image?size=full"
     );
     expect(recipe.imageUrl).toBe(
-      "https://cloud.example.com/apps/cookbook/api/v1/recipes/1380499/image?size=thumb"
+      "https://cloud.example.com/index.php/apps/cookbook/api/v1/recipes/1380499/image?size=thumb"
     );
     expect(recipe.imagePlaceholderUrl).toBe(
-      "https://cloud.example.com/apps/cookbook/api/v1/recipes/1380499/image?size=thumb16"
+      "https://cloud.example.com/index.php/apps/cookbook/api/v1/recipes/1380499/image?size=thumb16"
     );
   });
 
@@ -579,7 +579,7 @@ describe("Cookbook image and cache compatibility", () => {
     expect(client.getImageHeaders(recipe.imageUrl!)).toBeUndefined();
   });
 
-  it("requests fresh JSON and uses the working index.php route for image fallbacks", async () => {
+  it("requests fresh JSON and uses the working pretty-URL route for image fallbacks", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response("Not found", { status: 404 }))
       .mockResolvedValueOnce(new Response("[]", { headers: { "Content-Type": "application/json" } }));
@@ -589,12 +589,29 @@ describe("Cookbook image and cache compatibility", () => {
       expect(options?.cache).toBe("no-store");
       expect(new Headers(options?.headers).get("Cache-Control")).toBe("no-cache, no-store");
     }
-    expect(client.getRecipeImageUrl("42")).toBe("https://cloud.example.com/nextcloud/index.php/apps/cookbook/api/v1/recipes/42/image?size=thumb");
+    expect(client.getRecipeImageUrl("42")).toBe("https://cloud.example.com/nextcloud/apps/cookbook/api/v1/recipes/42/image?size=thumb");
   });
 });
 
 describe("Cookbook mutation response validation", () => {
   afterEach(() => vi.restoreAllMocks());
+  it.each([5325, "5325", " 5325\n"])("accepts a numeric creation ID: %j", async (payload) => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(payload), { headers: { "Content-Type": "application/json" } }));
+    const client = new CookbookClient({ serverUrl: "https://cloud.example.com", username: "user", appPassword: "secret" });
+    expect(String(await client.createRecipe(normalizeRecipe({ name: "Soup" })))).toBe("5325");
+  });
+  it.each([null, {}, 0, -1, 1.5, "OK", "0", "local-123"])("rejects an invalid creation response without replaying POST: %j", async (payload) => {
+    const request = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(payload), { headers: { "Content-Type": "application/json" } }));
+    const client = new CookbookClient({ serverUrl: "https://cloud.example.com", username: "user", appPassword: "secret" });
+    await expect(client.createRecipe(normalizeRecipe({ name: "Soup" }))).rejects.toThrow("valid recipe ID");
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+  it("identifies a recipe list returned for POST without replaying the creation", async () => {
+    const request = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response('[{"id":5325,"name":"Private recipe"}]', { headers: { "Content-Type": "application/json" } }));
+    const client = new CookbookClient({ serverUrl: "https://cloud.example.com", username: "user", appPassword: "secret" });
+    await expect(client.createRecipe(normalizeRecipe({ name: "Soup" }))).rejects.toThrow("Check Nextcloud or proxy redirects");
+    expect(request).toHaveBeenCalledTimes(1);
+  });
   it("does not acknowledge a deletion redirected to a login page", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("<html>Sign in</html>", { headers: { "Content-Type": "text/html" } }));
     const client = new CookbookClient({ serverUrl: "https://cloud.example.com", username: "user", appPassword: "secret" });
@@ -650,7 +667,7 @@ describe("HTTP failure recovery", () => {
     await expect(makeClient().putJsonWebDav("recipe.json", { name: "Cake" })).rejects.toThrow("web page");
   });
 
-  it("reuses the working Cookbook route after an index.php fallback", async () => {
+  it("reuses the working Cookbook route after a pretty-URL fallback", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response("", { status: 404 }))
       .mockResolvedValueOnce(new Response("[]", { headers: { "Content-Type": "application/json" } }))
@@ -658,9 +675,9 @@ describe("HTTP failure recovery", () => {
     const client = makeClient();
     await client.listRecipes(); await client.listRecipes();
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
-      "https://cloud.example.com/apps/cookbook/api/v1/recipes",
       "https://cloud.example.com/index.php/apps/cookbook/api/v1/recipes",
-      "https://cloud.example.com/index.php/apps/cookbook/api/v1/recipes"
+      "https://cloud.example.com/apps/cookbook/api/v1/recipes",
+      "https://cloud.example.com/apps/cookbook/api/v1/recipes"
     ]);
   });
 

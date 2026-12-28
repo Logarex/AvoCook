@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateFr = {
+  cookbookSyncTitle: "Synchronisation Nextcloud Cookbook",
+  cookbookSyncBody: "Correction des créations, modifications et suppressions de recettes sur les serveurs utilisant la réécriture des URL. Message plus précis si le serveur renvoie une liste au lieu de l’identifiant de la nouvelle recette.",
   securityTitle: "Correctifs de sécurité",
   securityBody: "Plusieurs dépendances ont été mises à jour.",
   recipeEditorTitle: "Modifier les ingrédients et les étapes",

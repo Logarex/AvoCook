@@ -1141,18 +1141,35 @@ async function exportRecipeBackup(
     isLocalMode: boolean;
   },
   options: RecipeRepositoryOptions = {}
-): Promise<RecipeBackupExportResult> {
+): Promise<RecipeBackupExportResult & { syncIncomplete: boolean }> {
   await migrateDatabase();
-  const recipes = client
-    ? await syncRecipes(client, true, options)
-    : await loadLocalRecipes();
-  return createRecipeBackup({
+  let syncIncomplete = false;
+  let recipes: Recipe[];
+  if (client) {
+    try {
+      recipes = await syncRecipes(client, true, options);
+    } catch (error) {
+      recipes = error instanceof RecipeSyncError
+        ? error.recipes
+        : await loadLocalRecipes();
+      if (!recipes.length && !(error instanceof RecipeSyncError)) throw error;
+      syncIncomplete = true;
+      console.warn("backup", "Exporting recipes after incomplete sync", {
+        count: recipes.length,
+        failureCount: error instanceof RecipeSyncError ? error.failures.length : 1
+      });
+    }
+  } else {
+    recipes = await loadLocalRecipes();
+  }
+  const result = await createRecipeBackup({
     recipes,
     customCategories,
     favoriteCategories,
     source: client ? "nextcloud" : isLocalMode ? "local" : "mixed",
     client
   });
+  return { ...result, syncIncomplete };
 }
 
 export type RecipeBackupImportResult = {

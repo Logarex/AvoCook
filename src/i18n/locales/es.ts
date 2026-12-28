@@ -1500,6 +1500,8 @@ export default {
       backupExportDone: "Copia lista: {{count}} recetas y {{images}} imágenes.",
       backupExportPartial:
         "{{count}} imagen(es) no se pudieron añadir al archivo.",
+      backupExportSyncIncomplete:
+        "La sincronización quedó incompleta. Revisa esta copia antes de modificar o eliminar datos.",
       backupImportTitle: "Importación completada",
       backupImportConfirmTitle: "¿Importar esta copia?",
       backupImportConfirmBody:

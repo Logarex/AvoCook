@@ -1500,6 +1500,8 @@ export default {
         "Backup pronto: {{count}} ricette e {{images}} immagini.",
       backupExportPartial:
         "{{count}} immagine/i non sono state aggiunte al file.",
+      backupExportSyncIncomplete:
+        "La sincronizzazione era incompleta. Controlla questo backup prima di modificare o eliminare dati.",
       backupImportTitle: "Importazione completata",
       backupImportConfirmTitle: "Importare questo backup?",
       backupImportConfirmBody:

@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateEn = {
+  cookbookSyncTitle: "Nextcloud Cookbook sync",
+  cookbookSyncBody: "Fix recipe creation, editing and deletion on servers using URL rewriting. Clearer error messages when the server returns a list instead of the new recipe ID.",
   securityTitle: "Security updates",
   securityBody: "Updated dependencies contain security fixes.",
   recipeEditorTitle: "Edit ingredients and steps",

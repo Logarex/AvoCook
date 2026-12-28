@@ -1501,6 +1501,8 @@ export default {
         "Sicherung bereit: {{count}} Rezepte und {{images}} Bilder.",
       backupExportPartial:
         "{{count}} Bild(er) konnten nicht zur Datei hinzugefügt werden.",
+      backupExportSyncIncomplete:
+        "Die Synchronisierung war unvollständig. Prüfe diese Sicherung, bevor du Daten änderst oder löschst.",
       backupImportTitle: "Import abgeschlossen",
       backupImportConfirmTitle: "Diese Sicherung importieren?",
       backupImportConfirmBody:

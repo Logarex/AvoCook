@@ -1449,6 +1449,8 @@ export default {
       backupExportTitle: "Sikkerhedskopi eksporteret",
       backupExportDone: "Sikkerhedskopi klar: {{count}} opskrifter og {{images}} billeder.",
       backupExportPartial: "{{count}} billede(r) kunne ikke tilføjes filen.",
+      backupExportSyncIncomplete:
+        "Synkroniseringen var ufuldstændig. Kontrollér denne sikkerhedskopi, før du ændrer eller sletter data.",
       backupImportTitle: "Import fuldført",
       backupImportConfirmTitle: "Importer denne sikkerhedskopi?",
       backupImportConfirmBody: "Importen fletter data uden at slette dine nuværende opskrifter. Identiske dubletter springes over, matchende opskrifter opdateres, og opskrifter med samme navn omdøbes.",

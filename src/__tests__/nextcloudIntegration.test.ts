@@ -7,6 +7,7 @@ import { createRecipeRepository, RecipeSyncError } from "../features/recipes/rec
 import { migrateDatabase, saveRecipeForSync, selectRecipeDatabase } from "../features/recipes/offlineDatabase";
 import { normalizeRecipe, type Recipe } from "../features/recipes/types";
 import { persistRecipeImage, pruneRecipeImageCache } from "../features/recipes/recipeImages";
+import { createRecipeBackup } from "../features/recipes/recipeBackup";
 
 const databases = vi.hoisted(() => new Map<string, DatabaseSync>());
 vi.mock("expo-sqlite", async () => {
@@ -53,6 +54,7 @@ let nextId = 100;
 let failDelete = false;
 let indexStatus = 0;
 let onlyIndex = false;
+let redirectPrettyWrites = false;
 let omitFromList = false;
 let failRead = false;
 let failList = false;
@@ -73,6 +75,16 @@ beforeAll(async () => {
       res.end(JSON.stringify(body));
     };
     if (!user) { reply(401, {}); return; }
+    if (redirectPrettyWrites && !path.includes("/index.php/") && method !== "GET") {
+      if (method === "POST") {
+        res.writeHead(302, { Location: path.replace("/apps/", "/index.php/apps/") });
+        res.end();
+      } else {
+        res.writeHead(405, { "Content-Type": "text/html" });
+        res.end("<html>Method not allowed</html>");
+      }
+      return;
+    }
     if (onlyIndex && !path.includes("/index.php/")) { reply(404, {}); return; }
     if (path.includes("/index.php/") && indexStatus) { reply(indexStatus, {}); return; }
     if (path.endsWith("/reindex")) { reply(200, "OK"); return; }
@@ -126,7 +138,7 @@ afterAll(async () => {
 });
 beforeEach(() => {
   accounts.clear(); requests.length = 0; nextId = 100;
-  failDelete = false; indexStatus = 0; onlyIndex = false; omitFromList = false;
+  failDelete = false; indexStatus = 0; onlyIndex = false; redirectPrettyWrites = false; omitFromList = false;
   failRead = false; failList = false; failPost = false; loseCreateResponse = false; activeReads = 0; maxActiveReads = 0;
   vi.mocked(pruneRecipeImageCache).mockClear();
   vi.mocked(persistRecipeImage).mockReset().mockImplementation(async (uri) => uri);
@@ -142,6 +154,35 @@ function session(user = "lukas") {
 }
 
 describe("Cookbook synchronization over HTTP with SQLite", () => {
+  it("syncs queued creations, edits and deletions when pretty URLs redirect POST and reject PUT/DELETE", async () => {
+    redirectPrettyWrites = true;
+    const { store, client } = session();
+    // Reproduce the misleading HTTP 200: fetch follows the 302 as GET.
+    const misleading = await fetch(`${baseUrl}/apps/cookbook/api/v1/recipes`, {
+      method: "POST",
+      headers: { Authorization: `Basic ${Buffer.from("lukas:test-password").toString("base64")}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Never created" }),
+    });
+    expect(misleading.status).toBe(200);
+    expect(await misleading.json()).toEqual([]);
+
+    const pending = await store.createRecipe(normalizeRecipe({ name: "Minimal recipe" }), null);
+    const [created] = await store.syncRecipes(client);
+    expect(created.name).toBe("Minimal recipe");
+    expect(created.id).not.toBe(pending.id);
+    expect(accounts.get("lukas")!.size).toBe(1);
+    await store.updateRecipe({ ...created, name: "Edited recipe" }, null);
+    expect((await store.syncRecipes(client))[0].name).toBe("Edited recipe");
+    expect(accounts.get("lukas")!.get(created.id!)!.name).toBe("Edited recipe");
+    await store.deleteRecipe(created.id!, null);
+    expect(await store.syncRecipes(client)).toEqual([]);
+    expect(accounts.get("lukas")!.size).toBe(0);
+    expect(await store.syncRecipes(client)).toEqual([]);
+    expect(requests.filter(({ method, path }) => method === "POST" && path.endsWith("/recipes"))).toHaveLength(2);
+    expect(requests.filter(({ method }) => ["PUT", "DELETE"].includes(method))
+      .every(({ path }) => path.includes("/index.php/"))).toBe(true);
+  });
+
   it("reconciles an accepted POST whose response was lost without creating a second recipe", async () => {
     const { store, client } = session();
     loseCreateResponse = true;
@@ -367,6 +408,48 @@ describe("reported assistant imports and offline photos", () => {
     failed = false;
     const restored = await store.syncRecipes(client);
     expect(restored.every((recipe) => recipe.localMeta?.cachedImage?.startsWith("file://"))).toBe(true);
+  });
+
+  it("exports recovered recipes when an offline photo cannot be downloaded", async () => {
+    const { store, client } = session("daniel");
+    accounts.set("daniel", new Map([["2560", normalizeRecipe({
+      id: "2560", name: "Photo unavailable", image: client.getRecipeImageUrl("2560", "full")
+    })]]));
+    vi.mocked(persistRecipeImage).mockRejectedValue(new Error("HTTP 406"));
+    const backupResult = {
+      backup: { app: "AvoCook" as const, schemaVersion: 1 as const, createdAt: "2026-12-23", source: "nextcloud" as const, recipes: [], customCategories: [], assets: {} },
+      recipeCount: 1, categoryCount: 0, imageCount: 0, skippedImageCount: 1
+    };
+    vi.mocked(createRecipeBackup).mockResolvedValueOnce(backupResult);
+
+    const result = await store.exportRecipeBackup({
+      client, customCategories: [], favoriteCategories: [], isLocalMode: false
+    });
+
+    expect(result).toMatchObject({ recipeCount: 1, syncIncomplete: true });
+    expect(createRecipeBackup).toHaveBeenCalledWith(expect.objectContaining({
+      recipes: [expect.objectContaining({ id: "2560", name: "Photo unavailable" })]
+    }));
+  });
+
+  it("exports cached recipes when Nextcloud cannot be reached", async () => {
+    const { store, client } = session("daniel");
+    accounts.set("daniel", new Map([["42", normalizeRecipe({ id: "42", name: "Cached soup" })]]));
+    await store.syncRecipes(client);
+    failList = true;
+    vi.mocked(createRecipeBackup).mockResolvedValueOnce({
+      backup: { app: "AvoCook", schemaVersion: 1, createdAt: "2026-12-23", source: "nextcloud", recipes: [], customCategories: [], assets: {} },
+      recipeCount: 1, categoryCount: 0, imageCount: 0, skippedImageCount: 0
+    });
+
+    const result = await store.exportRecipeBackup({
+      client, customCategories: [], favoriteCategories: [], isLocalMode: false
+    });
+
+    expect(result.syncIncomplete).toBe(true);
+    expect(createRecipeBackup).toHaveBeenCalledWith(expect.objectContaining({
+      recipes: [expect.objectContaining({ id: "42", name: "Cached soup" })]
+    }));
   });
 
   it("bounds offline photo downloads to three and skips them when local copies are disabled", async () => {

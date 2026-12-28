@@ -1503,6 +1503,8 @@ export default {
         "Sauvegarde prête : {{count}} recettes et {{images}} images.",
       backupExportPartial:
         "{{count}} image(s) n'ont pas pu être ajoutée(s) au fichier.",
+      backupExportSyncIncomplete:
+        "La synchronisation était incomplète. Vérifiez le contenu de cette sauvegarde avant de modifier ou supprimer des données.",
       backupImportTitle: "Import terminé",
       backupImportConfirmTitle: "Importer cette sauvegarde ?",
       backupImportConfirmBody:

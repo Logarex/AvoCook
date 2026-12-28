@@ -73,7 +73,9 @@ export class CookbookClient {
   private webDavPathStyle: WebDavPathStyle | null;
   private readonly _imageHeaders: Record<string, string>;
   private _imageFolder: string;
-  private apiPrefix = "";
+  // Go through Nextcloud's front controller directly. A pretty-URL redirect
+  // can turn POST into GET, yielding a recipe list instead of the new ID.
+  private apiPrefix = "/index.php";
 
   private static currentInstance: CookbookClient | null = null;
 
@@ -210,10 +212,17 @@ export class CookbookClient {
   }
 
   async createRecipe(recipe: Recipe) {
-    return this.request<number | string>("/apps/cookbook/api/v1/recipes", {
+    const result = await this.request<unknown>("/apps/cookbook/api/v1/recipes", {
       method: "POST",
       body: JSON.stringify(toCookbookCreateRecipe(recipe))
     });
+    if (typeof result === "number" && Number.isSafeInteger(result) && result > 0) return result;
+    if (typeof result === "string" && /^[1-9]\d*$/.test(result.trim())) return result.trim();
+    const format = Array.isArray(result) ? "array" : result === null ? "null" : typeof result;
+    logService.error("network", "Cookbook creation returned an unexpected response", { format });
+    throw new Error(Array.isArray(result)
+      ? "Cookbook returned a recipe list instead of a new recipe ID. Check Nextcloud or proxy redirects for API requests."
+      : "Cookbook did not return a valid recipe ID");
   }
 
   async updateRecipe(recipe: Recipe) {
@@ -474,9 +483,10 @@ export class CookbookClient {
         signal
       });
 
-      if (response.status === 404 && !prefix && !this.serverUrl.endsWith("index.php")) {
-        logService.network(`Fallback check HTTP GET /index.php${path}`);
-        const fallbackResponse = await fetch(`${this.serverUrl}/index.php${path}`, {
+      if (response.status === 404 && !this.serverUrl.endsWith("index.php")) {
+        const fallbackPrefix = prefix ? "" : "/index.php";
+        logService.network(`Fallback HTTP ${options.method || "GET"} ${fallbackPrefix}${path}`);
+        const fallbackResponse = await fetch(`${this.serverUrl}${fallbackPrefix}${path}`, {
           ...options,
           cache: "no-store",
           credentials: "omit",
@@ -485,7 +495,7 @@ export class CookbookClient {
         });
         if (fallbackResponse.status !== 404) {
           response = fallbackResponse;
-          if (!options.ocs && fallbackResponse.ok) this.apiPrefix = "/index.php";
+          if (!options.ocs && fallbackResponse.ok) this.apiPrefix = fallbackPrefix;
         }
       }
 

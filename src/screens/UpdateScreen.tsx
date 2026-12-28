@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ArrowRight, CalendarDays, Cloud, NotebookPen, ShieldCheck, ShoppingCart, Star } from "lucide-react-native";
+import { ArrowRight, CalendarDays, Cloud, NotebookPen, RefreshCw, ShieldCheck, ShoppingCart, Star } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +15,7 @@ import { spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { APP_VERSION } from "../version";
 
-const featureIcons = { recipeEditor: NotebookPen, security: ShieldCheck, home: Star, shopping: ShoppingCart, mealPlan: CalendarDays, icloud: Cloud };
+const featureIcons = { cookbookSync: RefreshCw, recipeEditor: NotebookPen, security: ShieldCheck, home: Star, shopping: ShoppingCart, mealPlan: CalendarDays, icloud: Cloud };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Update">;
 

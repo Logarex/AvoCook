@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateDe = {
+  cookbookSyncTitle: "Nextcloud-Cookbook-Synchronisierung",
+  cookbookSyncBody: "Korrektur beim Erstellen, Bearbeiten und Löschen von Rezepten auf Servern mit URL-Umschreibung. Klarere Fehlermeldung, wenn der Server eine Liste statt der neuen Rezept-ID zurückgibt.",
   securityTitle: "Sicherheitsupdates",
   securityBody: "Abhängigkeiten wurden mit Sicherheitskorrekturen aktualisiert.",
   recipeEditorTitle: "Zutaten und Schritte bearbeiten",

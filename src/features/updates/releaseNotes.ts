@@ -1,1 +1,1 @@
-export const RELEASE_NOTE_KEYS = ["recipeEditor", "home", "shopping", "mealPlan", "security"] as const;
+export const RELEASE_NOTE_KEYS = ["cookbookSync"] as const;

@@ -422,10 +422,13 @@ export function SettingsScreen({ navigation, route }: Props) {
               count: result.skippedImageCount,
             })}`
           : "";
+      const syncMessage = result.syncIncomplete
+        ? `\n${t("settings.backupExportSyncIncomplete")}`
+        : "";
       setMessage(successMessage);
       Alert.alert(
         t("settings.backupExportTitle"),
-        `${successMessage}${skippedMessage}`,
+        `${successMessage}${skippedMessage}${syncMessage}`,
       );
     } catch (error) {
       if (isPickerCancel(error)) {

@@ -1496,6 +1496,8 @@ export default {
       backupExportDone:
         "Backup ready: {{count}} recipes and {{images}} images.",
       backupExportPartial: "{{count}} image(s) could not be added to the file.",
+      backupExportSyncIncomplete:
+        "Sync was incomplete. Check this backup before changing or deleting any data.",
       backupImportTitle: "Import complete",
       backupImportConfirmTitle: "Import this backup?",
       backupImportConfirmBody:
