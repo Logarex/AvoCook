@@ -34,6 +34,7 @@ import {
   loadDeletedLocalRecipeIds,
   loadLocalRecipes,
   loadAllAccountImageReferences,
+  listSavedRecipeAccounts,
   selectRecipeDatabase,
   markLocalRecipeDeleted,
   migrateDatabase,
@@ -1692,12 +1693,18 @@ export async function cacheRecipePhoto(
 
 let pendingRepositoryOperation: Promise<unknown> = Promise.resolve();
 
+function queueRepositoryOperation<Result>(operation: () => Promise<Result>) {
+  const result = pendingRepositoryOperation.then(operation);
+  pendingRepositoryOperation = result.catch(() => undefined);
+  return result;
+}
+
 function serializeRepositoryOperation<Args extends unknown[], Result>(
   operation: (...args: Args) => Promise<Result>,
   accountKey: string | null
 ) {
   return (...args: Args): Promise<Result> => {
-    const result = pendingRepositoryOperation.then(async () => {
+    return queueRepositoryOperation(async () => {
       if (accountKey === null) throw new Error("No active recipe account");
       for (const arg of args) {
         const candidate = arg && typeof arg === "object" && "client" in arg ? arg.client : arg;
@@ -1708,8 +1715,6 @@ function serializeRepositoryOperation<Args extends unknown[], Result>(
       await selectRecipeDatabase(accountKey);
       return operation(...args);
     });
-    pendingRepositoryOperation = result.catch(() => undefined);
-    return result;
   };
 }
 
@@ -1721,12 +1726,16 @@ async function readCloudRecipes() {
 
 async function copyNextcloudLibraryToLocal(client: CookbookClient) {
   const recipes = await syncRecipes(client, true);
-  const accountHash = await digestStringAsync(CryptoDigestAlgorithm.SHA256, client.getAccountKey());
+  await copyRecipesToLocalLibrary(client.getAccountKey(), recipes, true);
+}
+
+async function copyRecipesToLocalLibrary(accountKey: string, recipes: Recipe[], requirePhotos: boolean) {
+  const accountHash = await digestStringAsync(CryptoDigestAlgorithm.SHA256, accountKey);
   const copies = recipes.map((recipe) => {
     if (!recipe.id) throw new Error("Missing Nextcloud recipe ID");
     const id = `local-nextcloud-${accountHash}-${recipe.id}`;
     const photo = [getCachedRecipeImage(recipe), getLocalRecipeImage(recipe)].find(recipeImageExists);
-    if (!photo && hasRecipeImageReference(recipe) && !hasRecipeImageRemovalIntent(recipe)) {
+    if (requirePhotos && !photo && hasRecipeImageReference(recipe) && !hasRecipeImageRemovalIntent(recipe)) {
       throw new Error("Nextcloud recipe photo unavailable offline");
     }
     const local = withoutRecipeImages({ ...recipe, id, recipe_id: undefined });
@@ -1738,6 +1747,45 @@ async function copyNextcloudLibraryToLocal(client: CookbookClient) {
   if (await hasUnreadableLocalRecipes()) throw new Error("Unreadable local recipes");
   // An existing copy may have been edited in local mode or synced from iCloud.
   await applyCloudRecipeChanges(copies, () => true);
+}
+
+export type SavedNextcloudLibrary = {
+  accountKey: string;
+  serverUrl: string;
+  username: string;
+  recipeCount: number;
+};
+
+async function readSavedNextcloudLibraries(): Promise<SavedNextcloudLibrary[]> {
+  const accounts = await listSavedRecipeAccounts();
+  return accounts.flatMap(({ accountKey, recipeCount }) => {
+    try {
+      const identity: unknown = JSON.parse(accountKey);
+      if (!Array.isArray(identity) || identity.length !== 2 ||
+          typeof identity[0] !== "string" || typeof identity[1] !== "string" || !identity[1]) return [];
+      const server = new URL(identity[0]);
+      if (!["http:", "https:"].includes(server.protocol) || server.username || server.password) return [];
+      return [{ accountKey, serverUrl: identity[0], username: identity[1], recipeCount }];
+    } catch { return []; }
+  });
+}
+
+export function listSavedNextcloudLibraries() {
+  return queueRepositoryOperation(readSavedNextcloudLibraries);
+}
+
+export function recoverSavedNextcloudLibrary(accountKey: string) {
+  return queueRepositoryOperation(async () => {
+    const accounts = await readSavedNextcloudLibraries();
+    if (!accounts.some((account) => account.accountKey === accountKey)) {
+      throw new Error("Saved Nextcloud library unavailable");
+    }
+    await selectRecipeDatabase(accountKey);
+    await migrateDatabase();
+    if (await hasUnreadableLocalRecipes()) throw new Error("Unreadable local recipes");
+    const recipes = await loadLocalRecipes();
+    await copyRecipesToLocalLibrary(accountKey, recipes, false);
+  });
 }
 
 export function createRecipeRepository(accountKey: string | null) {

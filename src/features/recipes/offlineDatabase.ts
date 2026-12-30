@@ -72,6 +72,32 @@ export async function selectRecipeDatabase(accountKey: string) {
   dbPromise = Promise.resolve(database);
 }
 
+export async function listSavedRecipeAccounts() {
+  await pendingOperation;
+  const registry = await openDatabase(LEGACY_DATABASE);
+  const registered = await registry.getFirstAsync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'recipe_accounts'"
+  );
+  if (!registered) return [];
+  const accounts = await registry.getAllAsync<{ account_key: string; database_name: string }>(
+    "SELECT * FROM recipe_accounts"
+  );
+  const saved: { accountKey: string; recipeCount: number }[] = [];
+  for (const account of accounts) {
+    if (account.account_key === "local") continue;
+    const database = await openDatabase(account.database_name);
+    const table = await database.getFirstAsync<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'recipes'"
+    );
+    if (!table) continue;
+    const count = await database.getFirstAsync<{ count: number }>(
+      "SELECT COUNT(*) AS count FROM recipes WHERE deleted = 0"
+    );
+    if (count?.count) saved.push({ accountKey: account.account_key, recipeCount: count.count });
+  }
+  return saved;
+}
+
 export async function loadAllAccountImageReferences(): Promise<Recipe[] | null> {
   return withDatabase(async () => {
     const registry = await openDatabase(LEGACY_DATABASE);

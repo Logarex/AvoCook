@@ -33,6 +33,7 @@ import { useSupportActions } from "../features/support/useSupportActions";
 import type { RootStackParamList } from "../navigation/types";
 import { spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
+import { SavedRecipesRecovery } from "./SavedRecipesRecovery";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
@@ -51,6 +52,8 @@ export function LoginScreen({ route, navigation }: Props) {
     route.params?.showNextcloud ?? false,
   );
   const [submitting, setSubmitting] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const busy = submitting || recovering;
   const [error, setError] = useState<string | null>(null);
   const [showDebugModal, setShowDebugModal] = useState(false);
   const { tourDone } = useOnboarding();
@@ -163,13 +166,13 @@ export function LoginScreen({ route, navigation }: Props) {
         {!showNextcloud ? (
           <GlassPanel style={styles.form}>
             <PrimaryButton
-              disabled={submitting}
+              disabled={busy}
               icon={ChefHat}
               label={t("auth.useLocal")}
               onPress={() => void handleLocalMode()}
             />
             <PrimaryButton
-              disabled={submitting}
+              disabled={busy}
               icon={Cloud}
               label={t("auth.nextcloudOption")}
               onPress={() => setShowNextcloud(true)}
@@ -288,13 +291,13 @@ export function LoginScreen({ route, navigation }: Props) {
               </AppText>
             ) : null}
             <PrimaryButton
-              disabled={!serverUrl || !username || !appPassword || submitting}
+              disabled={!serverUrl || !username || !appPassword || busy}
               icon={submitting ? undefined : LockKeyhole}
               label={submitting ? t("common.loading") : t("auth.login")}
               onPress={() => void handleLogin()}
             />
             <PrimaryButton
-              disabled={submitting}
+              disabled={busy}
               icon={ChefHat}
               label={t("auth.backToLocal")}
               onPress={() => void handleLocalMode()}
@@ -304,6 +307,7 @@ export function LoginScreen({ route, navigation }: Props) {
             {submitting ? <ActivityIndicator color={colors.primary} /> : null}
           </GlassPanel>
         )}
+        <SavedRecipesRecovery disabled={submitting} onBusyChange={setRecovering} onRecovered={handleLocalMode} />
       </View>
 
       <DisclosureSection title={t("ui.help")}>

@@ -1,10 +1,10 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import { CookbookClient } from "../features/nextcloud/cookbookClient";
-import { createRecipeRepository, RecipeSyncError } from "../features/recipes/recipeRepository";
-import { migrateDatabase, saveRecipeForSync, selectRecipeDatabase } from "../features/recipes/offlineDatabase";
+import { createRecipeRepository, listSavedNextcloudLibraries, recoverSavedNextcloudLibrary, RecipeSyncError } from "../features/recipes/recipeRepository";
+import { listQueuedOperations, migrateDatabase, saveLocalRecipe, saveRecipeForSync, selectRecipeDatabase } from "../features/recipes/offlineDatabase";
 import { normalizeRecipe, type Recipe } from "../features/recipes/types";
 import { persistRecipeImage, pruneRecipeImageCache } from "../features/recipes/recipeImages";
 import { createRecipeBackup } from "../features/recipes/recipeBackup";
@@ -136,6 +136,7 @@ afterAll(async () => {
   server.closeAllConnections();
   await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
+afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
   accounts.clear(); requests.length = 0; nextId = 100;
   failDelete = false; indexStatus = 0; onlyIndex = false; redirectPrettyWrites = false; omitFromList = false;
@@ -154,6 +155,85 @@ function session(user = "lukas") {
 }
 
 describe("Cookbook synchronization over HTTP with SQLite", () => {
+  it("recovers only the selected account's saved recipes without a server or changes to its pending queue", async () => {
+    const alice = session("alice"); const bob = session("bob");
+    const local = createRecipeRepository("local");
+    const original = await alice.store.createRecipe(normalizeRecipe({ name: "Alice soup", recipeIngredient: ["200 g peas"],
+      image: `${baseUrl}/apps/cookbook/api/v1/recipes/42/image`,
+      localMeta: { cachedImage: "file:///recipe-images/soup.jpg" } }), null);
+    await bob.store.createRecipe(normalizeRecipe({ name: "Bob secret" }), null);
+    await local.createRecipe(normalizeRecipe({ name: "Local bread" }), null);
+    await selectRecipeDatabase(alice.client.getAccountKey());
+    const queueBefore = await listQueuedOperations();
+    const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Offline"));
+    vi.mocked(persistRecipeImage).mockClear();
+
+    expect(await listSavedNextcloudLibraries()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ accountKey: alice.client.getAccountKey(), username: "alice", recipeCount: 1 }),
+      expect.objectContaining({ accountKey: bob.client.getAccountKey(), username: "bob", recipeCount: 1 }),
+    ]));
+    await recoverSavedNextcloudLibrary(alice.client.getAccountKey());
+    const copied = (await local.readCloudRecipes()).find(({ name }) => name === "Alice soup")!;
+    expect(copied.id).toMatch(/^local-nextcloud-/);
+    expect(copied.recipeIngredient).toEqual(["200 g peas"]);
+    expect(copied.image).toBe("file:///recipe-images/soup.jpg");
+    expect((await local.readCloudRecipes()).map(({ name }) => name).sort()).toEqual(["Alice soup", "Local bread"]);
+    expect(await alice.store.initialiseRecipeStore()).toEqual([original]);
+    await selectRecipeDatabase(alice.client.getAccountKey());
+    expect(await listQueuedOperations()).toEqual(queueBefore);
+    expect((await bob.store.initialiseRecipeStore())[0].name).toBe("Bob secret");
+
+    await local.updateRecipe({ ...copied, name: "My edited soup" }, null);
+    await recoverSavedNextcloudLibrary(alice.client.getAccountKey());
+    expect((await local.readCloudRecipes()).map(({ name }) => name).sort()).toEqual(["Local bread", "My edited soup"]);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(persistRecipeImage).not.toHaveBeenCalled();
+  });
+
+  it("recovers recipes without downloading missing photos or reviving pending deletions", async () => {
+    const { client, store } = session();
+    const original = await store.createRecipe(normalizeRecipe({ name: "Soup without cached photo", image: `${baseUrl}/private-photo.jpg` }), null);
+    await selectRecipeDatabase(client.getAccountKey());
+    await saveLocalRecipe(normalizeRecipe({ id: "42", name: "Deleted in AvoCook" }));
+    await store.deleteRecipe("42", null);
+    const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Offline"));
+    expect(await listSavedNextcloudLibraries()).toEqual([
+      expect.objectContaining({ accountKey: client.getAccountKey(), recipeCount: 1 }),
+    ]);
+    await recoverSavedNextcloudLibrary(client.getAccountKey());
+    const copies = await createRecipeRepository("local").readCloudRecipes();
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).toMatchObject({ name: original.name, image: "", imageUrl: "", imagePlaceholderUrl: "" });
+    expect((await store.initialiseRecipeStore())[0].image).toBe(original.image);
+    await selectRecipeDatabase(client.getAccountKey());
+    expect(await listQueuedOperations()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ operation: "create", recipeId: original.id }),
+      expect.objectContaining({ operation: "delete", recipeId: "42" }),
+    ]));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not offer local mode as an account to recover or create a missing account", async () => {
+    await createRecipeRepository("local").createRecipe(normalizeRecipe({ name: "Local bread" }), null);
+    expect(await listSavedNextcloudLibraries()).toEqual([]);
+    await expect(recoverSavedNextcloudLibrary(session().client.getAccountKey())).rejects.toThrow("unavailable");
+    expect(await listSavedNextcloudLibraries()).toEqual([]);
+    expect((await createRecipeRepository("local").readCloudRecipes())[0].name).toBe("Local bread");
+  });
+
+  it("preserves unreadable source data instead of reporting a successful partial recovery", async () => {
+    const { client, store } = session();
+    await store.createRecipe(normalizeRecipe({ name: "Keep me" }), null);
+    const database = [...databases.values()].find((db) => {
+      try { return Boolean(db.prepare("SELECT id FROM recipes WHERE payload LIKE '%Keep me%'").get()); }
+      catch { return false; }
+    })!;
+    database.prepare("UPDATE recipes SET payload = ?").run("invalid JSON");
+    await expect(recoverSavedNextcloudLibrary(client.getAccountKey())).rejects.toThrow("Unreadable");
+    expect(await createRecipeRepository("local").readCloudRecipes()).toEqual([]);
+    expect(database.prepare("SELECT payload FROM recipes").get()).toEqual({ payload: "invalid JSON" });
+  });
+
   it("syncs queued creations, edits and deletions when pretty URLs redirect POST and reject PUT/DELETE", async () => {
     redirectPrettyWrites = true;
     const { store, client } = session();

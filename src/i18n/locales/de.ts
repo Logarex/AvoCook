@@ -2,6 +2,15 @@ import v6, { updateDe } from "./v6/de";
 
 export default {
   translation: {
+    recipeRecovery: {
+      "open": "Gespeicherte Rezepte wiederherstellen",
+      "title": "Rezepte wiederherstellen",
+      "help": "Wähle ein Nextcloud-Konto, um seine gespeicherten Rezepte ohne Serververbindung in deine lokale Bibliothek zu kopieren. Nur bereits auf diesem Gerät gespeicherte Fotos werden übernommen. Originale und vorhandene lokale Rezepte bleiben erhalten.",
+      "empty": "Auf diesem Gerät wurden keine gespeicherten Nextcloud-Rezepte gefunden.",
+      "copy": "In die lokale Bibliothek kopieren",
+      "count": "Gespeicherte Rezepte: {{count}}",
+      "failed": "Die Wiederherstellung konnte nicht abgeschlossen werden. Deine gespeicherten Rezepte bleiben erhalten."
+    },
     icloud: {
       title: "Mit iCloud synchronisieren",
       help: "Synchronisieren Sie Rezepte, Ihre persönliche Einkaufsliste, Mahlzeiten, Vorräte, Notizen, den Weinkeller und Erinnerungen auf Ihrem iPhone und iPad.",
@@ -1428,7 +1437,7 @@ export default {
       switchToNextcloudConfirmTitle: "Zu Nextcloud wechseln?",
       switchToNextcloudConfirmBody: "Deine lokalen Rezepte bleiben auf diesem Gerät und werden mit dem verbundenen Nextcloud-Konto synchronisiert.",
       logoutConfirmTitle: "Abmelden",
-      logoutConfirmBody: "Deine Anmeldedaten werden von diesem Gerät gelöscht.",
+      logoutConfirmBody: "Deine Anmeldedaten werden von diesem Gerät entfernt. Hier gespeicherte Nextcloud-Rezepte lassen sich über den Anmeldebildschirm wiederherstellen.",
       title: "Einstellungen",
       profanityError: "Wähle einen Benutzernamen ohne beleidigende Ausdrücke.",
       appearance: "Darstellung",

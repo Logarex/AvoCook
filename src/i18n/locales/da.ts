@@ -2,6 +2,15 @@ import v6, { updateDa } from "./v6/da";
 
 export default {
   translation: {
+    recipeRecovery: {
+      "open": "Gendan gemte opskrifter",
+      "title": "Gendan opskrifter",
+      "help": "Vælg en Nextcloud-konto for at kopiere dens gemte opskrifter til dit lokale bibliotek uden forbindelse til serveren. Kun billeder, der allerede er på enheden, medtages. Originalerne og eksisterende lokale opskrifter bevares.",
+      "empty": "Der blev ikke fundet gemte Nextcloud-opskrifter på denne enhed.",
+      "copy": "Kopiér til det lokale bibliotek",
+      "count": "Gemte opskrifter: {{count}}",
+      "failed": "Gendannelsen kunne ikke fuldføres. Dine gemte opskrifter er bevaret."
+    },
     icloud: {
       title: "Synkroniser med iCloud",
       help: "Synkroniser opskrifter, din personlige indkøbsliste, måltider, lager, noter, vinkælder og påmindelser mellem iPhone og iPad.",
@@ -1384,7 +1393,7 @@ export default {
       switchToNextcloudConfirmTitle: "Skift til Nextcloud?",
       switchToNextcloudConfirmBody: "Dine lokale opskrifter beholdes på enheden og synkroniseres med den Nextcloud-konto, du forbinder.",
       logoutConfirmTitle: "Log ud",
-      logoutConfirmBody: "Dine loginoplysninger slettes fra denne enhed.",
+      logoutConfirmBody: "Dine loginoplysninger fjernes fra denne enhed. Nextcloud-opskrifter gemt her kan gendannes fra login-skærmen.",
       title: "Indstillinger",
       profanityError: "Vælg et brugernavn uden stødende ord.",
       appearance: "Udseende",

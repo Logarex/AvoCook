@@ -2,6 +2,15 @@ import v6, { updateEn } from "./v6/en";
 
 export default {
   translation: {
+    recipeRecovery: {
+      "open": "Recover saved recipes",
+      "title": "Recover saved recipes",
+      "help": "Choose a Nextcloud account to copy its saved recipes into your local library, without connecting to the server. Only photos already on this device are included. Your originals and existing local recipes are kept.",
+      "empty": "No saved Nextcloud recipes were found on this device.",
+      "copy": "Copy to local library",
+      "count": "Saved recipes: {{count}}",
+      "failed": "Recovery could not finish. Your saved recipes have been kept."
+    },
     icloud: {
       title: "Sync with iCloud",
       help: "On iPhone and iPad, sync recipes, your personal shopping list, meals, stock, notes, cellar and reminder settings through your iCloud account.",
@@ -1425,7 +1434,7 @@ export default {
       switchToNextcloudConfirmTitle: "Switch to Nextcloud?",
       switchToNextcloudConfirmBody: "Your local recipes will be kept on this device and synced with the Nextcloud account you connect.",
       logoutConfirmTitle: "Logout",
-      logoutConfirmBody: "Your sign-in details will be removed from this device.",
+      logoutConfirmBody: "Your sign-in details will be removed from this device. Any Nextcloud recipes saved here can be recovered from the sign-in screen.",
       title: "Settings",
       profanityError: "Choose a username without offensive language.",
       appearance: "Appearance",

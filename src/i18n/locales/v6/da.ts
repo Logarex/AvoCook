@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateDa = {
+  offlineRecoveryTitle: "Gendan gemte opskrifter offline",
+  offlineRecoveryBody: "Efter logout kan du gendanne gemte Nextcloud-opskrifter fra login-skærmen uden serverforbindelse. Sikkerhedskopier kan også bruge lokale opskrifter, hvis synkroniseringen fejler.",
   slowSyncTitle: "Langsommere Nextcloud-servere",
   slowSyncBody: "AvoCook giver læsninger mere tid og prøver igen én gang efter en timeout, også når Android melder det som en annullering.",
   cookbookSyncTitle: "Nextcloud Cookbook-synkronisering",

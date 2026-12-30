@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateFr = {
+  offlineRecoveryTitle: "Récupérer mes recettes hors ligne",
+  offlineRecoveryBody: "Après déconnexion, récupérez les recettes Nextcloud enregistrées depuis l’écran de connexion, sans joindre le serveur. Les sauvegardes peuvent aussi utiliser les recettes locales si la synchronisation échoue.",
   slowSyncTitle: "Serveurs Nextcloud plus lents",
   slowSyncBody: "AvoCook laisse plus de temps aux lectures et réessaie une fois après un dépassement de délai, y compris lorsque Android signale une annulation.",
   cookbookSyncTitle: "Synchronisation Nextcloud Cookbook",

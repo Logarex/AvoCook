@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateEs = {
+  offlineRecoveryTitle: "Recuperar recetas sin conexión",
+  offlineRecoveryBody: "Tras cerrar sesión, recupera las recetas de Nextcloud guardadas desde la pantalla de acceso sin conectarte al servidor. Las copias de seguridad pueden usar las recetas locales si falla la sincronización.",
   slowSyncTitle: "Servidores Nextcloud más lentos",
   slowSyncBody: "AvoCook da más tiempo a las lecturas y reintenta una vez tras agotar el tiempo de espera, incluso si Android lo indica como una cancelación.",
   cookbookSyncTitle: "Sincronización con Nextcloud Cookbook",

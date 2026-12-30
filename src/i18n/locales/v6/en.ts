@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateEn = {
+  offlineRecoveryTitle: "Recover saved recipes offline",
+  offlineRecoveryBody: "After signing out, recover saved Nextcloud recipes from the sign-in screen without connecting to the server. Backups can also use local recipes when sync fails.",
   slowSyncTitle: "Slower Nextcloud servers",
   slowSyncBody: "AvoCook gives reads more time and retries once after a timeout, including when Android reports it as a cancellation.",
   cookbookSyncTitle: "Nextcloud Cookbook sync",

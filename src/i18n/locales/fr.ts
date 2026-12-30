@@ -2,6 +2,15 @@ import v6, { updateFr } from "./v6/fr";
 
 export default {
   translation: {
+    recipeRecovery: {
+      "open": "Récupérer mes recettes enregistrées",
+      "title": "Récupérer mes recettes",
+      "help": "Choisissez un compte Nextcloud pour copier ses recettes enregistrées dans votre bibliothèque locale, sans connexion au serveur. Seules les photos déjà sur cet appareil sont incluses. Vos originaux et vos recettes locales existantes sont conservés.",
+      "empty": "Aucune recette Nextcloud enregistrée sur cet appareil.",
+      "copy": "Copier dans la bibliothèque locale",
+      "count": "Recettes enregistrées : {{count}}",
+      "failed": "La récupération n’a pas pu aboutir. Vos recettes enregistrées sont conservées."
+    },
     icloud: {
       title: "Synchroniser avec iCloud",
       help: "Sur iPhone et iPad, retrouvez vos recettes, vos courses personnelles, vos repas, vos réserves, vos notes, votre cave et vos réglages de rappels sur vos appareils Apple.",
@@ -1429,7 +1438,7 @@ export default {
       switchToNextcloudConfirmTitle: "Passer sur Nextcloud ?",
       switchToNextcloudConfirmBody: "Vos recettes locales seront conservées sur cet appareil et synchronisées avec le compte Nextcloud que vous connecterez.",
       logoutConfirmTitle: "Déconnexion",
-      logoutConfirmBody: "Vos informations de connexion seront supprimées de cet appareil.",
+      logoutConfirmBody: "Vos informations de connexion seront supprimées de cet appareil. Les recettes Nextcloud enregistrées ici pourront être récupérées depuis l’écran de connexion.",
       title: "Réglages",
       profanityError: "Choisissez un pseudonyme sans termes insultants.",
       appearance: "Apparence",

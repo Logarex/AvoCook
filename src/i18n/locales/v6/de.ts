@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateDe = {
+  offlineRecoveryTitle: "Gespeicherte Rezepte offline wiederherstellen",
+  offlineRecoveryBody: "Nach dem Abmelden kannst du gespeicherte Nextcloud-Rezepte über den Anmeldebildschirm ohne Serververbindung wiederherstellen. Sicherungen können bei fehlgeschlagener Synchronisierung lokale Rezepte nutzen.",
   slowSyncTitle: "Langsamere Nextcloud-Server",
   slowSyncBody: "AvoCook lässt Leseanfragen mehr Zeit und wiederholt sie bei einer Zeitüberschreitung einmal, auch wenn Android einen Abbruch meldet.",
   cookbookSyncTitle: "Nextcloud-Cookbook-Synchronisierung",

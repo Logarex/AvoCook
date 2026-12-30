@@ -15,7 +15,7 @@ import { spacing } from "../theme/colors";
 import { useAppTheme } from "../theme/ThemeProvider";
 import { APP_VERSION } from "../version";
 
-const featureIcons = { slowSync: Cloud, cookbookSync: RefreshCw, recipeEditor: NotebookPen, security: ShieldCheck, home: Star, shopping: ShoppingCart, mealPlan: CalendarDays, icloud: Cloud };
+const featureIcons = { offlineRecovery: NotebookPen, slowSync: Cloud, cookbookSync: RefreshCw, recipeEditor: NotebookPen, security: ShieldCheck, home: Star, shopping: ShoppingCart, mealPlan: CalendarDays, icloud: Cloud };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Update">;
 
