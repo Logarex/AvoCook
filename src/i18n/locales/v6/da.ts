@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateDa = {
+  slowSyncTitle: "Langsommere Nextcloud-servere",
+  slowSyncBody: "AvoCook giver læsninger mere tid og prøver igen én gang efter en timeout, også når Android melder det som en annullering.",
   cookbookSyncTitle: "Nextcloud Cookbook-synkronisering",
   cookbookSyncBody: "Rettelse af oprettelse, redigering og sletning af opskrifter på servere med URL-omskrivning. Tydeligere fejlbesked, hvis serveren returnerer en liste i stedet for den nye opskrifts ID.",
   securityTitle: "Sikkerhedsrettelser",

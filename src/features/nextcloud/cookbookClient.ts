@@ -59,6 +59,13 @@ export class CookbookApiError extends Error {
   }
 }
 
+export class CookbookRequestTimeoutError extends Error {
+  constructor(readonly timeoutMs: number) {
+    super(`Nextcloud request timed out after ${timeoutMs / 1000} seconds`);
+    this.name = "CookbookRequestTimeoutError";
+  }
+}
+
 export const DEFAULT_IMAGE_FOLDER = "AvoCook Images";
 
 export class CookbookClient {
@@ -442,7 +449,7 @@ export class CookbookClient {
       // Writes are never replayed: the server may already have applied them.
       const transient = error instanceof CookbookApiError
         ? [502, 503, 504].includes(error.status)
-        : error instanceof TypeError || (error instanceof Error && error.name === "AbortError");
+        : error instanceof CookbookRequestTimeoutError || error instanceof TypeError || (error instanceof Error && error.name === "AbortError");
       if ((options.method ?? "GET").toUpperCase() !== "GET" || options.signal?.aborted || !transient) throw error;
       logService.warn("network", `Retrying GET ${path} after a transient failure`, error);
       await new Promise((resolve) => setTimeout(resolve, 400));
@@ -466,7 +473,12 @@ export class CookbookClient {
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeoutMs = (options.method ?? "GET").toUpperCase() === "GET" ? 30000 : 15000;
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
     const abort = () => controller.abort();
     options.signal?.addEventListener("abort", abort, { once: true });
     if (options.signal?.aborted) controller.abort();
@@ -522,8 +534,13 @@ export class CookbookClient {
       logService.network(`HTTP ${response.status} OK for ${path}`);
       return payload as T;
     } catch (err) {
-      logService.error("network", `Fetch failed for ${path}`, err);
-      throw err;
+      // Expo on Android can report cancellation as a generic CodedError,
+      // rather than AbortError. Identify our timeout from the timer itself.
+      const error = timedOut && !options.signal?.aborted
+        ? new CookbookRequestTimeoutError(timeoutMs)
+        : err;
+      logService.error("network", `Fetch failed for ${path}`, error);
+      throw error;
     } finally {
       clearTimeout(timeout);
       options.signal?.removeEventListener("abort", abort);

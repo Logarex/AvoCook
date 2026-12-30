@@ -338,6 +338,8 @@ export default {
 };
 
 export const updateDe = {
+  slowSyncTitle: "Langsamere Nextcloud-Server",
+  slowSyncBody: "AvoCook lässt Leseanfragen mehr Zeit und wiederholt sie bei einer Zeitüberschreitung einmal, auch wenn Android einen Abbruch meldet.",
   cookbookSyncTitle: "Nextcloud-Cookbook-Synchronisierung",
   cookbookSyncBody: "Korrektur beim Erstellen, Bearbeiten und Löschen von Rezepten auf Servern mit URL-Umschreibung. Klarere Fehlermeldung, wenn der Server eine Liste statt der neuen Rezept-ID zurückgibt.",
   securityTitle: "Sicherheitsupdates",

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CookbookClient } from "../features/nextcloud/cookbookClient";
+import { CookbookClient, CookbookRequestTimeoutError } from "../features/nextcloud/cookbookClient";
 import { normalizeRecipe } from "../features/recipes/types";
 import { base64Encode } from "../utils/base64";
 
@@ -757,6 +757,105 @@ describe("transient Cookbook read recovery", () => {
     const api = client();
     await expect(operation === "create" ? api.createRecipe(normalizeRecipe({ name: "Soup" })) : api.deleteRecipe("42")).rejects.toBe(error);
     expect(request).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("slow Nextcloud responses on Android", () => {
+  const client = () => new CookbookClient({ serverUrl: "https://cloud.example", username: "user", appPassword: "secret" });
+  const ok = () => new Response("[]", { headers: { "Content-Type": "application/json" } });
+  // Match Expo Android's error, which is not an AbortError or TypeError.
+  const cancelled = () => new Error("fetch failed: Fetch request has been canceled");
+  const waitForAbort = (_url: unknown, options?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+    if (options?.signal?.aborted) { reject(cancelled()); return; }
+    options?.signal?.addEventListener("abort", () => reject(cancelled()), { once: true });
+  });
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  it.each(["list", "detail"])("allows a %s response slower than the previous 15-second limit", async (endpoint) => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation((_url, options) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(new Response(JSON.stringify(endpoint === "list" ? [] : { id: "42", name: "Soup" }), {
+        headers: { "Content-Type": "application/json" },
+      })), 20000);
+      options?.signal?.addEventListener("abort", () => { clearTimeout(timer); reject(cancelled()); }, { once: true });
+    }));
+    const api = client();
+    const result = endpoint === "list" ? api.listRecipes() : api.getRecipe("42");
+    await vi.advanceTimersByTimeAsync(15000);
+    expect(request.mock.calls[0][1]?.signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await result).toEqual(endpoint === "list" ? [] : expect.objectContaining({ id: "42", name: "Soup" }));
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("retries a read once after its timeout even when Expo throws a generic cancellation error", async () => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockImplementationOnce(waitForAbort).mockResolvedValueOnce(ok());
+    const result = client().listRecipes();
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(request.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(await result).toEqual([]);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[1][1]?.signal?.aborted).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("also recovers when the response body stalls after the headers arrive", async () => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (_url, options) => {
+      const response = ok();
+      vi.spyOn(response, "text").mockImplementation(() => new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener("abort", () => reject(cancelled()), { once: true });
+      }));
+      return response;
+    }).mockResolvedValueOnce(ok());
+    const result = client().listRecipes();
+    await vi.advanceTimersByTimeAsync(30400);
+    expect(await result).toEqual([]);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("stops after two timed-out reads with a clear timeout error", async () => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation(waitForAbort);
+    const result = expect(client().listRecipes()).rejects.toMatchObject({
+      name: "CookbookRequestTimeoutError", timeoutMs: 30000,
+      message: "Nextcloud request timed out after 30 seconds",
+    });
+    await vi.advanceTimersByTimeAsync(60400);
+    await result;
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(["create", "update", "delete"])("does not replay a timed-out %s", async (operation) => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation(waitForAbort);
+    const api = client();
+    const recipe = normalizeRecipe({ id: "42", name: "Soup" });
+    const action = operation === "create" ? api.createRecipe(recipe) : operation === "update" ? api.updateRecipe(recipe) : api.deleteRecipe("42");
+    const result = expect(action).rejects.toBeInstanceOf(CookbookRequestTimeoutError);
+    await vi.advanceTimersByTimeAsync(15000);
+    await result;
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("does not retry or report a timeout when the caller cancels a read", async () => {
+    vi.useFakeTimers();
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation(waitForAbort);
+    const controller = new AbortController();
+    const result = expect(client()["request"]("/apps/cookbook/api/v1/recipes", { signal: controller.signal }))
+      .rejects.toThrow("Fetch request has been canceled");
+    await vi.advanceTimersByTimeAsync(1000);
+    controller.abort();
+    await result;
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

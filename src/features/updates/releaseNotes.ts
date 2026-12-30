@@ -1,1 +1,1 @@
-export const RELEASE_NOTE_KEYS = ["cookbookSync"] as const;
+export const RELEASE_NOTE_KEYS = ["cookbookSync", "slowSync"] as const;
